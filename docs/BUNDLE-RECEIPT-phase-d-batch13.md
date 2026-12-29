@@ -13,9 +13,13 @@ lawar with raw pork blood as the "purest" version, and clear juice as the proof
 that a pig is cooked. One came in, on *Streptococcus suis* from raw pork blood,
 with a sixth source (Aryasa et al., Medical Journal of Indonesia, 2020). New
 sha256 `8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e`,
-`dish_practice_notes` **+21**, `sources` **+5** on live, where gus-272 has
-already brought one of the six. The table below is the state of the first
-version.
+`dish_practice_notes` **+21**, `sources` **+3**, 2 updated. The table below is
+the state of the first version.
+
+**The source counts of all three changed too.** Migration 0079 and gus-272 have
+written some of these source rows to live since, those of 0079 without address
+and citation. Against such a database the importer reports: `ayam-pansuh` +3
+and 1 updated, `baba-ganoush` 0 and 2 updated, `babi-guling` +3 and 2 updated.
 
 ## THE ARTEFACTS
 

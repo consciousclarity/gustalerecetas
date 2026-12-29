@@ -1412,34 +1412,36 @@ bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  sources
 #
 # `docs/bundles/ayam-pansuh.depth.yaml`.
 #
-# Inserts twenty-one practice-note rows and 4 source rows, and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
+# Inserts twenty-one practice-note rows and 3 source rows, and updates one
+# source row that is on live.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
 bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  dish_practice_notes +21 +0 +0
-bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources +4 +0 +0
+bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources +3 +0 +1
 
 # ── baba-ganoush: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/baba-ganoush.depth.yaml`.
 #
-# Inserts 19 practice-note rows and 2 source rows (one more comes with gus-272), and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
+# Inserts 19 practice-note rows. All three sources are on live; two are updated.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
 bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  dish_practice_notes +19 +0 +0
-bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +2 +0 +0
+bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +0 +0 +2
 
 # ── babi-guling: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/babi-guling.depth.yaml`.
 #
-# Inserts twenty-one practice-note rows and 5 source rows (one more came with gus-272), and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
+# Inserts twenty-one practice-note rows and 3 source rows. Three of the six
+# sources are on live; two are updated.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
 bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  dish_practice_notes +21 +0 +0
-bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources +5 +0 +0
+bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources +3 +0 +2
 
 # ── bakso: the Phase D depth bundle ────────────────────
 #
