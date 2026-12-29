@@ -553,9 +553,9 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_se
 # Measured on a throwaway database that holds these rows as the public API
 # shows them on 2026-12-29. NOT measured on a copy of live: that is the dry
 # run of the apply procedure.
-7587d492de19d974ab68ed6ac9257a90d46a51f39d0099cd11c16599c6e5ae8f  dish_accompaniments +0
-7587d492de19d974ab68ed6ac9257a90d46a51f39d0099cd11c16599c6e5ae8f  dish_sensory_profiles +0
-7587d492de19d974ab68ed6ac9257a90d46a51f39d0099cd11c16599c6e5ae8f  dishes +0
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_accompaniments +0
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_sensory_profiles +0
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dishes +0
 
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #

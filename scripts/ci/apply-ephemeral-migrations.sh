@@ -328,8 +328,8 @@ else
 fi
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
 
-# gus-272 is guarded on LIVE row ids. Here it must skip cleanly or prove
-# itself.
+# gus-272 corrects the rows that 0079 wrote. Here it must prove itself or
+# skip cleanly.
 require_file "db/migrations/gus-272-table-and-taste-sources.sql"
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "sql+guard: db/migrations/gus-272-table-and-taste-sources.sql (the sources of side dishes and tastes)"

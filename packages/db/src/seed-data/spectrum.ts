@@ -123,7 +123,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-adobo-filipino-1",
-        label: "Steamed white rice",
+        label: "Rice",
         labelLocal: "kanin",
         role: "carrier",
         frequency: "typical",
@@ -1942,7 +1942,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-chole-bhature-1",
-        label: "Sliced red onion & green chili",
+        label: "Diced onion & green chili",
         role: "garnish",
         frequency: "typical",
         sequence: 1,
@@ -4890,7 +4890,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-peking-duck-1",
-        label: "Thin steamed pancakes",
+        label: "Steamed pancakes",
         labelLocal: "荷叶饼",
         role: "carrier",
         frequency: "essential",
@@ -6238,7 +6238,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-tacos-al-pastor-1",
-        label: "Chopped white onion, cilantro & pineapple",
+        label: "Onion, cilantro & pineapple",
         role: "garnish",
         frequency: "essential",
         sequence: 1,

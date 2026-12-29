@@ -2023,8 +2023,8 @@ bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_P
   || { echo "FAILED: the 0083 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
-# gus-272 -- the sources of side dishes and tastes. Guarded on LIVE row ids, so on this
-# database it must report that it skipped, or prove itself.
+# gus-272 -- the sources of side dishes and tastes. On this database it corrects the rows
+# that 0079 wrote, and must prove itself, or report that it skipped.
 echo "--- gus-272 the sources of side dishes and tastes"
 run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS272" >/tmp/mgus272.log 2>&1 \
   || { echo "FAILED: gus-272"; grep -E 'ERROR|NOTICE' /tmp/mgus272.log | tail -12; fail=1; }
