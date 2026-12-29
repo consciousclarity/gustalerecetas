@@ -616,14 +616,17 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_se
 # ── gus-272-table-and-taste-sources.sql ───────────────────────────────
 #
 # 34 "Served with" entries and 36 taste profiles get the source and the
-# sentence that support them, or none. In place: no row is added or deleted.
+# sentence that support them, or none. In place: no such row is added or deleted.
+# Two source rows come in: they belong to the bundles of baba-ganoush and
+# babi-guling, which were never applied (dry run on a copy of live, 2026-12-29).
 # 38 dishes get a new updated_at, so that their pages are built again.
 # Measured on a throwaway database that holds these rows as the public API
 # shows them on 2026-12-29. NOT measured on a copy of live: that is the dry
 # run of the apply procedure.
-ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_accompaniments +0
-ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_sensory_profiles +0
-ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dishes +0
+8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  sources +2
+8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  dish_accompaniments +0
+8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  dish_sensory_profiles +0
+8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  dishes +0
 
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
@@ -1401,23 +1404,23 @@ bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources
 #
 # `docs/bundles/baba-ganoush.depth.yaml`.
 #
-# Inserts 19 practice-note rows and 3 source rows, and updates
+# Inserts 19 practice-note rows and 2 source rows (one more comes with gus-272), and updates
 # nothing: every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
 bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  dish_practice_notes +19 +0 +0
-bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +3 +0 +0
+bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +2 +0 +0
 
 # ── babi-guling: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/babi-guling.depth.yaml`.
 #
-# Inserts twenty-two practice-note rows and 5 source rows, and updates
+# Inserts twenty-two practice-note rows and 4 source rows (one more comes with gus-272), and updates
 # nothing: every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
 bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  dish_practice_notes +22 +0 +0
-bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +5 +0 +0
+bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +4 +0 +0
 
 # ── bakso: the Phase D depth bundle ────────────────────
 #
