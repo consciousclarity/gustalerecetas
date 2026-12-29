@@ -153,6 +153,15 @@
   border-color: var(--accent-dark);
 }
 
+/* What the search counts, in one sentence, where the reader types. */
+.search-field__note {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--sub);
+  margin: var(--space-3) 0 0;
+}
+
 /*
    THE RESULT-TYPE CHIPS.
 

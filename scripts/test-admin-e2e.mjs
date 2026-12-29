@@ -8,6 +8,7 @@
  *   2. /admin/                (dashboard stats + recent dishes)
  *   3. /admin/dishes/         (dish list + search/filter)
  *   4. /admin/translations/   (review queue + summary)
+ *      and /admin/wanted/      (search words without a dish)
  *   5. /admin/dishes/bouillabaisse/ — full illustration workflow:
  *        upload -> approve -> edit caption/alt -> auto-place -> move marker -> edit text -> save -> reject
  *
@@ -345,6 +346,27 @@ async function startPretendAdminServer(distDir) {
       });
     }
 
+    // The search words readers did not find (/admin/wanted)
+    if (pathname === "/api/admin/search-demand" && method === "GET") {
+      return sendJson(res, 200, {
+        ready: true,
+        days: 90,
+        rows: [
+          {
+            term: "lasagna",
+            searches: 4,
+            requests: 2,
+            days: 3,
+            lastDay: "2026-12-28",
+            locales: ["de", "en"],
+            outcome: "weak",
+            dishSlug: null,
+            dishStatus: null,
+          },
+        ],
+      });
+    }
+
     // Admin single dish detail & sources
     if (pathname === "/api/admin/dishes/bouillabaisse" && method === "GET") {
       return sendJson(res, 200, { dish: pretendDish });
@@ -660,6 +682,13 @@ async function main() {
     console.log(
       "  ✓ /admin/translations review surface rendered (row visible)",
     );
+
+    // 4b. /admin/wanted (Search words without a dish)
+    await page.goto(`${baseUrl}/admin/wanted/`, { waitUntil: "networkidle" });
+    await page
+      .getByRole("row", { name: /lasagna 2 4 Only similar names/ })
+      .waitFor({ timeout: 10_000 });
+    console.log("  ✓ /admin/wanted list rendered (row visible)");
 
     // 5. /admin/dishes/bouillabaisse (Full 7-step illustration workflow)
     await page.goto(`${baseUrl}/admin/dishes/bouillabaisse/`, {

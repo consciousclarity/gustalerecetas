@@ -24,7 +24,15 @@
  *         score: number      // higher = better match (prefix boosts; else similarity)
  *       }>,
  *     }>,
+ *     outcome?: 'good' | 'weak' | 'none'
+ *                  // does a result FIT the query, or does it only look
+ *                  // similar? Absent when a group timed out, or when
+ *                  // `type` narrowed the search.
  *   }
+ *
+ * - POST /api/search/demand   { q, kind: 'search' | 'request', locale? }
+ *   Counts a finished search, or a reader's "Ask for this dish". See
+ *   lib/search-demand.ts for what is stored and what never is.
  *
  * ── WHAT CHANGED, AND WHY ────────────────────────────────────────────────
  *
@@ -105,6 +113,20 @@ import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
+import { WindowLimiter } from "../lib/nearby/cache.js";
+import {
+  firstToday,
+  forgetToday,
+  isMissingTable,
+  listDemand,
+  normalizeLocale,
+  normalizeTerm,
+  purgeSearchDemand,
+  recordDemand,
+  resetSearchDemandState,
+  type SearchOutcome,
+  searchOutcome,
+} from "../lib/search-demand.js";
 
 // ─── Query schema ────────────────────────────────────────────────────────
 
@@ -128,7 +150,13 @@ const searchQuerySchema = z.object({
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  "name" | "description" | "place" | "family" | "cuisine" | "flavor";
+  | "name"
+  | "other-name"
+  | "description"
+  | "place"
+  | "family"
+  | "cuisine"
+  | "flavor";
 
 export interface SearchHit {
   slug: string;
@@ -149,6 +177,7 @@ export interface SearchResponse {
   query: string;
   took_ms: number;
   groups: SearchGroup[];
+  outcome?: SearchOutcome;
 }
 
 // ─── Per-type searchers ──────────────────────────────────────────────────
@@ -315,6 +344,38 @@ async function searchDishes(q: string, limit: number): Promise<SearchGroup> {
       matchedOn: r.matched_on,
     })),
   };
+}
+
+/**
+ * A published dish that carries the query as ANOTHER of its names.
+ *
+ * `searchDishes` reads the canonical name only, so "phở bò" missed the
+ * dish called "Phở". That was a gap in the results; since the page also
+ * says "is not in the atlas yet", it would have become a false
+ * statement. Whole names only: a part of a name is what the search
+ * above is for.
+ */
+async function searchOtherNames(q: string): Promise<SearchHit[]> {
+  const rows = (await db.execute(sql`
+    SELECT DISTINCT d.slug, d.canonical_name AS name, d.short_description
+      FROM dish_names n
+      JOIN dishes d ON d.id = n.dish_id AND d.status = 'published'
+     WHERE lower(n.name) = lower(${q})
+     ORDER BY d.canonical_name
+     LIMIT 3
+  `)) as Array<{
+    slug: string;
+    name: string;
+    short_description: string | null;
+  }>;
+  return rows.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    shortDescription: r.short_description ?? null,
+    href: `/dishes/${r.slug}`,
+    score: 1,
+    matchedOn: "other-name",
+  }));
 }
 
 async function searchLineages(q: string, limit: number): Promise<SearchGroup> {
@@ -628,6 +689,98 @@ async function searchPlaces(q: string, limit: number): Promise<SearchGroup> {
   };
 }
 
+// ─── All the groups together ────────────────────────────────────────────
+
+// The order the groups are SHOWN in. Dishes first, then the things a
+// dish belongs to.
+const GROUPS: ReadonlyArray<
+  [SearchGroup["type"], (q: string, limit: number) => Promise<SearchGroup>]
+> = [
+  ["dish", searchDishes],
+  ["family", searchFamilies],
+  ["lineage", searchLineages],
+  ["ingredient", searchIngredients],
+  ["place", searchPlaces],
+];
+
+/**
+ * Run all the groups in parallel; each capped at PER_GROUP_TIMEOUT_MS.
+ *
+ * A failure in one group returns an empty group instead of failing the
+ * whole response. This is critical: a slow lineage query must not block
+ * the user from seeing dish results.
+ *
+ * `complete` says whether every group really answered. An empty group
+ * that timed out is not "we do not have it", so it must not be counted
+ * as a gap.
+ */
+async function runSearch(
+  q: string,
+  limit: number,
+  type?: SearchGroup["type"],
+): Promise<{ groups: SearchGroup[]; complete: boolean }> {
+  let complete = true;
+  const groups = await Promise.all(
+    GROUPS.filter(([t]) => type === undefined || t === type).map(
+      async ([t, searcher]) => {
+        const fallback: SearchGroup = { type: t, total: 0, results: [] };
+        const group = await withTimeout(
+          searcher(q, limit),
+          PER_GROUP_TIMEOUT_MS,
+          fallback,
+        );
+        if (group === fallback) complete = false;
+        return group;
+      },
+    ),
+  );
+
+  // Nothing fits, so look at the dishes' other names before anybody is
+  // told that the dish is missing.
+  const dishGroup = groups.find((g) => g.type === "dish");
+  if (dishGroup && complete && searchOutcome(q, groups) !== "good") {
+    try {
+      const others = await searchOtherNames(q);
+      const slugs = new Set(others.map((hit) => hit.slug));
+      const rest = dishGroup.results.filter((hit) => !slugs.has(hit.slug));
+      dishGroup.total +=
+        others.length - (dishGroup.results.length - rest.length);
+      dishGroup.results = [...others, ...rest].slice(0, limit);
+    } catch {
+      complete = false;
+    }
+  }
+  return { groups, complete };
+}
+
+// ─── Counting ───────────────────────────────────────────────────────────
+
+const demandSchema = z.object({
+  q: z.string().min(1).max(200),
+  kind: z.enum(["search", "request"]),
+  locale: z.string().max(20).optional(),
+});
+
+const demandListSchema = z.object({
+  days: z.coerce.number().int().min(1).max(400).default(90),
+  missing: z.enum(["0", "1"]).default("1"),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+});
+
+// Forty words per address per ten minutes. A reader looking for dinner
+// stays far below it.
+const newLimiter = () => new WindowLimiter(40, 10 * 60 * 1000);
+let demandLimiter = newLimiter();
+
+/** For tests: forget limits and who counted what. */
+export function resetSearchDemand(): void {
+  demandLimiter = newLimiter();
+  resetSearchDemandState();
+}
+
+// A crawler that runs the page's JavaScript is not a reader.
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor/i;
+
 // ─── Route registration ─────────────────────────────────────────────────
 
 export function registerSearchRoutes(app: FastifyInstance): void {
@@ -644,74 +797,7 @@ export function registerSearchRoutes(app: FastifyInstance): void {
     const { q, type, limit } = parsed.data;
 
     const start = Date.now();
-
-    // Run all the groups in parallel; each capped at PER_GROUP_TIMEOUT_MS.
-    // A failure in one group returns an empty group instead of failing the
-    // whole response. This is critical: a slow lineage query must not
-    // block the user from seeing dish results.
-    const empty = (t: SearchGroup["type"]): SearchGroup => ({
-      type: t,
-      total: 0,
-      results: [],
-    });
-
-    const allSearchers: Array<() => Promise<SearchGroup>> = [
-      () =>
-        withTimeout(
-          searchDishes(q, limit),
-          PER_GROUP_TIMEOUT_MS,
-          empty("dish"),
-        ),
-      () =>
-        withTimeout(
-          searchFamilies(q, limit),
-          PER_GROUP_TIMEOUT_MS,
-          empty("family"),
-        ),
-      () =>
-        withTimeout(
-          searchLineages(q, limit),
-          PER_GROUP_TIMEOUT_MS,
-          empty("lineage"),
-        ),
-      () =>
-        withTimeout(
-          searchIngredients(q, limit),
-          PER_GROUP_TIMEOUT_MS,
-          empty("ingredient"),
-        ),
-      () =>
-        withTimeout(
-          searchPlaces(q, limit),
-          PER_GROUP_TIMEOUT_MS,
-          empty("place"),
-        ),
-    ];
-
-    // The order the groups are SHOWN in. Dishes first, then the things
-    // a dish belongs to.
-    const order: SearchGroup["type"][] = [
-      "dish",
-      "family",
-      "lineage",
-      "ingredient",
-      "place",
-    ];
-
-    // If `type` is set, only run the matching searcher.
-    const TYPE_INDEX: Record<string, number> = {
-      dish: 0,
-      family: 1,
-      lineage: 2,
-      ingredient: 3,
-      place: 4,
-    };
-    const indices = type ? [TYPE_INDEX[type]!] : order.map((_, i) => i);
-
-    const settled = await Promise.all(indices.map((i) => allSearchers[i]!()));
-    const groups = order
-      .map((t) => settled.find((s) => s.type === t))
-      .filter((g): g is SearchGroup => Boolean(g));
+    const { groups, complete } = await runSearch(q, limit, type);
 
     reply.header(
       "Cache-Control",
@@ -721,6 +807,101 @@ export function registerSearchRoutes(app: FastifyInstance): void {
       query: q,
       took_ms: Date.now() - start,
       groups,
+      ...(complete && type === undefined
+        ? { outcome: searchOutcome(q, groups) }
+        : {}),
     } satisfies SearchResponse;
+  });
+
+  /**
+   * Count a finished search, or a reader's "Ask for this dish".
+   *
+   * The word travels in the BODY, not in the URL, so it does not end up
+   * in an access log beside an address. The outcome is worked out here
+   * and not taken from the browser.
+   */
+  app.post(
+    "/api/search/demand",
+    { logLevel: "warn", bodyLimit: 2048 },
+    async (request, reply) => {
+      reply.header("Cache-Control", "no-store");
+      const parsed = demandSchema.safeParse(request.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: "validation_error",
+          message: "Send q and kind.",
+          code: 400,
+          traceId: request.id,
+        });
+      }
+      const { kind } = parsed.data;
+      const term = normalizeTerm(parsed.data.q);
+      if (!term || BOT.test(request.headers["user-agent"] ?? "bot")) {
+        return reply.send({ counted: false });
+      }
+      const turn = demandLimiter.take(request.ip);
+      if (!turn.ok) {
+        reply.header("retry-after", String(turn.retryAfterSeconds));
+        return reply.code(429).send({
+          error: "too_many_requests",
+          message: "Too many at once. Please try again in a few minutes.",
+          code: 429,
+          traceId: request.id,
+        });
+      }
+      // Asking twice is not an error: the reader's wish IS counted.
+      if (!firstToday(request.ip, kind, term)) {
+        return reply.send({ counted: true });
+      }
+      try {
+        const { groups, complete } = await runSearch(term, 5);
+        if (!complete && kind === "search") {
+          forgetToday(request.ip, kind, term);
+          return reply.send({ counted: false });
+        }
+        const counted = await recordDemand({
+          term,
+          locale: normalizeLocale(parsed.data.locale),
+          kind,
+          outcome: searchOutcome(term, groups),
+        });
+        if (!counted) forgetToday(request.ip, kind, term);
+        // Cleaning up must never cost the reader their answer.
+        await purgeSearchDemand().catch((err) =>
+          request.log.warn({ err }, "search demand: clean-up failed"),
+        );
+        return reply.send({ counted });
+      } catch (err) {
+        forgetToday(request.ip, kind, term);
+        request.log.warn(
+          { err: (err as Error).name, missingTable: isMissingTable(err) },
+          "search demand: not saved",
+        );
+        return reply.code(503).send({
+          error: "not_saved",
+          message: "That could not be saved. Please try again later.",
+          code: 503,
+          traceId: request.id,
+        });
+      }
+    },
+  );
+
+  // The most wanted words, for the admin.
+  app.get("/api/admin/search-demand", async (request, reply) => {
+    await app.requireRole(request, "admin");
+    const params = demandListSchema.parse(request.query);
+    reply.header("Cache-Control", "private, no-store");
+    try {
+      const rows = await listDemand({
+        days: params.days,
+        missingOnly: params.missing === "1",
+        limit: params.limit,
+      });
+      return { ready: true, days: params.days, rows };
+    } catch (err) {
+      if (!isMissingTable(err)) throw err;
+      return { ready: false, days: params.days, rows: [] };
+    }
   });
 }

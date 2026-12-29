@@ -164,13 +164,10 @@ export function registerCompareRoutes(app: FastifyInstance): void {
       .select({
         id: dishes.id,
         slug: dishes.slug,
-        // The dish's NAME lives in `dish_names` — a dish has an
-        // endonym, a romanisation and a common name, and the route
-        // reads them below. `canonical_name` is the fallback for a dish
-        // that has no name row yet.
         canonicalName: dishes.canonicalName,
         shortDescription: dishes.shortDescription,
         originName: geoEntities.name,
+        originIsoCode: geoEntities.isoCode,
         originDateEarliest: dishes.originDateEarliest,
         originDateLatest: dishes.originDateLatest,
         status: dishes.status,
@@ -194,8 +191,7 @@ export function registerCompareRoutes(app: FastifyInstance): void {
 
     const dishIds = [dishA.id, dishB.id];
 
-    const { nativeNameByDish, displayNameByDish } =
-      await loadCompareNames(dishIds);
+    const namesByDish = await loadCompareNames(dishIds);
     const familyByDish = await loadCompareFamilies(dishIds);
     const placesByDish = await loadComparePlaces(dishIds);
     const coverByDish = await loadCompareCovers(dishIds);
@@ -226,11 +222,12 @@ export function registerCompareRoutes(app: FastifyInstance): void {
       depthItems: number,
     ): CompareSummary => ({
       slug: dish.slug,
-      name: displayNameByDish.get(dish.id) ?? dish.canonicalName,
-      nativeName: nativeNameByDish.get(dish.id) ?? null,
+      name: dish.canonicalName,
+      names: namesByDish.get(dish.id) ?? [],
       shortDescription: dish.shortDescription,
       family: familyByDish.get(dish.id) ?? null,
       originLocation: dish.originName ?? null,
+      originIsoCode: dish.originIsoCode ?? null,
       originDateEarliest: dish.originDateEarliest,
       originDateLatest: dish.originDateLatest,
       places: placesByDish.get(dish.id) ?? [],

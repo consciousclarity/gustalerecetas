@@ -644,6 +644,7 @@ MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
+MIGRATION_0083=db/migrations/0083_search_demand.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -2021,6 +2022,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS263" >/tmp/mgus263.log 2>&1 \
   || { echo "FAILED: gus-263"; grep -E 'ERROR|NOTICE' /tmp/mgus263.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS263_WRONG_FIRST_LINES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus263.log \
   || { echo "FAILED: gus-263 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0083 -- the counted search words.
+echo "--- 0083 the search demand table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
+  || { echo "FAILED: 0083_search_demand"; grep -E 'ERROR|NOTICE' /tmp/m0083.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
+  || { echo "FAILED: the 0083 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.
