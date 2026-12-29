@@ -36,6 +36,24 @@ export const TECHNIQUES: Record<string, string> = {
   "stir-frying": "Stir-frying",
 };
 
+/**
+ * Preparation buckets that name a KIND OF FOOD, not a way of cooking
+ * ("Small plates & preserves", "Bread & dough"). They never stand in the
+ * Technique row: falafel is fried, and "Small plates & preserves" says how it
+ * is served. Slugs from packages/db/src/seed-data/lineages.ts.
+ */
+export const BUCKETS_THAT_ARE_NOT_A_METHOD: ReadonlySet<string> = new Set([
+  "salad",
+  "bread",
+  "dessert",
+  "pancake",
+  "fried-rice",
+  "pasta",
+  "dumpling",
+  "curry",
+  "noodle-soup",
+]);
+
 export const SOUP_FAMILIES: ReadonlySet<string> = new Set([
   "soup",
   "noodle-soup",
