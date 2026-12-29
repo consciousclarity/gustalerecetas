@@ -382,7 +382,8 @@ export function ownLanguage(
   names: DishName[],
   originIsoCode?: string | null,
 ): string | undefined {
-  const iso = originIsoCode?.trim().toUpperCase();
+  // A region's code starts with its country: JP-40 is Fukuoka, in Japan.
+  const iso = originIsoCode?.trim().toUpperCase().split("-")[0];
   if (!iso) return undefined;
   const language = ORIGIN_COUNTRY_LANGUAGE[iso];
   if (!language) return undefined;
