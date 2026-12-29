@@ -487,6 +487,10 @@ file = "db/migrations/gus-262-wrong-dish-names.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-283-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-264-wrong-live-texts.sql"
 phase = "chain"
 
