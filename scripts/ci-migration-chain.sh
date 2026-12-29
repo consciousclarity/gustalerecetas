@@ -636,6 +636,7 @@ MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
+MIGRATION_GUS278=db/migrations/gus-278-bakso-notes-adopted.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
 MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
@@ -1951,6 +1952,15 @@ grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0079.lo
   || { echo "FAILED: 0079 did not report a non-zero PASS count"; grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -1 || true
+
+# gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+echo "--- gus-278 the bakso notes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS278" >/tmp/mgus278.log 2>&1 \
+  || { echo "FAILED: gus-278"; grep -E 'ERROR|NOTICE' /tmp/mgus278.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus278.log \
+  || { echo "FAILED: gus-278 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
 
 # gus-260 -- falafel and shakshuka places. Guarded on two live dish ids, so
 # on this fixture database it must report that it skipped.

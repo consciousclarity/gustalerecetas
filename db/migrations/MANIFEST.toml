@@ -451,6 +451,10 @@ file = "db/migrations/0079_vanguard_spectrum_backfill.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-278-bakso-notes-adopted.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-260-falafel-shakshuka-places.sql"
 phase = "chain"
 
