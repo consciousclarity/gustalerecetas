@@ -1248,6 +1248,16 @@ if ! grep -qE 'EDITORIAL_SCOPE_0080_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/r
   fail=1
 fi
 
+# gus-277 -- the families for dishes without one. It looks for dishes that are recorded as
+# having no evidence for a family; here it may find none, and must prove itself.
+step "gus-277 the families for dishes without one"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-277-families-for-dishes-without-one.sql" > /tmp/repro_gus277.log 2>&1 \
+  || { echo "  FAILED: gus-277"; grep -E 'ERROR' /tmp/repro_gus277.log | head -8; fail=1; }
+if ! grep -qE 'GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus277.log; then
+  echo "  FAILED: the gus-277 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-268 -- the Turkish musakka. Guarded on a LIVE association row, so on
 # this reproduction database it must report that it skipped, or prove itself.
 step "gus-268 the Turkish musakka"

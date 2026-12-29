@@ -284,6 +284,8 @@ fi
 
 apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
 
+apply_sql_marker "Apply the families for dishes without one (gus-277)" "db/migrations/gus-277-families-for-dishes-without-one.sql" "mgus277.log" "the families for dishes without one" "GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS" 1
+
 # gus-268 is guarded on a LIVE association row. Here it must skip cleanly or
 # prove itself.
 require_file "db/migrations/gus-268-turkish-musakka.sql"
