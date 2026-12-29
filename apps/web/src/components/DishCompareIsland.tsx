@@ -43,7 +43,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { divergenceTierLabel } from "../lib/dishDivergence";
+import { ownLanguageName } from "../lib/dishFacts";
 import type { EvidenceInput } from "../lib/evidenceLabel";
+import type { DishName } from "../types/dish";
 import { EvidenceLabel } from "./EvidenceLabel";
 
 // ─── The contract, mirrored from the API ───────────────────────────────
@@ -71,12 +73,12 @@ export interface CompareCover {
 export interface CompareSummary {
   slug: string;
   name: string;
-  nativeName: string | null;
+  /** Missing while the API is one deploy behind the page. */
+  names?: DishName[];
   shortDescription: string | null;
   family: string | null;
   originLocation: string | null;
-  originDateEarliest: number | null;
-  originDateLatest: number | null;
+  originIsoCode?: string | null;
   places: Array<{ name: string; slug: string | null; kind: string | null }>;
   cover: CompareCover | null;
   depthAvailable: boolean;
@@ -399,6 +401,18 @@ function DishColumn({
   summary: CompareSummary;
   side: "a" | "b";
 }) {
+  const associated =
+    summary.places.length > 0
+      ? summary.places.map((place) => place.name)
+      : summary.originLocation
+        ? [summary.originLocation]
+        : [];
+  const native = ownLanguageName(
+    summary.names ?? [],
+    summary.name,
+    summary.originIsoCode,
+  );
+
   return (
     <article className={`compare-dish compare-dish--${side}`}>
       <header className="compare-dish__head">
@@ -415,8 +429,10 @@ function DishColumn({
           <h3 className="compare-dish__name">
             <a href={`/dishes/${summary.slug}`}>{summary.name}</a>
           </h3>
-          {summary.nativeName ? (
-            <p className="compare-dish__native">{summary.nativeName}</p>
+          {native ? (
+            <p className="compare-dish__native" lang={native.language}>
+              {native.name}
+            </p>
           ) : null}
         </div>
       </header>
@@ -428,28 +444,17 @@ function DishColumn({
             <dd>{summary.family}</dd>
           </div>
         ) : null}
-        {summary.originLocation ? (
+        {/*
+           "Associated with", never "Origin": the field is a place on the
+           map, not a finding about where the dish began (ADR-004 §10).
+           The sourced places come first; the pin stands in for a dish that
+           has none. The two origin years are not shown: no dish has a
+           source for them, and "First attested" said there was one.
+        */}
+        {associated.length > 0 ? (
           <div>
-            <dt>Origin</dt>
-            <dd>{summary.originLocation}</dd>
-          </div>
-        ) : null}
-        {summary.originDateEarliest ? (
-          <div>
-            <dt>First attested</dt>
-            <dd>
-              {summary.originDateEarliest}
-              {summary.originDateLatest &&
-              summary.originDateLatest !== summary.originDateEarliest
-                ? `–${summary.originDateLatest}`
-                : ""}
-            </dd>
-          </div>
-        ) : null}
-        {summary.places.length > 0 ? (
-          <div>
-            <dt>Places</dt>
-            <dd>{summary.places.map((p) => p.name).join(" · ")}</dd>
+            <dt>Associated with</dt>
+            <dd>{associated.join(" · ")}</dd>
           </div>
         ) : null}
       </dl>

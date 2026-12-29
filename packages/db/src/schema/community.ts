@@ -1,10 +1,12 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -231,3 +233,32 @@ export const expertCredentials = pgTable("expert_credentials", {
     .notNull()
     .defaultNow(),
 });
+
+// =====================================================================
+// SEARCH DEMAND
+// =====================================================================
+//
+// What readers search for, counted per word, page language and day, so
+// the most wanted missing dishes are researched first. It holds nothing
+// about the reader, and it must stay that way: see
+// db/migrations/0083_search_demand.sql, whose first proof fails when a
+// column is added.
+
+export const searchDemand = pgTable(
+  "search_demand",
+  {
+    term: text("term").notNull(),
+    locale: text("locale").notNull().default("en"),
+    day: date("day").notNull().default(sql`CURRENT_DATE`),
+    searches: integer("searches").notNull().default(0),
+    requests: integer("requests").notNull().default(0),
+    outcome: text("outcome").$type<"good" | "weak" | "none">().notNull(),
+  },
+  (t) => ({
+    pk: primaryKey({
+      name: "search_demand_pkey",
+      columns: [t.term, t.locale, t.day],
+    }),
+    dayIdx: index("search_demand_day_idx").on(t.day),
+  }),
+);

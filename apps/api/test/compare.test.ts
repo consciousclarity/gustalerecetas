@@ -1353,6 +1353,39 @@ describe("GET /api/compare — the review regressions", () => {
   });
 });
 
+describe("GET /api/compare — the heading", () => {
+  it("is the canonical name, whatever other languages have a primary name", async () => {
+    await db.execute(sql`
+      INSERT INTO dish_names (dish_id, language, script, name, kind, is_primary)
+      SELECT d.id, v.language, v.script, v.name, 'endonym', true
+        FROM dishes d,
+             (VALUES ('en', 'Latn', 'Fixture Alpha'),
+                     ('hi', 'Deva', 'फिक्स्चर'),
+                     ('zh', 'Hans', '测试菜')) AS v(language, script, name)
+       WHERE d.slug = ${FIX.alpha}
+      ON CONFLICT DO NOTHING
+    `);
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/compare?a=${FIX.alpha}&b=${FIX.beta}`,
+      });
+      const body = res.json();
+      expect(body.a.name).toBe("Fixture Alpha");
+      expect(body.a.names.map((n: { language: string }) => n.language)).toEqual(
+        expect.arrayContaining(["en", "hi", "zh"]),
+      );
+      expect(body.a).not.toHaveProperty("nativeName");
+    } finally {
+      await db.execute(sql`
+        DELETE FROM dish_names
+         WHERE name IN ('फिक्स्चर', '测试菜')
+           AND dish_id = (SELECT id FROM dishes WHERE slug = ${FIX.alpha})
+      `);
+    }
+  });
+});
+
 describe("GET /api/compare — origin place name", () => {
   it("returns geo_entities.name instead of raw EWKB hex, and null when origin_geo_id is unset", async () => {
     const geoRows = (await db.execute(sql`
