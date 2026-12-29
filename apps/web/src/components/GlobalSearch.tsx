@@ -7,6 +7,12 @@ import {
 } from "../lib/api";
 import { currentDomain, type GustaleDomain } from "../lib/domain";
 import {
+  offersRequest,
+  reportSearch,
+  type SearchOutcome,
+  SearchReporter,
+} from "../lib/searchDemand";
+import {
   clampActiveIndex,
   resolveSearchHitHref,
   type SearchPlacement,
@@ -18,6 +24,7 @@ import {
   seeAllDishesHref,
   shouldHandleSlashShortcut,
 } from "../lib/searchNav";
+import { AskForDish } from "./AskForDish";
 
 const DEBOUNCE_MS = 220;
 const MIN_QUERY_LENGTH = 2;
@@ -57,6 +64,7 @@ const GROUP_ORDER: SearchGroupType[] = [
  * family".
  */
 const MATCH_LABELS: Record<string, string> = {
+  "other-name": "also known by this name",
   place: "because of its place",
   family: "because of its family",
   cuisine: "because of its cuisine",
@@ -111,6 +119,7 @@ export function GlobalSearch({
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [groups, setGroups] = useState<SearchGroup[] | null>(null);
+  const [outcome, setOutcome] = useState<SearchOutcome | undefined>();
   const [loading, setLoading] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [open, setOpen] = useState(false);
@@ -120,6 +129,7 @@ export function GlobalSearch({
   const containerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aborterRef = useRef<AbortController | null>(null);
+  const [reporter] = useState(() => new SearchReporter(reportSearch));
   const reactId = useId().replace(/:/g, "");
 
   const searchLabel = isGeo
@@ -149,9 +159,21 @@ export function GlobalSearch({
     };
   }, [query]);
 
+  // Closing the search or leaving the page finishes the word.
   useEffect(() => {
+    if (!open) reporter.flush();
+  }, [open, reporter]);
+  useEffect(() => {
+    const leave = (): void => reporter.flush();
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [reporter]);
+
+  useEffect(() => {
+    reporter.typed(debounced);
     if (debounced.length < MIN_QUERY_LENGTH) {
       setGroups(null);
+      setOutcome(undefined);
       setUnavailable(false);
       setLoading(false);
       setActiveIdx(0);
@@ -168,19 +190,22 @@ export function GlobalSearch({
       .then((res) => {
         if (ac.signal.aborted) return;
         setGroups(mapGroups(res.groups, domain));
+        setOutcome(res.outcome);
         setActiveIdx(0);
+        reporter.settled(debounced);
       })
       .catch(() => {
         if (ac.signal.aborted) return;
         setUnavailable(true);
         setGroups(null);
+        setOutcome(undefined);
       })
       .finally(() => {
         if (!ac.signal.aborted) setLoading(false);
       });
 
     return () => ac.abort();
-  }, [debounced, domain]);
+  }, [debounced, domain, reporter]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -453,6 +478,7 @@ export function GlobalSearch({
                 </button>
                 .
               </p>
+              {offersRequest(outcome) && <AskForDish query={debounced} />}
               <p className="gs-help-label">Or browse</p>
               <ul className="gs-browse-list">
                 {emptyLinks.map((link) => (
@@ -540,6 +566,11 @@ export function GlobalSearch({
                   </a>
                 );
               })}
+              {offersRequest(outcome) && (
+                <div className="gs-ask">
+                  <AskForDish query={debounced} />
+                </div>
+              )}
             </>
           )}
         </div>

@@ -147,6 +147,22 @@ describe("the dish's own language comes first (D21-13)", () => {
     ]);
   });
 
+  it("reads the country out of a region's code", () => {
+    const names = [
+      {
+        language: "ja",
+        script: "Jpan",
+        name: "久留米ラーメン",
+        kind: "endonym",
+        isPrimary: true,
+      },
+    ];
+    assert.equal(
+      ownLanguageName(names, "Kurume ramen", "JP-40")?.name,
+      "久留米ラーメン",
+    );
+  });
+
   it("does NOT promote a name from the bulk-import set", () => {
     // A Hindi dish whose record carries a Hindi name in the Latin
     // script: `hi` is in the bulk set, so a Latin-script Hindi name
