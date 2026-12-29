@@ -422,6 +422,44 @@ describe("GET /api/atlas/counts — the counts are DEFINED", () => {
     expect(body.definitions.connections).toMatch(/undirected|symmetric/i);
   });
 
+  it("leaves out a connection to a DRAFT, and counts it once both ends are published", async () => {
+    const connections = async (): Promise<number> => {
+      const response = await app.inject({
+        method: "GET",
+        url: "/api/atlas/counts",
+      });
+      return (response.json() as { counts: { connections: number } }).counts
+        .connections;
+    };
+    const before = await connections();
+    const slug = `count-draft-${Date.now()}`;
+    const [published] = await db
+      .select({ id: dishes.id })
+      .from(dishes)
+      .where(eq(dishes.status, "published"))
+      .limit(1);
+    expect(published).toBeDefined();
+    if (!published) return;
+    try {
+      await db.execute(sql`
+        INSERT INTO dishes (slug, canonical_name, status) VALUES (${slug}, 'Count draft', 'draft')`);
+      await db.execute(sql`
+        INSERT INTO dish_relations (from_dish_id, to_dish_id, relation_type, relation_type_id, reason, is_symmetric, status)
+        SELECT d.id, ${published.id}::uuid, rt.slug, rt.id, 'a test connection', false, 'active'
+          FROM dishes d, relation_types rt
+         WHERE d.slug = ${slug} AND rt.slug = 'regional_variant_of'`);
+      expect(await connections()).toBe(before);
+
+      await db.execute(
+        sql`UPDATE dishes SET status = 'published' WHERE slug = ${slug}`,
+      );
+      expect(await connections()).toBe(before + 1);
+    } finally {
+      // The relation goes with the dish (ON DELETE CASCADE).
+      await db.execute(sql`DELETE FROM dishes WHERE slug = ${slug}`);
+    }
+  });
+
   it("counts the PUBLISHED claims, and no draft", async () => {
     const body = await getCounts();
 
