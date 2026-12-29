@@ -314,6 +314,21 @@ else
   fi
 fi
 
+# gus-264 is guarded on the seven LIVE dish ids. CI's ephemeral database
+# holds none of them, so here it must skip cleanly or prove itself. It
+# touches no dish
+# that gus-263 touches, so the two may run in either order.
+require_file "db/migrations/gus-264-wrong-live-texts.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-264-wrong-live-texts.sql (the wrong live texts)"
+else
+  run_psql -f db/migrations/gus-264-wrong-live-texts.sql 2>&1 | tee "$LOG_DIR/mgus264.log"
+  if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus264.log"; then
+    echo "::error::the gus-264 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-263 is guarded on the seven LIVE dish ids. CI's ephemeral database
 # holds none of them, so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-263-wrong-first-lines.sql"
