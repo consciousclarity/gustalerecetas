@@ -154,6 +154,8 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         # ── Batch 13: bound before its apply, published after it ────────
         "ayam-pansuh.depth.yaml",
         "baba-ganoush.depth.yaml",
+        # ── soto, the family page: bound before its apply ─────
+        "soto.depth.yaml",
         "babi-guling.depth.yaml",
         # ── Batch 14: bound before its apply, published after it ────────
         "bakso.depth.yaml",

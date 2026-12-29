@@ -1821,6 +1821,272 @@
       "sha256": "bb35921eae8b058f8d6adc101caa2744eaeba8b4b9ebf7213abd497cad8ecce9",
       "bytes": 2712
     },
+    "soto-captures/so-01-batavia-1884-07-26.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:110614702:mpeg21:a0036",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "501093ca31fa9785e93c56c3a0b6f36aa7de07698a6e39388cb0589473871130",
+      "bytes": 1217
+    },
+    "soto-captures/so-02-javabode-1893-03-29.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010506766:mpeg21:a0037",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "034be3cbfd6bcf00f10d6f4680a3624a95bfc3c66bb217b96830e0371f241d46",
+      "bytes": 1844
+    },
+    "soto-captures/so-03-sumatra-1899-02-25.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011188603:mpeg21:a0005",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "bc440f55eda476872d31ea91797084509602f2b785875505b8bf9b25dd98cc2f",
+      "bytes": 1917
+    },
+    "soto-captures/so-04-batavia-1902-08-21.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011033381:mpeg21:a0001",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "67f37fbbd471216a53b4341c90cd949d8e8f9dfd1c9701b7620c54c6b3f95b58",
+      "bytes": 738
+    },
+    "soto-captures/so-05-batavia-1903-02-12.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011034327:mpeg21:a0059",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "331aa11686aed71e93ec2abcef1a9d51723309aceae33700cfedf54ae85c62f6",
+      "bytes": 1854
+    },
+    "soto-captures/so-06-de-expres-1914-04-16.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB19:000555083:mpeg21:a00001",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "224b1686e9ce8eed86982198b2ef38a4477b8db9bb21200da08308f17d09c359",
+      "bytes": 479
+    },
+    "soto-captures/so-07-soto-madoera-1928-1929.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011072461:mpeg21:a0071",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3b2f39ff00f36668462c75b7fef40e171dcaebdb250030041056d8b472faad81",
+      "bytes": 2379
+    },
+    "soto-captures/so-08-locomotief-1930-10-14.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB23:001729079:mpeg21:a00026",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "385706e15f3cc4b0bd4d31fd0d76928283e667e6355c90300407f8c1af5d1d1f",
+      "bytes": 1628
+    },
+    "soto-captures/so-09-soto-mie-1933-1934.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011073335:mpeg21:a0111",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "382f9a755eaa591796cf01d23b1db626f220be28c6a92922e3e3ccf110dd08ed",
+      "bytes": 5410
+    },
+    "soto-captures/so-10-indische-courant-1934-06-13.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010993567:mpeg21:a0074",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "344cdf4c001c7bdf2a6d6cd9b4afc40c7bb7887376c70b392a4848d3323c8f6e",
+      "bytes": 1900
+    },
+    "soto-captures/so-11-de-koerier-1935-05-18.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB19:000401114:mpeg21:a00062",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "1380bc625b137e05f753c91b05fbe0644e4b1dc1161d6e37cae5a0e1676a87d9",
+      "bytes": 911
+    },
+    "soto-captures/so-12-vrije-pers-1952-04-23.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011208746:mpeg21:a0084",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c87c162e26dcb836fbb0f10bbb90811ff6acf5690f73c8e70067ae4363fe9fe0",
+      "bytes": 1528
+    },
+    "soto-captures/so-13-suriname-curacao-saoto-1963-1987.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010502201:mpeg21:a0015",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "4cf1097d30de67f0253bc32190d3abc444e589c90bc2058adefa49b223bb7ac9",
+      "bytes": 3294
+    },
+    "soto-captures/so-14-mustikarasa-1967.txt": {
+      "url": "https://archive.org/details/Mustikarasa/page/n360",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "e5420dbc50688ad4897256d9a7bfefa937c90c7a1f631ba535f247ee321bc535",
+      "bytes": 5566
+    },
+    "soto-captures/so-15-budiyanto-wardhani-2013.txt": {
+      "url": "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "558f4bb26d227bef2b59599d14abfc62949b1440f089bccc168d93a7a606c0f9",
+      "bytes": 3803
+    },
+    "soto-captures/so-16-bromokusumo-2013.txt": {
+      "url": "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "93ed581e004e0157c400154e71d70199fae97f4f701a13289fb6b05091c009ad",
+      "bytes": 1446
+    },
+    "soto-captures/so-17-canrea-2023.txt": {
+      "url": "https://doi.org/10.20956/canrea.v6i1.680",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "938af7ed859af10affc71628f0c529d1eb8e68218468f80b2045c00880792cba",
+      "bytes": 5017
+    },
+    "soto-captures/so-18-pariwisata-coto-2023.txt": {
+      "url": "https://doi.org/10.36441/pariwisata.v5i2.1421",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8edff721c2c232083f6458c24ef7c5638930cf80570c4edee09126c791b81aa7",
+      "bytes": 1926
+    },
+    "soto-captures/so-19-suriname-snds-2022.txt": {
+      "url": "https://ojs.uph.edu/index.php/SNDS/article/view/6028",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "5f4268c77badacfdff59eb7e65286bfa5b0e680434e99e5559f40b2e04a94feb",
+      "bytes": 1400
+    },
+    "soto-captures/so-20-sonobudoyo-yogyakarta.txt": {
+      "url": "https://sonobudoyo.jogjaprov.go.id/en/tulisan/read/semangkuk-soto--sepiring-pecel--dan-jejak-dunia-di-meja-jawa",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "f1fbddd97640ae08dee3bbdf28e2d123f830c0ab030c052b439edba190de3c65",
+      "bytes": 3599
+    },
+    "soto-captures/so-21-kbbi-vi-soto.txt": {
+      "url": "https://kbbi.kemendikdasmen.go.id/entri/soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a70a0f42b0b4d6277b356c45be064835f33387351b7b843252e79e82401fe32e",
+      "bytes": 1214
+    },
+    "soto-captures/so-22-prpm-dbp-soto.txt": {
+      "url": "https://prpm.dbp.gov.my/cari1?keyword=soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "f3c944aa0b7289acc8a84e3d1072cc72ad16e6a3d0696784a3a702284601413f",
+      "bytes": 894
+    },
+    "soto-captures/so-23-etymologiebank-neg.txt": {
+      "url": "https://etymologiebank.nl/trefwoord/soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c0b73fd5470ac700787099cae0d36c9f60a99f4534283e3a623d83318e902e20",
+      "bytes": 413
+    },
+    "soto-captures/so-24-netherlands-1948-1954.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ABCDDD:010870441:mpeg21:a0066",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "9348c6f259374240abaa284403733af28b7e8ee8f8a7cbb043f17a1b822d31ae",
+      "bytes": 1572
+    },
+    "soto-captures/so-25-suriname-de-west-1949-08-31.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:110637275:mpeg21:a0013",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "ee7dcd497b870c2f1c419c87ed0914c1d630f767d3561ea4e0eaa017fe9a5d08",
+      "bytes": 1555
+    },
+    "soto-captures/so-26-banjar-kembara-2023.txt": {
+      "url": "https://doi.org/10.22219/kembara.v9i1.23157",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a5b5cb88a14372f4cfb8a39bd60e0c60d9589bc623848f9a43e7c71e27f6ffbf",
+      "bytes": 2206
+    },
+    "soto-captures/so-27-medan-apsmi-2022.txt": {
+      "url": "https://doi.org/10.36279/apsmi.v6i2.110",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "2fb35ae19a90a2dfd20318a472fe3627df417301916103d8cf1522191d36ee2b",
+      "bytes": 2178
+    },
+    "soto-captures/so-28-betawi-tangkar-jkip-2025.txt": {
+      "url": "https://doi.org/10.25157/j-kip.v6i3.20076",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8a402939e9f4771fef526475d2ef8e692bf4796ab677cc05bc6be97a81ae22f8",
+      "bytes": 1549
+    },
+    "soto-captures/so-29-sroto-agrointek-2023.txt": {
+      "url": "https://doi.org/10.21107/agrointek.v17i4.14178",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "79db6004a0d0d5effa58883b312c79e0676d9c182cd8a5b01eb40a1ec292cac0",
+      "bytes": 1882
+    },
+    "soto-captures/so-30-singapore-foods-2021.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8304763/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "94e09329d27639480405e63280a6ddc9ea0a555027017c011fd87a6f25b7e996",
+      "bytes": 1547
+    },
+    "soto-captures/so-31-singapore-fsn-2016.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4867766/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "7f79d70d60a5f4b8964e778254b7e2ea15cc382b547da118439aa8f437772522",
+      "bytes": 1992
+    },
+    "soto-captures/so-32-centhini-kamajaya-1985-1991.txt": {
+      "url": "https://www.sastra.org/kisah-cerita-dan-kronikal/serat-centhini/957-centhini-kamajaya-1985-91-761-jilid-02-pupuh-143-158",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "585f643f626e46cd5c2f4df7cfe0dd09e891c23318bde3e1695c8a2a3586708f",
+      "bytes": 4144
+    },
+    "soto-captures/so-33-sunjata-2014-centhini.txt": {
+      "url": "https://pustaka.taratsa.id/download/2896/pdf/2896.pdf",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "ad71e428d4cda22e0cf92f18f3803c378faa6acce136cb4a64437071004be91e",
+      "bytes": 2433
+    },
+    "soto-captures/so-34-gericke-roorda-1847-1875.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/1209-javaansch-nederduitsch-woordenboek-gericke-en-roorda-1847-16-bagian-08-sa",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "486e6d695808ca1acdb0ad3a5cc81adff50e89dc239928659b9cb04dba43fd3d",
+      "bytes": 2557
+    },
+    "soto-captures/so-35-gericke-roorda-1901.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/3101-javaansch-nederlandsch-handwoordenboek-gericke-en-roorda-1901-918-bagian-16-sa-saka",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a1f9ae557d7231d8c169fdf872b851dbe64607ad2ae18674cc860acc44c92f3d",
+      "bytes": 1830
+    },
+    "soto-captures/so-36-poerwadarminta-1939.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/803-bausastra-jawa-poerwadarminta-1939-75-bagian-23-s",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a9882171a7fa12ab29831e586b5b0e4608254af3d2e2b3cee1d8aff13b2d0177",
+      "bytes": 996
+    },
+    "soto-captures/so-37-kompas-2018-national-food.txt": {
+      "url": "https://travel.kompas.com/read/2018/04/10/171000627/kemenpar-tetapkan-5-makanan-nasional-indonesia-ini-daftarnya",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "16cdcf3860ec422b3ad2a6bc53ad0bbc4122fbd2bad68f9b7a64afddde8ab7c6",
+      "bytes": 2278
+    },
+    "soto-captures/so-38-yudhistira-fatmawati-2020-abstract.txt": {
+      "url": "https://doi.org/10.1186/s42779-020-00067-z",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "58418602ea5d7365abba460934983c5588ab360a2d0acc8230c6abb90aae21b8",
+      "bytes": 1687
+    },
     "tacos-al-pastor-captures/cdmx-benito-juarez-pastor.txt": {
       "url": "https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en",
       "retrieved": "2026-12-17",

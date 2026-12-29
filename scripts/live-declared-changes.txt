@@ -208,6 +208,31 @@ fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
 6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_culture_items +0
 6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_venues +0
 
+# ── gus-270-soto-family-draft.sql ─────────────────────────────────────
+#
+# The soto family page, one new dish as a DRAFT, and seventeen ingredient rows
+# and a new intro on the published page of soto-ayam. `ingredients` is +12:
+# garlic, cinnamon and salt are on live (public API, 2026-12-29), and ginger
+# and spring onion come with gus-267 (Kurume ramen), which is applied before.
+# If that is not so, or live has more of them as drafts, which the API does not
+# show, the real number differs, the apply refuses, and this line is corrected
+# to the number of the dry run. Measured on a throwaway database. NOT measured
+# on a copy of live.
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dishes +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_names +4
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  description_sentences +16
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_families +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_cuisines +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_courses +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_techniques +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  ingredients +12
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_ingredients +17
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  sources +3
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  citations +4
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_place_associations +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  association_sources +1
+83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_relations +1
+
 # ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
 #
 # The Phase D table: the dish's preparations, its sensory portrait, its
@@ -1331,6 +1356,14 @@ bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  dish_practice_notes +21 +0 +0
 bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources +4 +0 +0
+
+# -- soto: the depth of the family page, applied after gus-270, which
+# creates the page as a draft.
+
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 sources +18 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_journey_beats +8 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_culture_items +12 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_practice_notes +12 +0 +0
 
 # ── banh-mi: the Phase D depth bundle ──────────────────
 #
