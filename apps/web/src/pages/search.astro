@@ -43,6 +43,7 @@ import SearchResultsIsland from "../components/SearchResultsIsland";
 import Layout from "../layouts/Layout.astro";
 import {
   NOSCRIPT_DIRECTORIES,
+  SEARCH_COUNT_NOTE,
   SEARCH_FAILED,
   SEARCH_LOADING,
   SEARCH_NO_JS,
@@ -118,6 +119,7 @@ const type = Astro.url.searchParams.get("type") ?? undefined;
         />
         <button class="search-field__submit" type="submit">Search</button>
       </div>
+      <p class="search-field__note">{SEARCH_COUNT_NOTE}</p>
     </form>
 
     {/*

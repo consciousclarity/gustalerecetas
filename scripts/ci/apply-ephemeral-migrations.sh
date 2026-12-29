@@ -326,4 +326,5 @@ else
     exit 1
   fi
 fi
+apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
 apply_sql "Apply the WP-C4 thread fixtures" "packages/db/seed-wp-c4-thread-fixtures.sql"

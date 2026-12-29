@@ -1798,7 +1798,13 @@ export function getSource(id: string): Promise<SourceDetailResponse> {
  * answer; a bare link is not.
  */
 export type SearchMatch =
-  "name" | "description" | "place" | "family" | "cuisine" | "flavor";
+  | "name"
+  | "other-name"
+  | "description"
+  | "place"
+  | "family"
+  | "cuisine"
+  | "flavor";
 
 export interface SearchHit {
   slug: string;
@@ -1822,6 +1828,8 @@ export interface SearchResponse {
   query: string;
   took_ms: number;
   groups: SearchGroup[];
+  /** Does a result FIT, or only look similar? Absent when unknown. */
+  outcome?: "good" | "weak" | "none";
 }
 
 export interface GlobalSearchParams {
