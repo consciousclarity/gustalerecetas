@@ -1295,6 +1295,16 @@ if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-
   fail=1
 fi
 
+# gus-276 -- the places with a source. Guarded on five
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-276 the places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-276-places-with-a-source.sql" > /tmp/repro_gus276.log 2>&1 \
+  || { echo "  FAILED: gus-276"; grep -E 'ERROR' /tmp/repro_gus276.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS276_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus276.log; then
+  echo "  FAILED: the gus-276 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-266 -- the places of arroz con pollo and one ramen note. Guarded on two
 # LIVE row ids, so on this reproduction database it must report that it skipped.
 step "gus-266 the places of arroz con pollo"

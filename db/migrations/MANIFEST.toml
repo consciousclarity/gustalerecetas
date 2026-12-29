@@ -479,6 +479,10 @@ file = "db/migrations/gus-261-unsourced-pilots-to-draft.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-276-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-266-arroz-places-ramen-note.sql"
 phase = "chain"
 
