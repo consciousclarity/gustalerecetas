@@ -6058,14 +6058,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           "Editorial seed baseline — awaiting qualifying S1–S5 source.",
       },
     ],
-    regionalAliases: [
-      {
-        language: "id",
-        name: "Coto / Sroto",
-        kind: "endonym",
-        regionLabel: "Makassar / Banyumas (regional relatives)",
-      },
-    ],
+    regionalAliases: [],
   },
   {
     slug: "stuffed-leaves",
