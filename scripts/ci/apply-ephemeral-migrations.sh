@@ -384,6 +384,7 @@ else
 fi
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
 
+apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1
 # gus-272 corrects the rows that 0079 wrote. Here it must prove itself or
 # skip cleanly.
 require_file "db/migrations/gus-272-table-and-taste-sources.sql"
