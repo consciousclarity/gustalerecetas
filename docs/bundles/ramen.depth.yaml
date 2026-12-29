@@ -361,11 +361,11 @@ practice_notes:
   - key: p-ramen-kitakata-three-great-ramen
     kind: "present_day"
     sequence: 1
-    label: "Kitakata among Japan's Three Great Ramen"
+    label: "Often named with Sapporo and Hakata"
     country: "Japan"
     region: "Fukushima Prefecture (Kitakata)"
     context_kind: "local_tradition"
-    difference: "Kitakata City in Fukushima Prefecture has roughly a century of local ramen history and is recognized across Japan as one of the country's Three Great Ramen alongside Sapporo and Hakata."
+    difference: "Kitakata, Sapporo and Hakata are often called Japan’s “Three Great Ramen”, a government magazine reports. Ramen has been made in Kitakata for about a hundred years."
     source: "gov-japan-kitakata"
     locator: "Kitakata Ramen has a history of around 100 years of the local cuisine, it is considered one of Japan’s “Three Great Ramen,” along with the ramen of Sapporo and Hakata, and is famous all over Japan."
     canonical_key: "practice-note:ramen-japanese:p-ramen-kitakata-three-great-ramen"
