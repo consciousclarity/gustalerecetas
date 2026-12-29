@@ -82,13 +82,13 @@ BEGIN
   END IF;
 
   -- Everything the new rows point at must exist BEFORE anything is written.
-  SELECT id INTO v_nov FROM public.sources WHERE url = 'https://archive.org/details/14011110R.nlm.nih.gov' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_col FROM public.sources WHERE url = 'https://colombia.travel/en/blog/five-traditional-foods-tell-you-everything-about-colombia' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_hin FROM public.sources WHERE url = 'https://www.thehindu.com/news/cities/Hyderabad/style-of-cooking-gives-hyderabadi-biryani-its-rich-flavour/article3487356.ece' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_hun FROM public.sources WHERE url = 'https://www.hungarikum.hu/en/content/hungarian-goulash-soup' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_mar FROM public.sources WHERE url = 'https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_jkk FROM public.sources WHERE url = 'https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910' ORDER BY created_at, id LIMIT 1;
-  SELECT id INTO v_chi FROM public.sources WHERE url = 'https://thanglong.chinhphu.vn/pho-ha-noi-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-10324081311131811.htm' ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_nov FROM public.sources WHERE url = 'https://archive.org/details/14011110R.nlm.nih.gov' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_col FROM public.sources WHERE url = 'https://colombia.travel/en/blog/five-traditional-foods-tell-you-everything-about-colombia' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_hin FROM public.sources WHERE url = 'https://www.thehindu.com/news/cities/Hyderabad/style-of-cooking-gives-hyderabadi-biryani-its-rich-flavour/article3487356.ece' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_hun FROM public.sources WHERE url = 'https://www.hungarikum.hu/en/content/hungarian-goulash-soup' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_mar FROM public.sources WHERE url = 'https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_jkk FROM public.sources WHERE url = 'https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
+  SELECT id INTO v_chi FROM public.sources WHERE url = 'https://thanglong.chinhphu.vn/pho-ha-noi-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-10324081311131811.htm' AND source_class IN ('S1','S2','S3','S4','S5') ORDER BY created_at, id LIMIT 1;
   IF v_nov IS NULL OR v_col IS NULL OR v_hin IS NULL OR v_hun IS NULL OR v_mar IS NULL OR v_jkk IS NULL OR v_chi IS NULL
      OR (SELECT count(*) FROM public.geo_entities WHERE iso_code IN ('CN','CO','FR','HU','IN','IT','KR','MX','MY','PH','PT','SG','TH','VN') AND entity_type = 'country') <> 14 THEN
     RAISE EXCEPTION 'gus-281: a source or a place it needs is missing (is gus-279 applied?)';

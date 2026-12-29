@@ -643,6 +643,7 @@ MIGRATION_GUS277=db/migrations/gus-277-families-for-dishes-without-one.sql
 MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
+MIGRATION_GUS282=db/migrations/gus-282-places-with-a-source.sql
 MIGRATION_GUS281=db/migrations/gus-281-places-with-a-source.sql
 MIGRATION_GUS280=db/migrations/gus-280-regional-forms-with-a-source.sql
 MIGRATION_GUS279=db/migrations/gus-279-places-with-a-source.sql
@@ -2022,6 +2023,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0082" >/tmp/m0082.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" /tmp/m0082.log \
   || { echo "FAILED: the 0082 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-282 -- thirty-five more dishes with a sourced place. Guarded on thirty-five
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-282 thirty-five more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS282" >/tmp/mgus282.log 2>&1 \
+  || { echo "FAILED: gus-282"; grep -E 'ERROR|NOTICE' /tmp/mgus282.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS282_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus282.log \
+  || { echo "FAILED: gus-282 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-281 -- eighteen more dishes with a sourced place. Guarded on eighteen
