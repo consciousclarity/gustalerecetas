@@ -537,6 +537,16 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-280-regional-forms-with-a-source.sql ──────────────────────────
+#
+# Five notes without a source (empanada, soto ayam) get one, and two summaries
+# follow (UPDATE; "11 change(s)", four of them new sources). Measured on a
+# throwaway database that holds these rows as the public API shows them on
+# 2026-12-30. NOT measured on a copy of live: that is the dry run.
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  dish_practice_notes +0
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  sources +4
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  dishes +0
+
 # ── gus-279-places-with-a-source.sql ─────────────────────────────────
 #
 # Eleven dishes get twelve places with one citation each, from eleven new
