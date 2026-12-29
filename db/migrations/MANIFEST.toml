@@ -459,6 +459,10 @@ file = "db/migrations/0080_editorial_scope_and_locale.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-268-turkish-musakka.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0081_ramen_ingredients.sql"
 phase = "chain"
 

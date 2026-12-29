@@ -441,6 +441,26 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
 
+# ── gus-268-turkish-musakka.sql ───────────────────────────────────────
+#
+# The Turkish musakka: nine ingredients from one recipe, new texts, Turkey
+# with a source, four statements without one taken out. `ingredients` is +3:
+# the other six are on live already (public API, 2026-12-29). If live holds
+# one of the three as a draft, the dry run counts fewer and the apply
+# refuses; then this number is corrected. Measured on a throwaway database
+# with the live rows. NOT measured on a copy of live.
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dishes +0
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  description_sentences +4
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  ingredients +3
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_ingredients +9
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  sources +4
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  citations +2
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_place_associations +1
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  association_sources +1
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_locations -1
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_sensory_profiles +0
+ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompaniments +0
+
 # ── 0080_editorial_scope_and_locale.sql ────────────────────────────────
 #
 # Editorial scope and locale: translated places and dates, a source
@@ -1123,6 +1143,14 @@ bundle:8e7c16980b8593ffd3f2dc7e3079f1a2a26508e2b8501cca6d498adda5bf8505 dish_pra
 
 bundle:da8346465cfc90ef62689aac87128bbd16a62433bd76ac975d1106580e2dde5d sources +4 +0 +0
 bundle:da8346465cfc90ef62689aac87128bbd16a62433bd76ac975d1106580e2dde5d dish_practice_notes +19 +0 +0
+
+# -- musakka-turkish: the depth of the page, applied after gus-268, which
+#    already brings four of the seven sources.
+
+bundle:44efab61f3237579ec57cfd5b442cce7fd636b1e64aa35b13eabd917dd00034c sources +3 +0 +0
+bundle:44efab61f3237579ec57cfd5b442cce7fd636b1e64aa35b13eabd917dd00034c dish_journey_beats +3 +0 +0
+bundle:44efab61f3237579ec57cfd5b442cce7fd636b1e64aa35b13eabd917dd00034c dish_culture_items +3 +0 +0
+bundle:44efab61f3237579ec57cfd5b442cce7fd636b1e64aa35b13eabd917dd00034c dish_practice_notes +3 +0 +0
 
 # -- the phase D batch 6 binding: bibimbap, tacos-al-pastor and biryani-hyderabadi.
 #
