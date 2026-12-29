@@ -223,6 +223,11 @@ A gate that has never been seen to fail is a gate whose passing means nothing.
 The query in a large field, result-type chips with counts (All · Dishes · Ingredients · Places · Routes · Families),
 grouped results with the match highlighted (`--accent-soft`). An empty group gets a Sabi suggestion.
 
+When no result fits the word (`outcome` is `weak` or `none` in `/api/search`), the page and the header's search show one
+box above the similar names: "“‹word›” is not in the atlas yet." with the button "Ask for this dish". It says "Saved" only
+when the server saved it. Finished searches are counted per word, language and day, with nothing about the reader; one
+sentence under the field says so. The admin sees the list at `/admin/wanted`.
+
 ## Ingredient `/ingredients/<slug>`
 Breadcrumb, kicker, H1, other names in their scripts, intro, a fact list (category, in ‹n› dishes, families), a
 botanical plate (archival ink, no text). "Dishes with ‹ingredient›" card grid. "How it travelled": the ingredient's

@@ -1264,6 +1264,16 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-265 -- the Greek moussaka list and texts. Guarded on a sentence row that
+# only LIVE has, so on this reproduction database it must report that it skipped.
+step "gus-265 the Greek moussaka list"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-265-greek-moussaka-list.sql" > /tmp/repro_gus265.log 2>&1 \
+  || { echo "  FAILED: gus-265"; grep -E 'ERROR' /tmp/repro_gus265.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS265_GREEK_MOUSSAKA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus265.log; then
+  echo "  FAILED: the gus-265 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-261 -- the five unsourced pilot dishes back to draft. Guarded on the
 # five LIVE dish ids, so on this reproduction -- which carries its own copies
 # under different ids, because 0077 generates them -- it must skip.
@@ -1295,6 +1305,17 @@ if ! grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+# gus-264 -- the wrong live texts. Guarded on the seven LIVE dish ids,
+# so on this reproduction it must skip. It touches no dish
+# that gus-263 touches, so the two may run in either order.
+step "gus-264 the wrong live texts"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-264-wrong-live-texts.sql" > /tmp/repro_gus264.log 2>&1 \
+  || { echo "  FAILED: gus-264"; grep -E 'ERROR' /tmp/repro_gus264.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus264.log; then
+  echo "  FAILED: the gus-264 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,
 # so on this reproduction it must skip.
 step "gus-263 the wrong first lines"
@@ -1302,6 +1323,14 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-263-wrong
   || { echo "  FAILED: gus-263"; grep -E 'ERROR' /tmp/repro_gus263.log | head -8; fail=1; }
 if ! grep -qE 'skipped cleanly|GUS263_WRONG_FIRST_LINES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus263.log; then
   echo "  FAILED: the gus-263 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+step "0083 the search demand table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0083_search_demand.sql" > /tmp/repro_0083.log 2>&1 \
+  || { echo "  FAILED: 0083_search_demand"; grep -E 'ERROR' /tmp/repro_0083.log | head -8; fail=1; }
+if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0083.log; then
+  echo "  FAILED: the 0083 proofs did not run."
   fail=1
 fi
 

@@ -185,6 +185,7 @@ export const SEARCH_GROUP_ORDER = [
  * "name" is not shown: "because of its name" is noise.
  */
 export const SEARCH_MATCH_LABELS: Record<string, string> = {
+  "other-name": "also known by this name",
   place: "because of its place",
   family: "because of its family",
   cuisine: "because of its cuisine",
@@ -211,6 +212,28 @@ export const SEARCH_NOTHING_FOUND =
  */
 export const SEARCH_SABI_NOTHING =
   "I found nothing for that one. The directories are worth a look — the catalogue is still growing.";
+
+/**
+ * "ASK FOR THIS DISH" — the line, the button and the four answers.
+ *
+ * The line is only shown when the server said that no result fits
+ * (`offersRequest` in searchDemand.ts), so "not in the atlas yet" is
+ * true when the reader sees it.
+ */
+export function askMissing(query: string): string {
+  return `“${query}” is not in the atlas yet.`;
+}
+export const ASK_BUTTON = "Ask for this dish";
+export const ASK_SENDING = "Saving…";
+export const ASK_PRIVACY = "We count the word, not who asked.";
+export const ASK_SAVED = "Saved. The most wanted dishes are researched first.";
+export const ASK_NOT_A_DISH =
+  "That does not look like the name of a dish, so it was not saved.";
+export const ASK_FAILED = "That could not be saved. Please try again later.";
+
+/** The search page's own sentence about the count. */
+export const SEARCH_COUNT_NOTE =
+  "We count which words are searched, to choose the next dish. The count holds nothing about you.";
 
 /**
  * THE SEARCH'S LOADING LINE.
