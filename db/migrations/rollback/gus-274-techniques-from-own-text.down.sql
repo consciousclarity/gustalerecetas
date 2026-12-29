@@ -35,10 +35,7 @@ BEGIN
     ('kimchi-jjigae', ARRAY['braising','stewing']::text[], ARRAY['simmering']::text[]),
     ('goulash-hungarian', ARRAY['braising','stewing']::text[], ARRAY['simmering']::text[]),
     ('menemen', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]),
-    ('mapo-tofu', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]),
-    ('falafel', ARRAY[]::text[], ARRAY['frying']::text[]),
-    ('baba-ganoush', ARRAY[]::text[], ARRAY['roasting']::text[]),
-    ('pempek', ARRAY[]::text[], ARRAY['frying']::text[]);
+    ('mapo-tofu', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]);
 
   -- Every technique must be in the vocabulary.
   SELECT string_agg(DISTINCT t, ', ') INTO v_list

@@ -615,12 +615,12 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_se
 
 # ── gus-274-techniques-from-own-text.sql ──────────────────────────────
 #
-# 27 dishes: 32 techniques out, 20 in ("52 change(s)").
+# 24 dishes: 32 techniques out, 17 in ("49 change(s)").
 # Measured on a throwaway database that holds the techniques of the 100 live
 # dishes as the public API shows them on 2026-12-29. NOT measured on a copy
 # of live: that is the dry run of the apply procedure.
-f3abdbb1ea43d51f131600a35274d1c7d08c93d8f4443f4ab1a1d80bbfe7c6b4  dish_dish_techniques -12
-f3abdbb1ea43d51f131600a35274d1c7d08c93d8f4443f4ab1a1d80bbfe7c6b4  dishes +0
+e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dish_dish_techniques -15
+e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dishes +0
 
 # ── gus-272-table-and-taste-sources.sql ───────────────────────────────
 #

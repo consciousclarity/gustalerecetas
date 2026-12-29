@@ -1,4 +1,4 @@
--- gus-274: 27 dishes whose technique contradicts their own first lines.
+-- gus-274: 24 dishes whose technique contradicts their own first lines.
 --
 -- THE DEFECT
 -- ----------
@@ -6,8 +6,7 @@
 -- in "Rice bowl" became Steaming. So the page says "Technique: Steaming" for
 -- paella, for chow mein and for a rice porridge. char siu is "Frying" and its
 -- text says roasted; doner kebab is "Grilling" and its text says a vertical
--- spit. Three dishes had no technique, and the page then shows the name of the
--- bucket ("Small plates & preserves") as if it were one.
+-- spit.
 --
 -- WHAT CHANGES (old -> new, and the words on the page that say so)
 -- ------------
@@ -35,12 +34,11 @@
 --   goulash-hungarian       braising + stewing      -> simmering     "A Hungarian soup of meat"
 --   menemen                 poaching + simmering    -> simmering     "softly scrambled eggs cooked with tomatoes"
 --   mapo-tofu               poaching + simmering    -> simmering     "silken tofu simmered in a fiery red sauce"
---   falafel                 nothing                 -> frying        "Deep-fried balls or patties"
---   baba-ganoush            nothing                 -> roasting      "fire-roasted eggplant"
---   pempek                  nothing                 -> frying        "boiled, sliced, and fried"
 --
 -- No new fact comes in: each value repeats what the dish's own text says.
 -- iskender-kebab is made of doner meat, so it takes the technique of the doner.
+-- The new rows are marked 'description-derived' and are shown (status active),
+-- because they stand in the place of a value that the same text contradicts.
 --
 -- WHAT IT LEAVES ALONE
 -- --------------------
@@ -48,6 +46,8 @@
 --     (steamed rice; a sealed pot).
 --   sushi ("Boiling"), empanada (baked or fried), and the stews that say
 --     Braising and Stewing: nothing on the page contradicts them clearly.
+--   falafel, baba-ganoush, pempek, gado-gado: their technique was read from the
+--     text too and waits as 'provisional' (GUS-014), so the page shows none.
 --   The bucket itself (dish_preparations, "Rice bowl"). The filter in the list
 --     of dishes still uses it; that is a change in the code.
 --
@@ -89,10 +89,7 @@ BEGIN
     ('kimchi-jjigae', ARRAY['braising','stewing']::text[], ARRAY['simmering']::text[]),
     ('goulash-hungarian', ARRAY['braising','stewing']::text[], ARRAY['simmering']::text[]),
     ('menemen', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]),
-    ('mapo-tofu', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]),
-    ('falafel', ARRAY[]::text[], ARRAY['frying']::text[]),
-    ('baba-ganoush', ARRAY[]::text[], ARRAY['roasting']::text[]),
-    ('pempek', ARRAY[]::text[], ARRAY['frying']::text[]);
+    ('mapo-tofu', ARRAY['poaching','simmering']::text[], ARRAY['simmering']::text[]);
 
   -- Every technique must be in the vocabulary.
   SELECT string_agg(DISTINCT t, ', ') INTO v_list
