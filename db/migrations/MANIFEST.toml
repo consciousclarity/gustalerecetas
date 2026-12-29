@@ -471,6 +471,10 @@ file = "db/migrations/0082_ramen_page_fixes.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-279-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-265-greek-moussaka-list.sql"
 phase = "chain"
 

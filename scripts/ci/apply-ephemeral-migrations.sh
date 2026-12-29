@@ -300,6 +300,19 @@ fi
 apply_sql_marker "Apply the ramen ingredients (0081)" "db/migrations/0081_ramen_ingredients.sql" "m0081.log" "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" 1
 apply_sql_marker "Apply the ramen page fixes (0082)" "db/migrations/0082_ramen_page_fixes.sql" "m0082.log" "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" 1
 
+# gus-279 is guarded on eleven LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-279-places-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-279-places-with-a-source.sql (eleven more places with a source)"
+else
+  run_psql -f db/migrations/gus-279-places-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus279.log"
+  if ! grep -qE 'skipped cleanly|GUS279_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus279.log"; then
+    echo "::error::the gus-279 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-265 is guarded on a sentence row that only LIVE has. CI's ephemeral
 # database holds the seed copy of the dish, so here it must skip cleanly or
 # prove itself.
