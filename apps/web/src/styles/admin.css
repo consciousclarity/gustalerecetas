@@ -1587,3 +1587,37 @@ a.adm-health__card:hover {
     justify-content: center;
   }
 }
+
+/* ── /admin/wanted: the search words ─────────────────────────────────── */
+.a-wanted {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow-x: auto;
+}
+.a-wanted__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.a-wanted__table th,
+.a-wanted__table td {
+  padding: 10px 16px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.a-wanted__table tbody tr:last-child > * {
+  border-bottom: none;
+}
+.a-wanted__table thead th {
+  background: var(--bg);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--sub);
+}
+.a-wanted__table .a-wanted__num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
