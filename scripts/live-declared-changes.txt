@@ -623,6 +623,16 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dishes +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dish_dish_techniques +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentence_translations +0
 
+# ── gus-275-families-from-own-text.sql ────────────────────────────────
+#
+# Seven dishes change their family in place (no count moves), seven old
+# categories go ("14 change(s)"). Measured on a throwaway database that holds
+# the families and categories of the 100 live dishes as the public API shows
+# them on 2026-12-30. NOT measured on a copy of live: that is the dry run of
+# the apply procedure.
+ada889176db385fac26c93760006898f6a5209f9309cce384856183af6dbd6a8  dish_categories -7
+ada889176db385fac26c93760006898f6a5209f9309cce384856183af6dbd6a8  dish_dish_families +0
+
 # ── gus-274-techniques-from-own-text.sql ──────────────────────────────
 #
 # 24 dishes: 32 techniques out, 17 in ("49 change(s)").
