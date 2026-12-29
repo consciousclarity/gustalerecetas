@@ -1476,9 +1476,11 @@ bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  dish_pr
 bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources +4 +0 +0
 
 # -- soto: the depth of the family page, applied after gus-270, which
-# creates the page as a draft.
+# creates the page as a draft, and after gus-280 (#688), which brings one of the
+# eighteen sources: so-17, the study in Canrea Journal. Without gus-280 it is
+# +18, and the apply refuses.
 
-bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 sources +18 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 sources +17 +0 +0
 bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_journey_beats +8 +0 +0
 bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_culture_items +12 +0 +0
 bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_practice_notes +12 +0 +0
