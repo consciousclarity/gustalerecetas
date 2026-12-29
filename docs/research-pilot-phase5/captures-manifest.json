@@ -204,6 +204,13 @@
       "sha256": "243be0355920ca0f93e59405455ed8eb7863a80a14b29af185d1ea34f996ef7e",
       "bytes": 3330
     },
+    "babi-guling-captures/s06-aryasa-2020-mebat.txt": {
+      "url": "https://mji.ui.ac.id/journal/index.php/mji/article/view/3249",
+      "retrieved": "2026-12-30",
+      "first_committed": "2026-12-30",
+      "sha256": "318efee0dc0701fc8422b115001b71317f8edfc5e3ab8fc8e6ae381305cc680e",
+      "bytes": 907
+    },
     "bacalhau-a-bras-captures/s01-historia-bacalhau-bras.txt": {
       "url": "https://historiabacalhau.pt/en/recip/bras-style-codfish",
       "retrieved": "2026-12-18",

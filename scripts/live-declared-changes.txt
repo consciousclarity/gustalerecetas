@@ -1434,12 +1434,12 @@ bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources
 #
 # `docs/bundles/babi-guling.depth.yaml`.
 #
-# Inserts twenty-two practice-note rows and 4 source rows (one more comes with gus-272), and updates
+# Inserts twenty-one practice-note rows and 5 source rows (one more came with gus-272), and updates
 # nothing: every row is new, so the per-action counts are inserts alone.
 # The counts below are MEASURED, by the importer's own dry run
 # against a disposable copy of live -- not typed.
-bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  dish_practice_notes +22 +0 +0
-bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +4 +0 +0
+bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  dish_practice_notes +21 +0 +0
+bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources +5 +0 +0
 
 # ── bakso: the Phase D depth bundle ────────────────────
 #
