@@ -441,6 +441,16 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
 
+# ── gus-277-families-for-dishes-without-one.sql ───────────────────────
+#
+# Twelve dishes: the record "no evidence" for a family goes, one family row
+# comes ("24 change(s)"). Measured on a throwaway database that holds these
+# records as the public API shows them on 2026-12-30. NOT measured on a copy of
+# live: that is the dry run of the apply procedure.
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dish_dish_families +12
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dish_dimension_unset -12
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dishes +0
+
 # ── gus-268-turkish-musakka.sql ───────────────────────────────────────
 #
 # The Turkish musakka: nine ingredients from one recipe, new texts, Turkey
