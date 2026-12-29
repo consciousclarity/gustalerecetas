@@ -1219,6 +1219,230 @@
       "sha256": "e24b0f522de4bf1b05ba74fa96a00e8d6224473241809c1c9d1a1b2fae05e5c1",
       "bytes": 1917
     },
+    "paella-captures/pa-01-baretti-1770.txt": {
+      "url": "https://archive.org/details/journeyfromlondo02bare",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3f5b53e07f361f3cc5a5410c402283c4878d496e1bce48a61d6e1c584afd766d",
+      "bytes": 1154
+    },
+    "paella-captures/pa-02-mexico-1845.txt": {
+      "url": "https://archive.org/details/bub_gb_NdQqAAAAYAAJ",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "bd78f98c8662091d660bbf70cdd1697591656bdc77593b24b8a6b93d166cadae",
+      "bytes": 2602
+    },
+    "paella-captures/pa-03-nunez-1857.txt": {
+      "url": "https://archive.org/details/inauguraciondel00arcegoog",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "ac7764ff849426feb767ef098df3c566ed6a4dcd8f09fac3552089ff0ac965a5",
+      "bytes": 1353
+    },
+    "paella-captures/pa-04-perez-1859.txt": {
+      "url": "https://archive.org/details/losvalencianospi00vale",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a78a043943f4e0743a989791b9c08cbbc8a6d3a09908d19edf185fbffeff7856",
+      "bytes": 6494
+    },
+    "paella-captures/pa-05-thebussem-1888.txt": {
+      "url": "https://archive.org/details/lamesamodernacar00theb",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3fe9e7c9bad429995ee0cb759f8abb9e48adbaaa1a4b05cebd15ecb15c34f1b8",
+      "bytes": 1907
+    },
+    "paella-captures/pa-06-muro-1894.txt": {
+      "url": "https://archive.org/details/elpracticntrat00muro",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "231c691bea6072d56ac8eb0b3daf771d7a620f3989652c11989abb4a301d8753",
+      "bytes": 5401
+    },
+    "paella-captures/pa-07-chile-1896.txt": {
+      "url": "https://archive.org/details/novsimomanuald00sant",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c26dacea384a4313eb114124e6bcaf9125c58d0c15d282f524ec2448ab75c8ba",
+      "bytes": 1703
+    },
+    "paella-captures/pa-08-blasco-1919.txt": {
+      "url": "https://archive.org/details/canasybarronovel00blas",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "6fa3843d0e5630527cefb8dcaa81cc91309100693261051860ce1a0c4d12a62c",
+      "bytes": 1590
+    },
+    "paella-captures/pa-09-escoffier-1903-fr.txt": {
+      "url": "https://archive.org/details/b21525912",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c5c987c0b7d58a31fdec5900ad6b48291fe0386cb923d78dc7d33ae7e117423a",
+      "bytes": 1196
+    },
+    "paella-captures/pa-10-guatemala-1922.txt": {
+      "url": "https://archive.org/details/consejosprcti00lpezguate",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "aedb3d0ad87f6d1fa62dfa36c42bc644ef3678a41d1a5ac2c741a0196eb611a4",
+      "bytes": 2961
+    },
+    "paella-captures/pa-11-cuba-1980.txt": {
+      "url": "https://archive.org/details/cocina-al-minuto-nitza-villapol",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8c565c8f260452ccce3ed05db6ae9619cd2de689a1db8ec79fb887708257b647",
+      "bytes": 814
+    },
+    "paella-captures/pa-12-dogv-176-2021.txt": {
+      "url": "https://dogv.gva.es/datos/2021/11/09/pdf/2021_11298.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "340e281c51f65ac18380a495e621b419566987a7c679717a9072ca8db7548c6f",
+      "bytes": 4333
+    },
+    "paella-captures/pa-13-boe-2022-4133.txt": {
+      "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2022-4133",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3b862683d6e44bd87bec3217dae64de956d143f2a49e56a388a825a652e551ab",
+      "bytes": 1712
+    },
+    "paella-captures/pa-14-rae-dle-paella.txt": {
+      "url": "https://dle.rae.es/paella",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "59d9c9449efcc1b3ea6a4cc62fecf90c706f045db2053d2c210953c12468205b",
+      "bytes": 1456
+    },
+    "paella-captures/pa-15-avl-dnv-paella.txt": {
+      "url": "https://www.avl.gva.es/lexicval/xhtml/dnv.xhtml?paraula=paella",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "1fd31d4ba41b4f8235d0faf73ac1227d2a7e7bc58c669c5af3ed247533ae81b6",
+      "bytes": 1425
+    },
+    "paella-captures/pa-16-asale-damer-neg.txt": {
+      "url": "https://www.asale.org/damer/paella",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "73f630948317f4e51dbc6a019dc22e9f744a1fa3a0927fb27e24aed0ceaf019c",
+      "bytes": 573
+    },
+    "paella-captures/pa-17-ijwt-2017.txt": {
+      "url": "https://institucional.us.es/revistas/IJWT/Vol.4N.7/3.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "638a36e289eb05cc13c9d3d71168f2c979a3434117a73c2e1711ea86316254ca",
+      "bytes": 2487
+    },
+    "paella-captures/pa-18-duhart-2005.txt": {
+      "url": "https://www.lemangeur-ocha.com/texte/la-paella-domestiquee-reflexions-sur-lentree-en-cuisine-dun-plat-venu-des-champs/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8b8933c79d9ebc7c93868a271d191f7f9a579074c54e86efa85f7a9f5c3768f5",
+      "bytes": 1209
+    },
+    "paella-captures/pa-19-revista-ph-2023.txt": {
+      "url": "https://www.iaph.es/revistaph/index.php/revistaph/article/view/5320",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "62bdf291e62952d9d0088861e256ba0af6410bad8ac022d93c37100ec8d8c45a",
+      "bytes": 2104
+    },
+    "paella-captures/pa-20-vilanova-1906-ca.txt": {
+      "url": "https://archive.org/details/pobretsyalegrets00vilauoft",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "2f369d1a1503c4cdd01605562773ef5b433eabbe67972f9f96d08cf8a24db084",
+      "bytes": 1102
+    },
+    "paella-captures/pa-21-pla-fuster-2014-ca.txt": {
+      "url": "https://roderic.uv.es/handle/10550/90324",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "51c04d98892440a9e07e919103203a4c0bdc818ae983a2f7f1506ceff68fa198",
+      "bytes": 1322
+    },
+    "paella-captures/pa-22-aniorte-costra-2022.txt": {
+      "url": "https://riunet.upv.es/handle/10251/184759",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "127d2c463886515e69db5ee5bd9d6fca84ee31a0ba95c6a4656382b9771f6417",
+      "bytes": 1865
+    },
+    "paella-captures/pa-23-ramon-bic-2020.txt": {
+      "url": "https://riunet.upv.es/handle/10251/160798",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "bc43a270e995db74f5b84c2128fd6083aa4803b14854b8b68dd301e7428c7c7e",
+      "bytes": 1158
+    },
+    "paella-captures/pa-24-rosello-gimenez-2017.txt": {
+      "url": "https://roderic.uv.es/handle/10550/64758",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "2221091a339b36cbf71f938b241157423ea5de2da0a4fe69adabd8e07b632139",
+      "bytes": 1394
+    },
+    "paella-captures/pa-25-piqueras-herrera-2015.txt": {
+      "url": "https://roderic.uv.es/handle/10550/69256",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1ad20c92da0eab1e81c0bce5848190267b97a9569b1a691f23ebe524edb42c5a",
+      "bytes": 880
+    },
+    "paella-captures/pa-26-gorriti-1890-neg.txt": {
+      "url": "https://archive.org/details/cocina-eclectica-juana-manuela-gorriti",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "8fd060a24fa4ab248678eb699e3fdee474d2c0ba38c53e6a957089d3d09ae343",
+      "bytes": 727
+    },
+    "paella-captures/pa-27-delpher-nl-1938-1941.txt": {
+      "url": "http://resolver.kb.nl/resolve?urn=MMKB12:000164091:mpeg21:a00073:ocr",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "7198b6f4fcc37db1f7b4d38ef0159e12fcb2e9e373aeac49ff31ecd6321d839b",
+      "bytes": 1097
+    },
+    "paella-captures/pa-28-asturias-pmc11587236.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11587236/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "89eef0a53104849620272b29736dda58c3dba40c44b5a009bd24ff9bd5e6f449",
+      "bytes": 575
+    },
+    "paella-captures/pa-29-duhart-medina-2023-zenodo.txt": {
+      "url": "https://zenodo.org/records/10594113",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1ce944670f1a042eef717ebe57d4f5d5297456e65e9fab5f392495a2b9b13849",
+      "bytes": 11860
+    },
+    "paella-captures/pa-30-duhart-medina-2008-zenodo-ca.txt": {
+      "url": "https://zenodo.org/records/2547402",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1bdeb123ce68ea6be012f4b4231a3584146814ad76e30fd4694ff0ce10795add",
+      "bytes": 5684
+    },
+    "paella-captures/pa-31-dubois-1872-fr.txt": {
+      "url": "https://archive.org/details/cuisinedetousle00dubogoog",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "72a1e7bb0ecae677021e33646b2e877380ec31e42d1c510ffc7096534d048eb2",
+      "bytes": 2692
+    },
+    "paella-captures/pa-32-hubbell-2013-portal.txt": {
+      "url": "https://epress.lib.uts.edu.au/journals/index.php/portal/article/download/2991/3674",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1c3798f1c09f450e0b3a91f4edf4e128d78818df58e5dd1b08f432de7c71133f",
+      "bytes": 1576
+    },
     "paella-valenciana-captures/boe-decreto-176-2021.txt": {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4133",
       "retrieved": "2026-12-16",
@@ -1232,6 +1456,27 @@
       "first_committed": "2026-12-16",
       "sha256": "617c89ca8a244470a14cae28e549f8189573bcc4a8cc74123bdc0a56fc889f22",
       "bytes": 8184
+    },
+    "paella-valenciana-captures/pv-01.txt": {
+      "url": "https://archive.org/details/losvalencianospi00vale",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "c29cede895b9394cb379d4f22368900d0bcc4265244d0591f6dd5d4f0289dc30",
+      "bytes": 1486
+    },
+    "paella-valenciana-captures/pv-02.txt": {
+      "url": "https://archive.org/details/inauguraciondel00arcegoog",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "d2db6de6698c167083546da834a4e8da012d9fa593ca28ac2f82e0f0098e5e67",
+      "bytes": 1196
+    },
+    "paella-valenciana-captures/pv-03.txt": {
+      "url": "https://archive.org/details/elpracticntrat00muro",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "e663ec9ebd1b5a543e4bf1e6958f5396dd1fe899c3a2258938d6409536fb5fc4",
+      "bytes": 1629
     },
     "paella-valenciana-captures/spaininfo-paella.txt": {
       "url": "https://www.spain.info/en/recipe/paella/",

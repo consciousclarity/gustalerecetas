@@ -408,6 +408,31 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 # `public.ingredients`. Zero rows added or deleted (`ingredients +0`).
 8c345e9ea3e1756cbbcbe7b710e8139b1c3e6d7a6bd9066fd13637dc84f07641  ingredients +0
 
+# ── gus-271-paella-family-draft.sql ───────────────────────────────────
+#
+# The paella family page, one new dish as a DRAFT, and fifteen ingredient rows,
+# a new name and a new intro on the published page of paella-valenciana.
+# `ingredients` is +9: tomato, olive oil, saffron and salt are on live (public
+# API, 2026-12-29), water comes with gus-269 and chicken with gus-270, which
+# are applied before. If that is not so, or live has more of them as drafts,
+# which the API does not show, the real number differs, the apply refuses, and
+# this line is corrected to the number of the dry run. Measured on a throwaway
+# database. NOT measured on a copy of live.
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dishes +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_names +8
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  description_sentences +17
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_dish_families +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_dish_cuisines +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_dish_courses +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_dish_techniques +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  ingredients +9
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_ingredients +15
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  sources +4
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  citations +5
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_place_associations +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  association_sources +1
+6343a17283e5f2f1ae4bacaceabfbb8a15498a7c1568c54af0394d69b1f575af  dish_relations +1
+
 # ── gus-259: the Vanguard 100 metadata cleanup ────────────────────────
 #
 # `db/migrations/gus-259-vanguard-metadata-cleanup.sql`.
@@ -1340,6 +1365,14 @@ bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  dish_practice_notes +21 +0 +0
 bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources +4 +0 +0
+
+# -- paella: the depth of the family page, applied after gus-271, which
+# creates the page as a draft.
+
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c sources +10 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_journey_beats +8 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_culture_items +12 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_practice_notes +9 +0 +0
 
 # ── boeuf-bourguignon: the Phase D depth bundle ────────
 #

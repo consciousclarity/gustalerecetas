@@ -447,6 +447,10 @@ file = "db/migrations/0078_dish_divergence_vanguard_rollout.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-271-paella-family-draft.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0079_vanguard_spectrum_backfill.sql"
 phase = "chain"
 
