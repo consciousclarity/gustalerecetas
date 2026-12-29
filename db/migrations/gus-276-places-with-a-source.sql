@@ -30,6 +30,8 @@
 --   * Pin of poutine: the middle of Centre-du-Québec, between Warwick and
 --     Drummondville. Both towns claim the dish; the pin takes no side.
 --   * Seven new sources. Two that the pages already cite are used again.
+--     Their ids are derived from these keys, so that a later bundle can declare
+--     the same rows: tt-01-leclercq-liege-2018, lr-10-leith-ross-ruxton-1910, sok-25-sokoh-chop-chop-2025, em-01-castro-la-region-2022, em-04-gorriti-1890, em-05-cocinero-chileno-1896, gg-01-bataviaasch-handelsblad-1873.
 --
 -- WHAT IT DOES NOT SAY
 -- --------------------
@@ -81,19 +83,19 @@ BEGIN
   INSERT INTO public.sources
     (id, source_type, title, authors, year, publisher, url, citation_text, language, source_class)
   VALUES
-    ('30a69501-9b4a-5302-a40a-0f7566fec8cd', 'article', 'Les grands mythes de la gastronomie : La tarte des demoiselles Tatin', ARRAY['Pierre Leclercq'], 2018, 'Université de Liège', 'https://www.news.uliege.be/cms/c_9917930/fr/les-grands-mythes-de-la-gastronomie-la-tarte-des-demoiselles-tatin',
+    ('4ce4a096-4c7a-5602-b5f3-33c418a09dd4', 'article', 'Les grands mythes de la gastronomie : La tarte des demoiselles Tatin', ARRAY['Pierre Leclercq'], 2018, 'Université de Liège', 'https://www.news.uliege.be/cms/c_9917930/fr/les-grands-mythes-de-la-gastronomie-la-tarte-des-demoiselles-tatin',
      'Leclercq, Pierre. "Les grands mythes de la gastronomie : La tarte des demoiselles Tatin." Université de Liège, 15 April 2018.', 'fr', 'S3'),
-    ('36ed4e64-0759-5671-869b-a0a9376c70d4', 'book', 'Practical West African Cookery', ARRAY['S. Leith-Ross', 'G. Ruxton'], 1910, 'J. W. Moore (Chichester)', 'https://archive.org/details/b28132762',
+    ('b0f87ed1-b853-52a2-a0ce-290c46a0b9ba', 'book', 'Practical West African Cookery', ARRAY['S. Leith-Ross', 'G. Ruxton'], 1910, 'J. W. Moore (Chichester)', 'https://archive.org/details/b28132762',
      'Leith-Ross, S., and G. Ruxton. Practical West African Cookery. Chichester: J. W. Moore, 1910, pp. 80–81.', 'en', 'S1'),
-    ('5b0dcd20-c578-59e2-ac74-388fb634fcda', 'web', 'Classic Nigerian Jollof Rice, from Chop Chop', ARRAY['Ozoz Sokoh'], 2025, 'The Splendid Table', 'https://www.splendidtable.org/story/2025/03/21/classic-nigerian-jollof-rice',
+    ('72b13b4a-8387-5e71-b0e8-78fcbfe9b2b1', 'web', 'Classic Nigerian Jollof Rice, from Chop Chop', ARRAY['Ozoz Sokoh'], 2025, 'The Splendid Table', 'https://www.splendidtable.org/story/2025/03/21/classic-nigerian-jollof-rice',
      'Sokoh, Ozoz. "Classic Nigerian Jollof Rice." From Chop Chop, 2025. The Splendid Table, 21 March 2025.', 'en', 'S4'),
-    ('d761f82c-1bd8-5265-a6ed-13273803f4b7', 'article', 'La empanada románica', ARRAY['Xavier Castro'], 2022, 'La Región (Ourense)', 'https://laregion.es/opinion/xavier-castro/empanada-romanica/202203052311151112740.html',
+    ('69d0fc4c-78e8-5b00-b503-5ab7c3425977', 'article', 'La empanada románica', ARRAY['Xavier Castro'], 2022, 'La Región (Ourense)', 'https://laregion.es/opinion/xavier-castro/empanada-romanica/202203052311151112740.html',
      'Castro, Xavier. "La empanada románica." La Región, 6 March 2022.', 'es', 'S3'),
-    ('e261b316-1c46-56ed-8360-e5508a9bd7de', 'book', 'Cocina ecléctica', ARRAY['Juana Manuela Gorriti'], 1890, 'Buenos Aires', 'https://archive.org/details/cocina-eclectica-juana-manuela-gorriti',
+    ('88588051-6d83-5ee0-a10c-58ee37d338d6', 'book', 'Cocina ecléctica', ARRAY['Juana Manuela Gorriti'], 1890, 'Buenos Aires', 'https://archive.org/details/cocina-eclectica-juana-manuela-gorriti',
      'Gorriti, Juana Manuela. Cocina ecléctica. Buenos Aires, 1890. Read in a later digital edition.', 'es', 'S1'),
-    ('abec4714-e159-5647-b0fd-98273bb90d03', 'book', 'Novísimo manual del cocinero práctico chileno', NULL, 1896, 'Santiago de Chile', 'https://archive.org/details/novsimomanuald00sant',
+    ('5a028119-6b84-51af-847d-bfeb33baa368', 'book', 'Novísimo manual del cocinero práctico chileno', NULL, 1896, 'Santiago de Chile', 'https://archive.org/details/novsimomanuald00sant',
      'Novísimo manual del cocinero práctico chileno. Santiago de Chile, 1896, pp. 95–96.', 'es', 'S1'),
-    ('5023ee0e-7ceb-5b14-ba51-ecd723d2178d', 'article', 'Bataviaasch handelsblad, 31 October 1873', NULL, 1873, 'Bataviaasch handelsblad', 'https://resolver.kb.nl/resolve?urn=ddd:110534023:mpeg21:a0020',
+    ('67343c5b-94c5-5120-807d-bc1c14ae8de5', 'article', 'Bataviaasch handelsblad, 31 October 1873', NULL, 1873, 'Bataviaasch handelsblad', 'https://resolver.kb.nl/resolve?urn=ddd:110534023:mpeg21:a0020',
      'Bataviaasch handelsblad, 31 October 1873, warning about cholera. Delpher, Koninklijke Bibliotheek.', 'nl', 'S1')
   ON CONFLICT (id) DO NOTHING;
   GET DIAGNOSTICS v_n = ROW_COUNT;
@@ -141,14 +143,14 @@ BEGIN
 
   INSERT INTO public.association_sources (association_id, source_id, locator, is_primary)
   VALUES
-    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '36ed4e64-0759-5671-869b-a0a9376c70d4', 'pp. 80–81: Joloff Rice. (I). 1 fowl. 10 small tomatoes or 6 large ones.', false),
-    ('8968ee51-eb00-5a5a-a289-c37a7f30f05e', '30a69501-9b4a-5302-a40a-0f7566fec8cd', 'Son enquête minutieuse nous emmène à Lamotte-Beuvron, en pleine Sologne', true),
+    ('dd60a05c-4b5f-587f-ace5-e2a147447749', 'b0f87ed1-b853-52a2-a0ce-290c46a0b9ba', 'pp. 80–81: Joloff Rice. (I). 1 fowl. 10 small tomatoes or 6 large ones.', false),
+    ('8968ee51-eb00-5a5a-a289-c37a7f30f05e', '4ce4a096-4c7a-5602-b5f3-33c418a09dd4', 'Son enquête minutieuse nous emmène à Lamotte-Beuvron, en pleine Sologne', true),
     ('f730c0cc-71b1-5a63-bf30-df5f843bec00', v_irepi, 'un met associé à l''identité québécoise', true),
-    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '5b0dcd20-c578-59e2-ac74-388fb634fcda', 'Classic Nigerian Jollof Rice', true),
-    ('35f33268-6c17-56f9-a68c-3fa23803b192', 'd761f82c-1bd8-5265-a6ed-13273803f4b7', 'en un documento de Oseira, datado en 1226', true),
-    ('e4455fb2-6d9d-5efe-9be7-1bc33f9e27a5', 'e261b316-1c46-56ed-8360-e5508a9bd7de', 'se la puede conservar fresca y agradable durante muchos días', true),
-    ('fe73e3d1-5131-538b-bb2c-66db550b6ace', 'abec4714-e159-5647-b0fd-98273bb90d03', 'p. 95: Empanadas de hornos', true),
-    ('5af00553-f10f-53fc-b60b-eae89897fe0c', '5023ee0e-7ceb-5b14-ba51-ecd723d2178d', 'Verkoopers van roetjak, gado-gado en dergelijken', true),
+    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '72b13b4a-8387-5e71-b0e8-78fcbfe9b2b1', 'Classic Nigerian Jollof Rice', true),
+    ('35f33268-6c17-56f9-a68c-3fa23803b192', '69d0fc4c-78e8-5b00-b503-5ab7c3425977', 'en un documento de Oseira, datado en 1226', true),
+    ('e4455fb2-6d9d-5efe-9be7-1bc33f9e27a5', '88588051-6d83-5ee0-a10c-58ee37d338d6', 'se la puede conservar fresca y agradable durante muchos días', true),
+    ('fe73e3d1-5131-538b-bb2c-66db550b6ace', '5a028119-6b84-51af-847d-bfeb33baa368', 'p. 95: Empanadas de hornos', true),
+    ('5af00553-f10f-53fc-b60b-eae89897fe0c', '67343c5b-94c5-5120-807d-bc1c14ae8de5', 'Verkoopers van roetjak, gado-gado en dergelijken', true),
     ('277d8d9f-525c-5909-9301-9a19118c3f33', v_cook, 'Chicken Tikka Massala is now a true British national dish', true)
   ON CONFLICT DO NOTHING;
   GET DIAGNOSTICS v_n = ROW_COUNT;

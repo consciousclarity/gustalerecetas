@@ -556,10 +556,10 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 # map pins move ("31 change(s)"). Measured on a throwaway database that holds
 # these rows as the public API shows them on 2026-12-30. NOT measured on a copy
 # of live: that is the dry run of the apply procedure.
-493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  dish_place_associations +8
-493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  association_sources +9
-493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  sources +7
-493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  dishes +0
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  dish_place_associations +8
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  association_sources +9
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  sources +7
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  dishes +0
 
 # ── gus-266-arroz-places-ramen-note.sql ───────────────────────────────
 #
