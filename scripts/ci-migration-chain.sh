@@ -644,6 +644,7 @@ MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -2020,6 +2021,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-272 -- the sources of side dishes and tastes. Guarded on LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+echo "--- gus-272 the sources of side dishes and tastes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS272" >/tmp/mgus272.log 2>&1 \
+  || { echo "FAILED: gus-272"; grep -E 'ERROR|NOTICE' /tmp/mgus272.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS272_TABLE_AND_TASTE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus272.log \
+  || { echo "FAILED: gus-272 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.

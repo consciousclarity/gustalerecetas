@@ -481,3 +481,7 @@ phase = "chain"
 [[migration]]
 file = "db/migrations/0083_search_demand.sql"
 phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-272-table-and-taste-sources.sql"
+phase = "chain"
