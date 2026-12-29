@@ -56,13 +56,22 @@ export interface CompareCover {
 
 export interface CompareSummary {
   slug: string;
+  /** The canonical name, the same as the heading of the dish's own page. */
   name: string;
-  nativeName: string | null;
+  /** Every name row, so that the page can pick the name at home by its own rule. */
+  names: Array<{
+    language: string;
+    script: string | null;
+    name: string;
+    kind: string;
+    isPrimary: boolean;
+  }>;
   shortDescription: string | null;
   family: string | null;
   // Human-readable origin place name from `geo_entities.name` (matching the
   // dish page's `origin.name`), never raw PostGIS EWKB hex; null if unset.
   originLocation: string | null;
+  originIsoCode: string | null;
   originDateEarliest: number | null;
   originDateLatest: number | null;
   //
