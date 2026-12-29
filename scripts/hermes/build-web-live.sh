@@ -528,8 +528,15 @@ build_one() {
   local build_rc="${PIPESTATUS[0]}"
   set -e
   if [ "$build_rc" != "0" ]; then
-    echo "ERROR: the $domain build FAILED (rc=$build_rc). The last 40 lines of $build_log:"
-    tail -40 "$build_log"
+    # THE STEP'S OWN OUTPUT, NOT THE END OF THE FILE. Docker closes a failed
+    # build by printing the RUN command out of the Dockerfile. Ours is longer
+    # than 40 lines, so `tail -40` showed only that, and never the error
+    # (run 52463370563, 2026-12-29). What the build itself printed is on the
+    # lines that begin with the step's number: "#27 81.4 text".
+    echo "ERROR: the $domain build FAILED (rc=$build_rc). The last 60 lines the build printed ($build_log):"
+    grep -E '^#[0-9]+ ' "$build_log" | tail -60 || true
+    echo "--- the last 5 lines of the log ---"
+    tail -5 "$build_log"
     return "$build_rc"
   fi
 

@@ -638,15 +638,18 @@ MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
+MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
 MIGRATION_GUS265=db/migrations/gus-265-greek-moussaka-list.sql
 MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
+MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
 # Debian-family GitHub runner `psql` is /usr/bin/psql, but on some images
@@ -1967,6 +1970,15 @@ bash scripts/check-ci-markers.sh "the editorial scope and locale fixes" "EDITORI
   || { echo "FAILED: the 0080 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
+# gus-268 -- the Turkish musakka. Guarded on a LIVE association row, so on
+# this fixture database it must report that it skipped, or prove itself.
+echo "--- gus-268 the Turkish musakka"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS268" >/tmp/mgus268.log 2>&1 \
+  || { echo "FAILED: gus-268"; grep -E 'ERROR|NOTICE' /tmp/mgus268.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS268_TURKISH_MUSAKKA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus268.log \
+  || { echo "FAILED: gus-268 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # 0081 -- the ramen's three ingredients: three catalogue rows and three
 # dish rows. Kansui is core, not optional, and carries a note.
 echo "--- 0081 the ramen ingredients"
@@ -2005,6 +2017,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS261" >/tmp/mgus261.log 2>&1 \
   || { echo "FAILED: gus-261"; grep -E 'ERROR|NOTICE' /tmp/mgus261.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus261.log \
   || { echo "FAILED: gus-261 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-266 -- the places of arroz con pollo and one ramen note. Guarded on two
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-266 the places of arroz con pollo"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS266" >/tmp/mgus266.log 2>&1 \
+  || { echo "FAILED: gus-266"; grep -E 'ERROR|NOTICE' /tmp/mgus266.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS266_ARROZ_PLACES_RAMEN_NOTE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus266.log \
+  || { echo "FAILED: gus-266 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-262 -- the wrong dish names. Guarded on the thirteen LIVE dish ids,
@@ -2051,6 +2072,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-272 -- the sources of side dishes and tastes. On this database it corrects the rows
+# that 0079 wrote, and must prove itself, or report that it skipped.
+echo "--- gus-272 the sources of side dishes and tastes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS272" >/tmp/mgus272.log 2>&1 \
+  || { echo "FAILED: gus-272"; grep -E 'ERROR|NOTICE' /tmp/mgus272.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS272_TABLE_AND_TASTE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus272.log \
+  || { echo "FAILED: gus-272 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # The constraint tests a THIRD time — against the FINAL schema.

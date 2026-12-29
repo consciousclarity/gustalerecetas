@@ -149,12 +149,18 @@ export function registerAtlasCountRoutes(app: FastifyInstance): void {
         --
         -- Counting the rows would count the two ends of a symmetric
         -- pair as two connections.
+        --
+        -- BOTH ENDS PUBLISHED. A connection to a draft is prepared, not
+        -- public: /api/atlas/connections leaves it out, so the count
+        -- must leave it out too.
         (SELECT count(*)::int FROM (
-           SELECT LEAST(from_dish_id, to_dish_id) AS a,
-                  GREATEST(from_dish_id, to_dish_id) AS b,
-                  relation_type_id
-             FROM dish_relations
-            WHERE status = 'active'
+           SELECT LEAST(r.from_dish_id, r.to_dish_id) AS a,
+                  GREATEST(r.from_dish_id, r.to_dish_id) AS b,
+                  r.relation_type_id
+             FROM dish_relations r
+             JOIN dishes f ON f.id = r.from_dish_id AND f.status = 'published'
+             JOIN dishes t ON t.id = r.to_dish_id AND t.status = 'published'
+            WHERE r.status = 'active'
             GROUP BY 1, 2, 3
          ) p)
           AS connections,

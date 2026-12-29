@@ -459,6 +459,10 @@ file = "db/migrations/0080_editorial_scope_and_locale.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-268-turkish-musakka.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0081_ramen_ingredients.sql"
 phase = "chain"
 
@@ -472,6 +476,10 @@ phase = "chain"
 
 [[migration]]
 file = "db/migrations/gus-261-unsourced-pilots-to-draft.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-266-arroz-places-ramen-note.sql"
 phase = "chain"
 
 [[migration]]
@@ -492,4 +500,8 @@ phase = "chain"
 
 [[migration]]
 file = "db/migrations/0083_search_demand.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-272-table-and-taste-sources.sql"
 phase = "chain"
