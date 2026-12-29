@@ -449,11 +449,19 @@ describe("GET /api/atlas/counts — the counts are DEFINED", () => {
           FROM dishes d, relation_types rt
          WHERE d.slug = ${slug} AND rt.slug = 'regional_variant_of'`);
       expect(await connections()).toBe(before);
+      // Nor can the draft be found through its connections.
+      const relations = `/api/dishes/${slug}/relations`;
+      expect(
+        (await app.inject({ method: "GET", url: relations })).statusCode,
+      ).toBe(404);
 
       await db.execute(
         sql`UPDATE dishes SET status = 'published' WHERE slug = ${slug}`,
       );
       expect(await connections()).toBe(before + 1);
+      expect(
+        (await app.inject({ method: "GET", url: relations })).statusCode,
+      ).toBe(200);
     } finally {
       // The relation goes with the dish (ON DELETE CASCADE).
       await db.execute(sql`DELETE FROM dishes WHERE slug = ${slug}`);

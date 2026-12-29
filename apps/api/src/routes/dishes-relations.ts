@@ -26,10 +26,13 @@ export function registerDishRelationsRoute(app: FastifyInstance): void {
     const { slug } = slugParamSchema.parse(request.params);
 
     // 1) Resolve the source dish → id.
+    //    PUBLISHED ONLY, like every other public route of a dish. A draft
+    //    answers 404, so a prepared page cannot be found through its
+    //    connections.
     const src = await db
       .select({ id: dishes.id })
       .from(dishes)
-      .where(eq(dishes.slug, slug))
+      .where(and(eq(dishes.slug, slug), eq(dishes.status, "published")))
       .limit(1);
     if (src.length === 0 || !src[0]) {
       throw httpError(404, "not_found", "Dish not found");
