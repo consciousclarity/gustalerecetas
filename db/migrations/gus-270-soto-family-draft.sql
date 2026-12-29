@@ -67,6 +67,8 @@ BEGIN
 
   -- 1. THE DISH, as a draft. A second run leaves it alone, also when it has
   --    been published in the meantime.
+  --    No point on the map: the evidence places the family in a country,
+  --    not in a city. Its forms carry their own places.
   INSERT INTO public.dishes
     (id, canonical_name, slug, short_description, long_description, origin_geo_id, origin_location,
      status, content_type, entity_role, modeling_pattern, divergence_tier, divergence_evidence_status)
@@ -77,7 +79,7 @@ BEGIN
 The oldest mention found so far is in a Javanese poem begun in Surakarta in 1814: it lists a saoto among the food at a night of shadow theatre. In 1884 a Batavia newspaper complained that a poor Chinese seller of porridge and soto had been arrested for selling at a gate. Dictionaries of 1901 and 1939 call soto a Chinese dish. Which Chinese word is behind the name is still disputed.
 
 The dish travelled with people. In 1948 a restaurant in The Hague offered Soto-Ajam Nasi. In 1949 a fairground tent in Paramaribo sold Saoto Madoera and Saoto Bandoeng. In Singapore, soto ayam and mee soto are common hawker food.$gus270$,
-     v_geo, ST_SetSRID(ST_MakePoint(106.8456, -6.2088), 4326), 'draft', 'dish', 'HUB', 'UMBRELLA_PARENT_WITH_CHILD_ENTITIES', 1, 'unevidenced')
+     v_geo, NULL, 'draft', 'dish', 'HUB', 'UMBRELLA_PARENT_WITH_CHILD_ENTITIES', 1, 'unevidenced')
   ON CONFLICT (id) DO NOTHING;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_new := v_n = 1;

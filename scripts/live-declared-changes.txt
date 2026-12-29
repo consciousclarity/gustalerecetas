@@ -218,20 +218,20 @@ fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
 # show, the real number differs, the apply refuses, and this line is corrected
 # to the number of the dry run. Measured on a throwaway database. NOT measured
 # on a copy of live.
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dishes +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_names +4
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  description_sentences +16
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_families +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_cuisines +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_courses +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_dish_techniques +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  ingredients +12
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_ingredients +17
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  sources +3
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  citations +4
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_place_associations +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  association_sources +1
-83694926051d70f34460d97b2a25fd73a4f5f50bb0b61d85cfd1f630fcc5506a  dish_relations +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dishes +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_names +4
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  description_sentences +16
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_families +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_cuisines +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_courses +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_techniques +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  ingredients +12
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_ingredients +17
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  sources +3
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  citations +4
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_place_associations +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  association_sources +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_relations +1
 
 # ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
 #
