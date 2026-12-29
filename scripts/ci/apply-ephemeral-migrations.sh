@@ -283,8 +283,36 @@ else
 fi
 
 apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
+
+# gus-268 is guarded on a LIVE association row. Here it must skip cleanly or
+# prove itself.
+require_file "db/migrations/gus-268-turkish-musakka.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-268-turkish-musakka.sql (the Turkish musakka)"
+else
+  run_psql -f db/migrations/gus-268-turkish-musakka.sql 2>&1 | tee "$LOG_DIR/mgus268.log"
+  if ! grep -qE 'skipped cleanly|GUS268_TURKISH_MUSAKKA_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus268.log"; then
+    echo "::error::the gus-268 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 apply_sql_marker "Apply the ramen ingredients (0081)" "db/migrations/0081_ramen_ingredients.sql" "m0081.log" "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" 1
 apply_sql_marker "Apply the ramen page fixes (0082)" "db/migrations/0082_ramen_page_fixes.sql" "m0082.log" "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" 1
+
+# gus-265 is guarded on a sentence row that only LIVE has. CI's ephemeral
+# database holds the seed copy of the dish, so here it must skip cleanly or
+# prove itself.
+require_file "db/migrations/gus-265-greek-moussaka-list.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-265-greek-moussaka-list.sql (the Greek moussaka list)"
+else
+  run_psql -f db/migrations/gus-265-greek-moussaka-list.sql 2>&1 | tee "$LOG_DIR/mgus265.log"
+  if ! grep -qE 'skipped cleanly|GUS265_GREEK_MOUSSAKA_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus265.log"; then
+    echo "::error::the gus-265 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
 
 # gus-261 is guarded on the five LIVE dish ids. 0077 creates its pilot
 # dishes with a GENERATED id, so CI's pindang and ayam-betutu are different
@@ -297,6 +325,19 @@ else
   run_psql -f db/migrations/gus-261-unsourced-pilots-to-draft.sql 2>&1 | tee "$LOG_DIR/mgus261.log"
   if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus261.log"; then
     echo "::error::the gus-261 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-266 is guarded on two LIVE row ids. CI's ephemeral database holds
+# neither, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-266-arroz-places-ramen-note.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-266-arroz-places-ramen-note.sql (the places of arroz con pollo)"
+else
+  run_psql -f db/migrations/gus-266-arroz-places-ramen-note.sql 2>&1 | tee "$LOG_DIR/mgus266.log"
+  if ! grep -qE 'skipped cleanly|GUS266_ARROZ_PLACES_RAMEN_NOTE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus266.log"; then
+    echo "::error::the gus-266 migration reported nothing -- it did not run." >&2
     exit 1
   fi
 fi
