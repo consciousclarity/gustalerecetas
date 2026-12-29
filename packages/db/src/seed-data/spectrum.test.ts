@@ -142,8 +142,10 @@ describe("Vanguard 100 spectrum dataset", () => {
       }
     }
 
-    expect(documentedSensory).toBeGreaterThanOrEqual(5);
-    expect(likelySensory).toBeGreaterThanOrEqual(25);
+    // Fewer than before gus-272: 25 profiles named a source that does not
+    // describe the taste.
+    expect(documentedSensory).toBeGreaterThan(0);
+    expect(likelySensory).toBeGreaterThan(0);
     expect(documentedSensory + likelySensory + unverifiedSensory).toBe(100);
   });
 

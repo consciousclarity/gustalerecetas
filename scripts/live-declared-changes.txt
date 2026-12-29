@@ -613,6 +613,18 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dishes +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dish_dish_techniques +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentence_translations +0
 
+# ── gus-272-table-and-taste-sources.sql ───────────────────────────────
+#
+# 34 "Served with" entries and 36 taste profiles get the source and the
+# sentence that support them, or none. In place: no row is added or deleted.
+# 38 dishes get a new updated_at, so that their pages are built again.
+# Measured on a throwaway database that holds these rows as the public API
+# shows them on 2026-12-29. NOT measured on a copy of live: that is the dry
+# run of the apply procedure.
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_accompaniments +0
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dish_sensory_profiles +0
+ae0eaee3e92e4202332dde61b48710211eb7853e5f47d8e01c2cfb4a6b461c11  dishes +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the

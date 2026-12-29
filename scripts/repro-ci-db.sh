@@ -1344,6 +1344,16 @@ if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
   fail=1
 fi
 
+# gus-272 -- the sources of side dishes and tastes. On this database it corrects the rows
+# that 0079 wrote, and must prove itself, or report that it skipped.
+step "gus-272 the sources of side dishes and tastes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-272-table-and-taste-sources.sql" > /tmp/repro_gus272.log 2>&1 \
+  || { echo "  FAILED: gus-272"; grep -E 'ERROR' /tmp/repro_gus272.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS272_TABLE_AND_TASTE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus272.log; then
+  echo "  FAILED: the gus-272 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # The PER-DISH backfill assertions. LAST, because they assert the state
 # the whole chain produces: the reference dishes' association rows AND
 # the journey places in the editorial queue.

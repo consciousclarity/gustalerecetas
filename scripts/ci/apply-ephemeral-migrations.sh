@@ -383,4 +383,17 @@ else
   fi
 fi
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
+
+# gus-272 corrects the rows that 0079 wrote. Here it must prove itself or
+# skip cleanly.
+require_file "db/migrations/gus-272-table-and-taste-sources.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-272-table-and-taste-sources.sql (the sources of side dishes and tastes)"
+else
+  run_psql -f db/migrations/gus-272-table-and-taste-sources.sql 2>&1 | tee "$LOG_DIR/mgus272.log"
+  if ! grep -qE 'skipped cleanly|GUS272_TABLE_AND_TASTE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus272.log"; then
+    echo "::error::the gus-272 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
 apply_sql "Apply the WP-C4 thread fixtures" "packages/db/seed-wp-c4-thread-fixtures.sql"

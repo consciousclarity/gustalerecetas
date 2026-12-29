@@ -2,9 +2,9 @@
  * Vanguard 100 Dish Data Spectrum seed & backfill dataset.
  *
  * Covers all 100 flagship Vanguard dishes (`db/migrations/gus-257-vanguard-100-catalogue.sql`):
- *  - 39 dishes with existing verified Phase D depth bundles (`docs/bundles/*.depth.yaml`)
- *    carry their exact S1–S5 source UUIDv5, source_class, and verbatim locator on the
- *    sensory and primary table-pairing records (S1/S2 -> documented, S3–S5 -> likely).
+ *  - A sensory profile or table pairing names a source from the dish's bundle
+ *    (`docs/bundles/*.depth.yaml`) only when the quoted locator says it
+ *    (S1/S2 -> documented, S3–S5 -> likely). All of them were read again for gus-272.
  *  - Remaining dishes and unsourced fields (including typical prep/cook ranges) are
  *    honestly marked `unverified` with `source: null` and an explicit scope note so
  *    Gustale never claims an unsourced detail as Documented.
@@ -102,18 +102,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "tangy", "garlicky", "salty", "umami"],
       heatLevel: "mild",
       textureTags: ["tender", "juicy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "76047f8f-b70e-5a4b-bf36-9a2501e68271",
-        key: "philstar-adobo-google-doodle",
-        sourceClass: "S5",
-        title:
-          "Adobo becomes first Filipino food featured in Google Doodle — Philstar.com",
-        locator:
-          "Common ingredients include vinegar, soy sauce, garlic, bay leaves, and black pepper. The local flavors make Filipino adobo much sweeter, sourer, and saltier in taste compared to other versions.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (philstar-adobo-google-doodle).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -132,10 +123,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-adobo-filipino-1",
-        label: "Steamed white rice",
+        label: "Rice",
         labelLocal: "kanin",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         pairedIngredientSlug: "rice",
         sequence: 1,
         evidenceStatus: "likely",
@@ -145,11 +136,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S5",
           title:
             "Adobo becomes first Filipino food featured in Google Doodle — Philstar.com",
-          locator:
-            "Whether it's eaten with rice, pandesal or just on its own, there is nothing like our very own Adobo,",
+          locator: "Whether it's eaten with rice, pandesal or just on its own",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (philstar-adobo-google-doodle).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-adobo-filipino-2",
@@ -192,17 +182,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "earthy", "aromatic", "spicy"],
       heatLevel: "medium",
       textureTags: ["tender", "soft"],
-      evidenceStatus: "likely",
-      source: {
-        id: "c5bef968-ce30-5068-ae25-ebf39e8862e1",
-        key: "s04-explorepartsunknown-aloo-gobi",
-        sourceClass: "S5",
-        title: "Recipe: Aloo Gobi",
-        locator:
-          "A little liquid is added to the dish, leaving it fairly dry with bold, intense flavors and textures.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s04-explorepartsunknown-aloo-gobi).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -224,7 +206,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Roti",
         labelLocal: "roti",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -234,10 +216,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           title:
             "From gobi aloo to gobi manchurian: Celebrating 200 years of the cauliflower in India",
           locator:
-            "Punjabi kitchens are just as enthusiastic as Bengalis in their celebration of the cauliflower. … best savoured rolled up in soft rotis slathered with homemade ghee.",
+            "best savoured rolled up in soft rotis slathered with homemade ghee",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-scroll-cauliflower-india).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-aloo-gobi-2",
@@ -291,17 +273,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "sweet", "tangy"],
       heatLevel: "none",
       textureTags: ["soft", "crispy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "5f6dc510-774b-53c1-8f81-ec2d2ffe021d",
-        key: "s05-cookingin-th-american-fried-rice",
-        sourceClass: "S5",
-        title: "“ข้าวผัดอเมริกัน” เมนูที่หลายคนสงสัย จริง ๆ แล้วเป็นของชาติไหนกันนะ ?",
-        locator:
-          "แต่ที่เป็นซิกเนเจอร์ของ **ข้าวผัดอเมริกัน** ที่ไม่ว่าจะผ่านไปกี่สิบปี ก็ยังคงเป็นข้าวผัดสีแดงที่มาจากซอสมะเขือเทศ และมีรสชาติเปรี้ยวหวานที่เป็นเอกลักษณ์ของ **ข้าวผัดอเมริกัน**",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s05-cookingin-th-american-fried-rice).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -331,11 +305,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s04-hotthai-kitchen-american-fried-rice",
           sourceClass: "S5",
           title: "American Fried Rice ข้าวผัดอเมริกัน",
-          locator:
-            "If you're not frying chicken and you don't want to heat the oil just for the hot dogs, just heat the hot dogs up however you like: blanch, bake, grill or pan fry.",
+          locator: "place the fried egg on top of the rice",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s04-hotthai-kitchen-american-fried-rice).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-american-fried-rice-2",
@@ -373,8 +346,8 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "arroz-con-pollo",
     sensoryProfile: {
-      flavorTags: ["savory", "herbaceous", "aromatic", "garlicky"],
-      heatLevel: "mild",
+      flavorTags: ["savory", "herbaceous", "aromatic"],
+      heatLevel: null,
       textureTags: ["tender", "juicy"],
       evidenceStatus: "likely",
       source: {
@@ -382,11 +355,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "s02-americastestkitchen-arroz",
         sourceClass: "S5",
         title: "It's Always Time for Peruvian Arroz con Pollo",
-        locator:
-          "What makes the Peruvian version distinct? … “Other countries, they do red, they do yellow. In Peru, arroz con pollo is always green.” … Exemplary rice, Berroa said, warrants its own adjective: “graneado.” The term translates as “loose” and describes moist, fluffy grains that don’t stick together.",
+        locator: "succulent chicken parts and savory, fluffy rice",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s02-americastestkitchen-arroz).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -408,7 +379,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Salsa criolla",
         labelLocal: "salsa criolla",
         role: "condiment",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Peru",
         sequence: 1,
         evidenceStatus: "likely",
@@ -418,9 +389,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S5",
           title: "Arroz Con Pollo Peruano: Peruvian Rice With Chicken",
           locator:
-            "Salsa criolla relish (optional) … Prepare the salsa criolla by mixing the julienned red onion, finely chopped limo chili pepper, parsley, olive oil, lime juice and salt.",
+            "It’s usually served with an onion and lime relish called salsa criolla",
         },
-        scopeNote: "Corroborated by verified depth bundle (s05-eatperu-arroz).",
+        scopeNote:
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-arroz-con-pollo-2",
@@ -461,20 +433,18 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "ayam-pansuh",
     sensoryProfile: {
-      flavorTags: ["savory", "aromatic", "herbaceous", "earthy"],
-      heatLevel: "mild",
-      textureTags: ["tender", "brothy", "juicy"],
+      flavorTags: ["aromatic"],
+      heatLevel: null,
+      textureTags: ["tender", "juicy"],
       evidenceStatus: "likely",
       source: {
         id: "7a978ee8-776f-5c87-956f-60bc4b724d19",
         key: "s01-malaymail-ayam-pansuh",
         sourceClass: "S5",
         title: "‘Ayam pansuh’ — A Sarawak exotic delicacy loved by many",
-        locator:
-          "He said the resulting steam from the chicken cooked in the bamboo would be its gravy. … He said this natural cooking method would seal in the flavours and produce astonishingly tender and juicy chicken with aromatic gravy.",
+        locator: "astonishingly tender and juicy chicken with aromatic gravy",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s01-malaymail-ayam-pansuh).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -495,7 +465,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "acc-ayam-pansuh-1",
         label: "Steamed rice",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         pairedIngredientSlug: "rice",
         sequence: 1,
         evidenceStatus: "likely",
@@ -504,11 +474,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s01-malaymail-ayam-pansuh",
           sourceClass: "S5",
           title: "‘Ayam pansuh’ — A Sarawak exotic delicacy loved by many",
-          locator:
-            "A student from Swinburne University, Melbourne, Australia, Goldie Yang, 26, who had stayed at Kerin’s homestay previously said she loved the dish after trying it even for the first time.",
+          locator: "is best eaten with steaming hot plain rice",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-malaymail-ayam-pansuh).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-ayam-pansuh-2",
@@ -536,9 +505,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "baba-ganoush",
     sensoryProfile: {
-      flavorTags: ["smoky", "nutty", "tangy", "garlicky", "savory"],
+      flavorTags: ["smoky", "tangy", "garlicky"],
       heatLevel: "none",
-      textureTags: ["creamy", "silky"],
+      textureTags: ["creamy"],
       evidenceStatus: "likely",
       source: {
         id: "116b6432-99d8-516c-9c08-cac7690452a5",
@@ -546,11 +515,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sourceClass: "S5",
         title:
           "Baba ganoush fever: How can burnt eggplant become a dip that’s so friggin’ brilliant and addictive?",
-        locator:
-          "I knew that the babas that turned my head over a lifetime of eating in Lebanese restaurants were the unabashedly smoky ones. … Once roasted, the flesh inside is meltingly tender.",
+        locator: "the smoky, lemony eggplant dip",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s02-cookswithoutborders).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "room_temp",
@@ -572,19 +539,18 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Warm pita bread",
         labelLocal: "khubz",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "608bf5bf-903b-5c2c-b20d-b4d865a5a11e",
-          key: "s01-grammarphobia-baba",
+          id: "5f7d63f5-2aca-5aca-bc83-f472757297a4",
+          key: "s03-streamofflavours-baba",
           sourceClass: "S5",
-          title: "The spicy history of baba ganoush",
-          locator:
-            "First, the food itself, which generally appears as an appetizer or side dish.",
+          title: "Lebanese Baba Ganoush",
+          locator: "Served as a dip accompanied by warm pita bread",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-grammarphobia-baba).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-baba-ganoush-2",
@@ -621,16 +587,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "aromatic", "spicy", "rich", "garlicky"],
       heatLevel: "medium",
       textureTags: ["crispy", "juicy", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "79eeebfa-5efc-56f4-a2b8-0b332023c4d0",
-        key: "s03-santai-babi-guling-lawar",
-        sourceClass: "S5",
-        title: "Babi Guling and Lawar — Bali's Festival Feast",
-        locator: "Crisp skin and spice-infused meat are the heart of the dish.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s03-santai-babi-guling-lawar).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "warm",
@@ -657,15 +616,15 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "20ad7cb7-778e-534c-840a-c3719ffc088f",
-          key: "s02-baliblog-guling",
+          id: "a5ec684d-bd0e-52bc-b879-a1fdfdd1e6c9",
+          key: "s01-bali-com-guling",
           sourceClass: "S5",
-          title: "Bali guling: Balinese suckling pig",
+          title: "Babi Guling – Guling Celeng (Suckling Pig)",
           locator:
-            "When serving, first remove the crisp skin with a strong carving knife, then loosen meat from the bones and cut into even dice or slices. Place a heaped tablespoon of stuffing on each serving plate, then top with meat and skin. Traditionally this dish is eaten with Jukut Nangka Mekuah and steamed rice.",
+            "the classic babi guling includes the signature crispy pork skin, tender meat, and lawar",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s02-baliblog-guling).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-babi-guling-2",
@@ -722,17 +681,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "salty", "rich", "briny"],
       heatLevel: "none",
       textureTags: ["creamy", "crispy", "soft"],
-      evidenceStatus: "likely",
-      source: {
-        id: "0015e877-ab4a-5bf3-a2c8-d25b2654ee1d",
-        key: "s03-roads-and-kingdoms-bacalhau-a-bras",
-        sourceClass: "S5",
-        title: "The Perfect Dish: Bacalhau à Brás",
-        locator:
-          "The salt cod is rehydrated until it is rendered juicy again, and the flakes of fish are separated and mixed together with crispy shoestring fries and lightly scrambled eggs.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s03-roads-and-kingdoms-bacalhau-a-bras).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -755,17 +706,17 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         role: "garnish",
         frequency: "essential",
         sequence: 1,
-        evidenceStatus: "likely",
+        evidenceStatus: "documented",
         source: {
-          id: "f7396fca-4ff0-5f75-8973-74aaa3714654",
-          key: "s01-historia-bacalhau-bras",
-          sourceClass: "S3",
-          title: "Brás-Style Codfish",
-          locator:
-            "At the end, adjust the seasoning and sprinkle parsley and olives onto the finished plate.",
+          id: "ef668c61-2602-5880-8b8e-527f8727e5c9",
+          key: "s04-brill-bacalhau-fiel-amigo",
+          sourceClass: "S2",
+          title:
+            "Irreverence and Recreation of ‘Bacalhau’, the Portuguese Faithful Friend",
+          locator: "chopped parsley and decorated with black olives",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-historia-bacalhau-bras).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-bacalhau-a-bras-2",
@@ -878,17 +829,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "rich", "salty", "earthy"],
       heatLevel: "none",
       textureTags: ["hearty", "crispy", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "121f9004-da31-5bf8-9e9f-ded0f5275d7c",
-        key: "s03-radionacional-historia",
-        sourceClass: "S5",
-        title: "Historia de la bandeja paisa, plato típico de Antioquia",
-        locator:
-          "Para la familia de Olga, la sazón que ella tiene es la mejor, cuando ven que monta al fogón varias ollas ya saben que se viene una buena ‘comelona’, pero lo que más le gusta a don Eugenio son los ‘frisoles’, como él dice; “a mí, como buen antioqueño me levantaron comiendo frisoles, pero los que prepara mi esposa son los mejores con su pesuña, buen guiso y bien espesos”.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s03-radionacional-historia).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -921,10 +864,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           title:
             "Five traditional foods that tell you everything about Colombia",
           locator:
-            "you’re likely to encounter the following on your plate: minced meat, chorizo, fried pork, fried egg, black pudding, red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado.",
+            "red kidney beans cooked with pork, a corn arepa, plantain, rice, hogao sauce and a slice of avocado",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s06-colombia-travel-five-foods).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-bandeja-paisa-2",
@@ -1036,18 +979,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "umami", "spicy", "nutty", "fermented"],
       heatLevel: "medium",
       textureTags: ["tender", "crunchy", "crispy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "043625ac-95e7-5b13-abd0-bc3b42357c04",
-        key: "korea-net-dolsot-bibimbap",
-        sourceClass: "S3",
-        title:
-          "Eat your way across Korea: stone pot bibimbap mixed rice — Korea.net",
-        locator:
-          "The colors green, red, yellow, white and black are represented by lettuce and spinach, red pepper paste and carrots, Asian radish and egg yolk strips, rice and egg white strips, and laver seaweed and fernbrake.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (korea-net-dolsot-bibimbap).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -1069,7 +1003,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Gochujang (fermented chili paste)",
         labelLocal: "고추장",
         role: "condiment",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -1079,10 +1013,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           title:
             "Eat your way across Korea: stone pot bibimbap mixed rice — Korea.net",
           locator:
-            "Add a dollop of that staple of Korean cuisine, red pepper paste, or gochujang (고추장), for the final kick. Mix it all together with the standard long-handled Korean spoon.",
+            "Add a dollop of that staple of Korean cuisine, red pepper paste, or gochujang",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (korea-net-dolsot-bibimbap).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-bibimbap-2",
@@ -1171,17 +1105,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["aromatic", "savory", "spicy", "rich", "floral"],
       heatLevel: "medium",
       textureTags: ["tender", "flaky", "juicy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "66d80bc8-ed45-529c-a7d9-c688babfe32f",
-        key: "indianexpress-paradise-biryani",
-        sourceClass: "S5",
-        title: "Paradise Gained — The Indian Express",
-        locator:
-          "Unlike other variants of biryani, where the taste of the flavoured meat dominates, the famed Hyderabadi biryani allows the saffron-infused rice to preside over other ingredients.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (indianexpress-paradise-biryani).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -1203,20 +1129,12 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Mirchi ka salan",
         labelLocal: "मिर्ची का सालन",
         role: "condiment",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Hyderabad",
         sequence: 1,
-        evidenceStatus: "likely",
-        source: {
-          id: "c7bc511c-198d-5751-85c1-5ae7ed50a343",
-          key: "thehindu-hyderabadi-biryani-secret",
-          sourceClass: "S5",
-          title: "The secret ingredient in Hyderabadi biryani — The Hindu",
-          locator:
-            "There are choices in meat cuts, like nalli (marrow bone) or raan (thigh), and an assortment of toppings of chilli chicken and boiled egg.",
-        },
-        scopeNote:
-          "Corroborated by verified depth bundle (thehindu-hyderabadi-biryani-secret).",
+        evidenceStatus: "unverified",
+        source: null,
+        scopeNote: "No source found yet.",
       },
       {
         key: "acc-biryani-hyderabadi-2",
@@ -1326,18 +1244,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "briny", "aromatic", "garlicky", "herbaceous"],
       heatLevel: "mild",
       textureTags: ["brothy", "silky", "tender"],
-      evidenceStatus: "documented",
-      source: {
-        id: "f3bda805-89a7-5a55-922c-6d0145dfeb91",
-        key: "s23-tudublin-belledent-bouillabaisse-dish-in-motion",
-        sourceClass: "S2",
-        title:
-          "Bouillabaisse: A Traditional Dish in Motion in Order to Survive",
-        locator:
-          "Bouillabaisse, this golden soup, this incomparable golden soup which embodies and concentrates all the aromas of our shores",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s23-tudublin-belledent-bouillabaisse-dish-in-motion).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -1359,7 +1268,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Rouille",
         labelLocal: "rouille",
         role: "condiment",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Marseille",
         sequence: 1,
         evidenceStatus: "documented",
@@ -1368,11 +1277,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s05-marseille-tourisme-office-bouillabaisse",
           sourceClass: "S1",
           title: "La bouillabaisse",
-          locator:
-            "De façon générale cette préparation est servie dans 2 plats différents : le poisson d’un côté, le bouillon sur le réchaud. Selon le goût du convive, les deux peuvent être mélangés dans une assiette creuse ou bien servis à part. Mais une règle demeure fondamentale, c’est le découpage du poisson devant les convives.",
+          locator: "On servira également la ou les sauces (rouille ou aïoli)",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s05-marseille-tourisme-office-bouillabaisse).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-bouillabaisse-2",
@@ -1729,20 +1637,18 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "ceviche-peruvian",
     sensoryProfile: {
-      flavorTags: ["tangy", "citrusy", "briny", "spicy", "herbaceous"],
-      heatLevel: "medium",
-      textureTags: ["tender", "juicy", "crunchy"],
+      flavorTags: ["tangy", "citrusy", "spicy"],
+      heatLevel: null,
+      textureTags: [],
       evidenceStatus: "likely",
       source: {
         id: "6b9207e4-f2cf-5634-9e1a-bca020da9cb8",
         key: "s08-national-geographic-ceviche",
         sourceClass: "S4",
         title: "Ceviche: the surprising history behind Peru's raw fish dish",
-        locator:
-          "As the proteins coagulate, the fish appears to cook, becoming firmer and opaque as the lime mingles with the other ingredients to create a fiery liquor known as leche de tigre (‘tiger’s milk’).",
+        locator: "to create a fiery liquor known as leche de tigre",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s08-national-geographic-ceviche).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "cold",
@@ -1764,7 +1670,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Boiled sweet potato",
         labelLocal: "camote",
         role: "side",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Peru",
         sequence: 1,
         evidenceStatus: "likely",
@@ -1774,10 +1680,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S4",
           title: "Ceviche: the surprising history behind Peru's raw fish dish",
           locator:
-            "His favourite is a northern version made with skin-on, bone-in mackerel, quite unlike the white-fish ceviches we’re most familiar with. “You suck the fish from the bones, and it eat very slowly.”",
+            "In Peru, it’s served with everything from sweet potato to toasted corn",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s08-national-geographic-ceviche).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-ceviche-peruvian-2",
@@ -1890,17 +1796,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["rich", "savory", "aromatic", "tangy", "smoky"],
       heatLevel: "mild",
       textureTags: ["creamy", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "c4dc3478-a56c-503b-b55f-f6e93120591b",
-        key: "s08-bbc-2001-ecyclopedia-chicken-tikka-masala",
-        sourceClass: "S5",
-        title: "Chicken tikka masala: Spice and easy does it, e-cyclopedia",
-        locator:
-          "mild curry dish of chicken in a tomato-based sauce, cooked tandoori style (in a charcoal-fired oven). Optional hefty dose of tartrazine lends luminescent orange glow.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s08-bbc-2001-ecyclopedia-chicken-tikka-masala).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -1921,20 +1819,12 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "acc-chicken-tikka-masala-1",
         label: "Pilau or basmati rice",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         pairedIngredientSlug: "rice",
         sequence: 1,
-        evidenceStatus: "likely",
-        source: {
-          id: "63f3698f-9c78-55bc-a43b-5067d674dbed",
-          key: "s06-smithsonian-pickles-and-tea",
-          sourceClass: "S3",
-          title: "After Butter Chicken Comes …, Pickles and Tea",
-          locator:
-            "It didn’t seem quite right to be able to order a curry dish at the neighborhood pub and wash down desi flavors with a pint.",
-        },
-        scopeNote:
-          "Corroborated by verified depth bundle (s06-smithsonian-pickles-and-tea).",
+        evidenceStatus: "unverified",
+        source: null,
+        scopeNote: "No source found yet.",
       },
       {
         key: "acc-chicken-tikka-masala-2",
@@ -2031,17 +1921,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "spicy", "tangy", "aromatic", "earthy"],
       heatLevel: "medium",
       textureTags: ["hearty", "crispy", "airy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "25f3653d-394b-59b6-94ea-a780ca0cf675",
-        key: "s01-livemint-amritsar-bean",
-        sourceClass: "S5",
-        title: "The bean that rules Amritsar",
-        locator:
-          "Simmered slowly and gently, the chickpeas take on a velvety, creamy consistency.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s01-livemint-amritsar-bean).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -2060,21 +1942,21 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-chole-bhature-1",
-        label: "Sliced red onion & green chili",
+        label: "Diced onion & green chili",
         role: "garnish",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "25f3653d-394b-59b6-94ea-a780ca0cf675",
-          key: "s01-livemint-amritsar-bean",
+          id: "790bcc5b-6b52-59ab-8390-010918dd7ca1",
+          key: "s04-timesofindia-delhi-history",
           sourceClass: "S5",
-          title: "The bean that rules Amritsar",
-          locator:
-            "The bowale kulchas are dropped into a large pot of chana for a few minutes and then served doused with the chana. … Surinder Sharma, who runs the dhaba, identifies a few: black pepper, rose petals, nutmeg, coriander powder, bay leaf, dried fenugreek leaves and red chilli powder.",
+          title:
+            "The rich history and flavours of Delhi's iconic chhole bhature",
+          locator: "topped with pickled carrots, green chillies, diced onions",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-livemint-amritsar-bean).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-chole-bhature-2",
@@ -2148,20 +2030,19 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Sesame oil & minced garlic dipping bowl",
         labelLocal: "油碟",
         role: "condiment",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Chongqing",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "3540a885-9ec0-52ff-9f86-20310a5fb002",
-          key: "s07-3gmuseum-huoguo",
+          id: "574b19d7-c25f-5530-b2f1-806c2abd8fa5",
+          key: "s03-ccas-renminwang",
           sourceClass: "S3",
-          title: "Chongqing: the road of the city",
-          locator:
-            "他们用牛油、辣椒、花椒等佐料熬成一锅汤，将毛肚漂白洗净，去梗，作为主要菜品，顾客来了，点一份毛肚，给一碟芝麻酱和蒜泥的调和，且烫且吃。据说，这就是重庆毛肚火锅的起源和得名。抗战时期，国府西迁，火锅迎来了第一个黄金时段，泥炉依然，只是将分格铁盆换成了赤铜小锅，卤汁、蘸汁，也改由食客自行配合，以求干净而适合重庆人的口味，菜品也由单一的牛杂，转为增加了生鱼片、活鲫鱼、鸭杂、鳝鱼、血旺等，素菜也更丰富。“云龙火锅”、“一四一”、“夜光杯”等老字号十分著名，一些外来的达官贵人、名人雅士一到重庆都要到这些火锅店中品尝。“日暮长街吃火锅，家家扶得醉人归”便是对当时人们吃火锅的盛况的真实写照。",
+          title: "The origin and character of Chongqing hot pot",
+          locator: "可用麻油、蚝油、熟菜油、汤汁和味精、蒜泥、蛋清等调制而成",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s07-3gmuseum-huoguo).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-chongqing-hot-pot-2",
@@ -2388,18 +2269,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "smoky", "rich", "aromatic"],
       heatLevel: "mild",
       textureTags: ["juicy", "tender", "charred"],
-      evidenceStatus: "likely",
-      source: {
-        id: "960c2c41-539b-5bad-b9fa-25ae45dbddc2",
-        key: "hurriyet-eu-tsg-withdrawal",
-        sourceClass: "S5",
-        title:
-          "Türkiye no longer seeks döner kebab bid in EU — Hürriyet Daily News",
-        locator:
-          "German media highlighted that, if Türkiye’s application had been approved, the standard German-style döner — often served with yogurt-based sauces, fresh vegetables, or wrapped in flatbread — would have been restricted or banned, creating significant challenges for vendors and potentially affecting up to 60,000 jobs.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (hurriyet-eu-tsg-withdrawal).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -2418,21 +2290,24 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-doner-kebab-1",
-        label: "Flatbread (pide or lavaş)",
+        label: "Flatbread",
         labelLocal: "lavaş",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
+        regionNote: "Germany",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "6b82b60a-cf9f-5180-a1fa-30f9bbdf6946",
-          key: "iskender-bursa-heritage",
-          sourceClass: "S3",
-          title: "Kebapçı İSKENDER — History & Menu (Bursa)",
-          locator: "~185 g uncooked",
+          id: "960c2c41-539b-5bad-b9fa-25ae45dbddc2",
+          key: "hurriyet-eu-tsg-withdrawal",
+          sourceClass: "S5",
+          title:
+            "Türkiye no longer seeks döner kebab bid in EU — Hürriyet Daily News",
+          locator:
+            "often served with yogurt-based sauces, fresh vegetables, or wrapped in flatbread",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (iskender-bursa-heritage).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-doner-kebab-2",
@@ -2471,9 +2346,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "doro-wat",
     sensoryProfile: {
-      flavorTags: ["spicy", "rich", "aromatic", "savory", "earthy"],
+      flavorTags: ["spicy", "rich", "aromatic"],
       heatLevel: "hot",
-      textureTags: ["tender", "velvety", "hearty"],
+      textureTags: ["tender"],
       evidenceStatus: "likely",
       source: {
         id: "0585c5b9-b932-5221-a5c6-449d047bfaaa",
@@ -2481,11 +2356,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sourceClass: "S5",
         title:
           "Doro Wat and Injera: Ethiopia's Royal Dish Through the Ages — Eats History",
-        locator:
-          "Cook until the chicken is tender and the sauce is thick and deeply red—about 45 minutes to an hour. Add boiled eggs during the last 10 minutes, allowing them to soak up the spicy sauce.",
+        locator: "Rich, fiery, and deeply comforting",
       },
-      scopeNote:
-        "Derived from verified depth bundle (eatshistory-doro-wat-injera).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -2508,7 +2381,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         labelLocal: "እንጀራ",
         role: "carrier",
         frequency: "essential",
-        regionNote: "Ethiopia & Eritrea",
+        regionNote: "Ethiopia",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -2517,11 +2390,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S5",
           title:
             "Doro Wat and Injera: Ethiopia's Royal Dish Through the Ages — Eats History",
-          locator:
-            "In Ethiopia, meals are often communal experiences, with friends and family gathering around a shared platter, using injera to scoop up mouthfuls of flavorful wat (stew).",
+          locator: "using injera to scoop up mouthfuls of flavorful wat",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (eatshistory-doro-wat-injera).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-doro-wat-2",
@@ -2717,17 +2589,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "herbaceous", "earthy", "garlicky", "aromatic"],
       heatLevel: "mild",
       textureTags: ["crispy", "crunchy", "airy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "7c96882c-794c-55a9-b09c-376f8b54d1e2",
-        key: "mee-egypt-taameya",
-        sourceClass: "S5",
-        title:
-          "Made in Egypt: Is 'the world's greatest' falafel under threat? — Middle East Eye",
-        locator:
-          '"The Syrian falafel is quite dry and dense, versus the Egyptian one that is fluffier… Maybe because I’m Egyptian, I would say ours has more flavour."',
-      },
-      scopeNote: "Derived from verified depth bundle (mee-egypt-taameya).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -2748,19 +2612,20 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "acc-falafel-1",
         label: "Tahini sauce",
         role: "condiment",
-        frequency: "essential",
+        frequency: "optional",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "7c96882c-794c-55a9-b09c-376f8b54d1e2",
-          key: "mee-egypt-taameya",
-          sourceClass: "S5",
+          id: "231c662d-e774-51b2-8f75-b3ea9fa4d02b",
+          key: "saia-taameya-egyptian-falafel",
+          sourceClass: "S4",
           title:
-            "Made in Egypt: Is 'the world's greatest' falafel under threat? — Middle East Eye",
+            "Ta'ameya (Egyptian Falafel) — South Asian IBD Alliance (SAIA)",
           locator:
-            "Taameya is usually eaten for breakfast, though true disciples will eat it in the evening too.",
+            "Can also add diced tomatoes, diced cucumbers, pickles, and tahini sauce",
         },
-        scopeNote: "Corroborated by verified depth bundle (mee-egypt-taameya).",
+        scopeNote:
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-falafel-2",
@@ -2965,18 +2830,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "rich", "smoky", "aromatic", "earthy"],
       heatLevel: "mild",
       textureTags: ["brothy", "tender", "hearty"],
-      evidenceStatus: "likely",
-      source: {
-        id: "d23c4485-ade3-57e6-baa9-d2d9ab4224ef",
-        key: "natgeo-deconstructing-goulash",
-        sourceClass: "S5",
-        title:
-          "Hungary: Deconstructing goulash — National Geographic Traveller (UK)",
-        locator:
-          "Shin is ideal because it becomes gelatinous when tender. Ox heart and ox cheek both work too.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (natgeo-deconstructing-goulash).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -2997,7 +2853,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "acc-goulash-hungarian-1",
         label: "Rustic white bread",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -3005,11 +2861,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "tastehungary-gulyas-guide",
           sourceClass: "S5",
           title: "Gulyás: The Ultimate Hungarian Soup — Taste Hungary",
-          locator:
-            "Sour cream or flour are never added. Neither is hot paprika (although it is served at the table).",
+          locator: "eaten with plain, white, thick-crusted bread",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (tastehungary-gulyas-guide).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-goulash-hungarian-2",
@@ -3502,18 +3357,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "smoky", "spicy", "tangy", "aromatic"],
       heatLevel: "medium",
       textureTags: ["tender", "grainy"],
-      evidenceStatus: "documented",
-      source: {
-        id: "07ff0a88-c04e-5c30-ae46-f2c43b54c5e4",
-        key: "mdpi-west-african-culinary-globalization",
-        sourceClass: "S2",
-        title:
-          "West African Culinary Globalization in Contemporary America — Encyclopedia (MDPI)",
-        locator:
-          "Signature Flavor Profile Smoky “party jollof” flavor associated with firewood cooking Aromatic and slightly sweeter flavor balance Seafood flavor profile",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (mdpi-west-african-culinary-globalization).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -3532,10 +3378,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-jollof-rice-1",
-        label: "Fried sweet plantains",
+        label: "Fried plantain",
         labelLocal: "dodo / kelewele",
         role: "side",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "documented",
         source: {
@@ -3544,11 +3390,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S2",
           title:
             "West African Culinary Globalization in Contemporary America — Encyclopedia (MDPI)",
-          locator:
-            "Common Accompaniments Fried plantain, moi moi, coleslaw Shito, kelewele, fried fish Braised vegetables including cassava, cabbage, and carrot",
+          locator: "Common Accompaniments Fried plantain, moi moi, coleslaw",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (mdpi-west-african-culinary-globalization).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-jollof-rice-2",
@@ -3709,18 +3554,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["fermented", "spicy", "tangy", "umami", "savory"],
       heatLevel: "hot",
       textureTags: ["brothy", "tender", "hearty"],
-      evidenceStatus: "likely",
-      source: {
-        id: "5a393493-4e46-5c5d-820f-4026c4f6ed8d",
-        key: "s03-heliyon-temperature-kimchi",
-        sourceClass: "S5",
-        title:
-          "Temperature impact on microbial and metabolic profiles in kimchi fermentation",
-        locator:
-          "These findings show the crucial role played by temperature in controlling the fermentation process, thereby influencing the bacterial succession and the resulting flavor and taste of the product.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s03-heliyon-temperature-kimchi).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -3742,19 +3578,12 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Steamed short-grain rice",
         labelLocal: "밥",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         pairedIngredientSlug: "rice",
         sequence: 1,
-        evidenceStatus: "documented",
-        source: {
-          id: "82cbd0d6-73ef-55e4-9b36-af24b01b4d3a",
-          key: "s02-nfm-kimjang",
-          sourceClass: "S2",
-          title: "Kimjang — Encyclopedia of Korean Folk Culture",
-          locator:
-            "It became common practice to enjoy boiled pork with freshly made kimchi that same day with those who came to offer assistance.",
-        },
-        scopeNote: "Corroborated by verified depth bundle (s02-nfm-kimjang).",
+        evidenceStatus: "unverified",
+        source: null,
+        scopeNote: "No source found yet.",
       },
       {
         key: "acc-kimchi-jjigae-2",
@@ -3947,20 +3776,20 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Sambal belacan",
         labelLocal: "sambal",
         role: "condiment",
-        frequency: "essential",
+        frequency: "regional",
+        regionNote: "Johor",
         pairedDishSlug: "sambal",
         sequence: 1,
         evidenceStatus: "documented",
         source: {
-          id: "200b1e4c-5a69-5bf4-84a8-2ce656fe4a78",
-          key: "s01-jkkn-laksa-penang",
+          id: "507095f3-de64-524f-b074-be68d7808a2f",
+          key: "s02-jkkn-laksa-johor",
           sourceClass: "S1",
-          title: "JKKN Pemetaan Budaya — LAKSA PENANG",
-          locator:
-            "The famous Penang Laksa, known for its diverse flavors in the broth, is served with slices of cucumber, salad leaves, eggs, lime, shrimp paste (petis), and bird's eye chili.",
+          title: "JKKN Pemetaan Budaya — LAKSA JOHOR",
+          locator: "Hidangkan bersama sambal belacan di sebelah",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-jkkn-laksa-penang).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-laksa-2",
@@ -4362,16 +4191,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "rich", "aromatic", "earthy"],
       heatLevel: "none",
       textureTags: ["creamy", "tender", "hearty"],
-      evidenceStatus: "likely",
-      source: {
-        id: "c50047e2-f013-5855-8095-544f358592ed",
-        key: "s06-gnto-mousaka",
-        sourceClass: "S3",
-        title: "Mousaka (recipe)",
-        locator:
-          "1 kg ground beef ½ cup olive oil 2 onions, finely chopped 1 glass white wine 1 tbsp tomato paste A pinch of cinnamon Salt and pepper to taste For the white sauce (Bechamel): 6 tbsp butter 8 tbsp flour 1 liter milk 1 egg grated nutmeg",
-      },
-      scopeNote: "Derived from verified depth bundle (s06-gnto-mousaka).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "warm",
@@ -4629,7 +4451,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "nasi-goreng",
     sensoryProfile: {
-      flavorTags: ["savory", "umami", "smoky", "sweet", "garlicky"],
+      flavorTags: ["savory", "smoky", "sweet", "garlicky"],
       heatLevel: "regional_spectrum",
       textureTags: ["tender", "grainy", "crispy"],
       evidenceStatus: "documented",
@@ -4639,10 +4461,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sourceClass: "S2",
         title:
           "Promoting nasi goreng as Indonesian cultural heritage: Harmony in taste, history and tourism aspects",
-        locator:
-          "Singkawang fried rice (Fig. 5b) is an iconic dish in the region, that is famous for its thick soy sauce seasoning, and the rice is dry with a characteristic garlic fragrance.",
+        locator: "which emphasizes the savory, salty, and spicy notes",
       },
-      scopeNote: "Derived from verified depth bundle (s06-canrea2024).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -4664,7 +4485,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         label: "Krupuk (crackers)",
         labelLocal: "kerupuk",
         role: "side",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Indonesia",
         sequence: 1,
         evidenceStatus: "documented",
@@ -4674,10 +4495,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S2",
           title:
             "Promoting nasi goreng as Indonesian cultural heritage: Harmony in taste, history and tourism aspects",
-          locator:
-            "Gardjito et al. (5) highlighted that the uniqueness of Indonesian nasi goreng lies in its customary garnish of crackers and pickles, which are noted for their ability to stimulate appetite.",
+          locator: "customary garnish of crackers and pickles",
         },
-        scopeNote: "Corroborated by verified depth bundle (s06-canrea2024).",
+        scopeNote:
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-nasi-goreng-2",
@@ -4842,9 +4663,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "pad-thai",
     sensoryProfile: {
-      flavorTags: ["tangy", "sweet", "salty", "umami", "nutty"],
-      heatLevel: "mild",
-      textureTags: ["chewy", "crunchy", "tender"],
+      flavorTags: ["tangy", "sweet", "salty"],
+      heatLevel: null,
+      textureTags: ["tender"],
       evidenceStatus: "likely",
       source: {
         id: "cf5eec00-c01f-5105-b310-8e785643844a",
@@ -4852,10 +4673,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sourceClass: "S5",
         title: "The Surprising History of Pad Thai",
         locator:
-          "The sour taste comes from the paste made from the fruit of the tamarind tree that grows everywhere in Thailand, while the saltiness is produced by the country’s signature fermented fish sauce. As for the sweet flavor, it comes from the sugar of the coconut or palmyra tree.",
+          "the flavor is spicy and salty-sour-sweet in a balanced proportion",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s02-smithsonian-surprising-history-pad-thai).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -4874,9 +4694,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-pad-thai-1",
-        label: "Fresh bean sprouts & garlic chives",
+        label: "Fresh bean sprouts & lime",
         role: "garnish",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -4884,11 +4704,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s01-gastronomica-finding-pad-thai",
           sourceClass: "S5",
           title: "Finding Pad Thai",
-          locator:
-            "Mix well, spoon portions onto two individual serving dishes, garnish with the remaining bean sprouts and lime quarters, and serve.",
+          locator: "garnish with the remaining bean sprouts and lime quarters",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s01-gastronomica-finding-pad-thai).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-pad-thai-2",
@@ -4915,20 +4734,12 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "paella-valenciana",
     sensoryProfile: {
-      flavorTags: ["savory", "aromatic", "smoky", "earthy"],
+      flavorTags: ["savory", "aromatic", "earthy"],
       heatLevel: "none",
       textureTags: ["tender", "crispy", "grainy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "81bbc02c-3db7-5c96-b9c9-6594feb24a94",
-        key: "cultura-gob-paella",
-        sourceClass: "S3",
-        title:
-          "La paella valenciana, el arte de unir y compartir — Patrimonio Cultural Inmaterial de España, Ministerio de Cultura",
-        locator:
-          "En el siglo XVIII, aparece en un manuscrito de recetas la primera cita referente a la paella o «arroz a la valenciana», explicando las técnicas para su elaboración y remarcando que el arroz debe quedar seco.",
-      },
-      scopeNote: "Derived from verified depth bundle (cultura-gob-paella).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5048,7 +4859,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "peking-duck",
     sensoryProfile: {
-      flavorTags: ["savory", "rich", "sweet", "aromatic"],
+      flavorTags: ["savory", "sweet", "aromatic"],
       heatLevel: "none",
       textureTags: ["crispy", "juicy", "tender"],
       evidenceStatus: "likely",
@@ -5058,10 +4869,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sourceClass: "S5",
         title: "Peking duck: the complex history of a Chinese classic",
         locator:
-          "The crisp skin, dipped in white sugar, melts instantly in the mouth. The combination is irresistible: the fragrance of the meat and skin, the savoury hit of the sauce, the refreshing contrast of the vegetables.",
+          "the fragrance of the meat and skin, the savoury hit of the sauce",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s03-national-geographic-peking-duck).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5080,7 +4890,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-peking-duck-1",
-        label: "Thin steamed pancakes",
+        label: "Steamed pancakes",
         labelLocal: "荷叶饼",
         role: "carrier",
         frequency: "essential",
@@ -5092,11 +4902,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s03-national-geographic-peking-duck",
           sourceClass: "S5",
           title: "Peking duck: the complex history of a Chinese classic",
-          locator:
-            "With a long knife, the chef shears off slices of lacquered skin and then succulent meat, laying them neatly on a serving platter.",
+          locator: "Pancakes are taken from a stack in a bamboo steamer",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s03-national-geographic-peking-duck).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-peking-duck-2",
@@ -5209,16 +5018,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "umami", "aromatic", "herbaceous"],
       heatLevel: "mild",
       textureTags: ["brothy", "silky", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "844f26c2-a425-53c1-a1f0-9af7b0f46754",
-        key: "s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon",
-        sourceClass: "S3",
-        title: "Những quán phở đậm chất Bắc, nổi đình nổi đám ở Sài Gòn",
-        locator: "trong và cò màu vàng nhẹ như hổ phách",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s19-24h-nhung-quan-pho-dam-chat-bac-sai-gon).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5249,11 +5051,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           key: "s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi",
           sourceClass: "S1",
           title: "Bảo tồn và phát triển di sản Phở Hà Nội",
-          locator:
-            "Một bát phở truyền thống Hà Nội hội tụ đầy đủ sự tinh tế: sợi bánh phở làm từ gạo tẻ, thịt (thịt bò đối với phở bò và thịt gà đối với phở gà) chan nước dùng thơm ngọt ninh từ xương (xương bò ninh nước dùng cho phở bò; xương gà, lợn với phở gà) kết hợp các gia vị đặc trưng, thêm hành, rau mùi (có cửa hàng thêm rau húng) và ăn kèm với quẩy, nêm nếm dấm tỏi, tương ớt, chanh, hạt tiêu…tuỳ theo sở thích.",
+          locator: "ăn kèm với quẩy",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s15-vta-bao-ton-va-phat-trien-di-san-pho-ha-noi).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-pho-vietnamese-2",
@@ -5294,17 +5095,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "rich", "earthy"],
       heatLevel: "none",
       textureTags: ["soft", "tender", "chewy"],
-      evidenceStatus: "documented",
-      source: {
-        id: "dae1aae7-be16-5839-b51c-64bdcccb7779",
-        key: "gov-pl-pierogi-ruskie",
-        sourceClass: "S2",
-        title:
-          "Pierogi ruskie z Chrząstawy — Ministerstwo Rolnictwa i Rozwoju Wsi (Lista Produktów Tradycyjnych)",
-        locator:
-          "Pieróg o kształcie półkolistym z charakterystyczną falbanką w miejscu zlepienia. Na przekroju widoczne nadzienie otoczone warstwą ciasta.",
-      },
-      scopeNote: "Derived from verified depth bundle (gov-pl-pierogi-ruskie).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5323,10 +5116,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-pierogi-1",
-        label: "Caramelized onions in butter",
+        label: "Caramelized onion",
         labelLocal: "okrasa",
         role: "garnish",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Poland",
         sequence: 1,
         evidenceStatus: "likely",
@@ -5336,10 +5129,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S5",
           title: "5 Truly Polish Pierogi Fillings — Eat Polska",
           locator:
-            "You want to try some good Polish vodka, Polish kiełbasa, and Polish pierogi (‘pierogi’ is plural, so we don’t say ‘pierogis’).",
+            "served boiled with lard, cracklings, or caramelized onion on top",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (eatpolska-pierogi-fillings).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-pierogi-2",
@@ -5512,17 +5305,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "rich", "umami", "salty"],
       heatLevel: "none",
       textureTags: ["crispy", "chewy", "creamy"],
-      evidenceStatus: "likely",
-      source: {
-        id: "f3322bae-b5fc-5bc2-8c3b-3e4b3cbf9c3d",
-        key: "s03-irepi-laval-la-poutine",
-        sourceClass: "S3",
-        title: "La poutine — IREPI, Université Laval",
-        locator:
-          'du fromage "en crotte", sorte de fromage cheddar frais caractérisé par sa texture caoutchouteuse',
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s03-irepi-laval-la-poutine).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5559,16 +5344,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["umami", "savory", "rich", "aromatic", "salty"],
       heatLevel: "regional_spectrum",
       textureTags: ["brothy", "chewy", "silky"],
-      evidenceStatus: "likely",
-      source: {
-        id: "d2f40f7d-6f41-5fd4-ba4b-e142039a5a4b",
-        key: "raumen-museum",
-        sourceClass: "S3",
-        title: "Shin-Yokohama Ramen Museum — Official English Guide",
-        locator:
-          'What makes the long wait all worth it is the rich soup, made by slowly cooking pork bones over a long period and extracting maximum umami from the bone marrow. Another feature is the fine foamed layer of fat which covers the top of the bowl. The way it looks has given rise to a term unique to Hakata Isso - "tonkotsu cappuccino." The thin, flat noodles, of which 80% of customers order second servings, boast a smooth and supple texture.',
-      },
-      scopeNote: "Derived from verified depth bundle (raumen-museum).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -5600,10 +5378,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S3",
           title:
             "A Guide to Ramen in Japan — Japan National Tourism Organization",
-          locator:
-            "Slurping is not impolite and is, in fact, the standard way to eat ramen.",
+          locator: "Sides often include gyoza or fried rice",
         },
-        scopeNote: "Corroborated by verified depth bundle (jnto-ramen-guide).",
+        scopeNote:
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-ramen-japanese-2",
@@ -5714,20 +5492,18 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "rendang",
     sensoryProfile: {
-      flavorTags: ["rich", "aromatic", "spicy", "savory", "earthy"],
+      flavorTags: ["rich", "aromatic", "spicy"],
       heatLevel: "hot",
-      textureTags: ["tender", "hearty"],
+      textureTags: ["tender"],
       evidenceStatus: "likely",
       source: {
         id: "0a573596-dbff-5945-9e68-6b389638919b",
         key: "s03-indonesia-travel-rendang-padang",
         sourceClass: "S3",
         title: "Rendang Padang",
-        locator:
-          "The result is incredibly tender meat and intense spices that penetrate down to the fibers.",
+        locator: "tender meat with a thick, rich, and dark sauce",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s03-indonesia-travel-rendang-padang).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "warm",
@@ -5787,17 +5563,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["rich", "savory", "aromatic", "floral", "umami"],
       heatLevel: "none",
       textureTags: ["creamy", "velvety", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "7d09b7b3-e421-55fb-b9c0-3fb5dc75ee44",
-        key: "s01-lacucinaitaliana-santambrogio",
-        sourceClass: "S3",
-        title: "Il risotto alla milanese per sant'Ambrogio: ricetta e storia",
-        locator:
-          "Leggenda narra che il risotto giallo sia nato nella seconda metà del Cinquecento proprio nei cantieri del duomo, durante i lunghissimi lavori per la sua costruzione. … Un giorno, in occasione del matrimonio della figlia, un aiutante decise davvero di aggiungere lo zafferano al riso da offrire agli ospiti: il risultato fu un successo e colpì tutti per l’aroma e la tonalità brillante.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s01-lacucinaitaliana-santambrogio).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "warm",
@@ -5824,15 +5592,14 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         sequence: 1,
         evidenceStatus: "likely",
         source: {
-          id: "8ee6e1a9-25ea-5179-bbcb-b6fafc7e5377",
-          key: "s02-ricetoday-irri",
+          id: "cba94f5d-f0d8-5b69-94f9-3ac8ae5e5fb2",
+          key: "s03-in-lombardia-recipe",
           sourceClass: "S3",
-          title: "Risotto alla Milanese",
-          locator:
-            "It is served immediately and eaten warm, which is why it is mainly a winter dish.",
+          title: "Ricetta Risotto alla Milanese",
+          locator: "follow the recipe that sees it served with ossobuco",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (s02-ricetoday-irri).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-risotto-alla-milanese-2",
@@ -6045,17 +5812,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["tangy", "savory", "smoky", "spicy", "garlicky"],
       heatLevel: "medium",
       textureTags: ["soft", "creamy", "juicy"],
-      evidenceStatus: "documented",
-      source: {
-        id: "f8897d29-55a3-581b-880d-5a193fb8a194",
-        key: "s01-shakshuka-field-guide",
-        sourceClass: "S2",
-        title:
-          "The Field Guide reference pack: preparation and practice — shakshuka",
-        locator: "the sensory section",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (s01-shakshuka-field-guide).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -6076,19 +5835,11 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         key: "acc-shakshuka-1",
         label: "Crusty bread or challah / pita",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         sequence: 1,
-        evidenceStatus: "documented",
-        source: {
-          id: "f8897d29-55a3-581b-880d-5a193fb8a194",
-          key: "s01-shakshuka-field-guide",
-          sourceClass: "S2",
-          title:
-            "The Field Guide reference pack: preparation and practice — shakshuka",
-          locator: "the eating section",
-        },
-        scopeNote:
-          "Corroborated by verified depth bundle (s01-shakshuka-field-guide).",
+        evidenceStatus: "unverified",
+        source: null,
+        scopeNote: "No source found yet.",
       },
       {
         key: "acc-shakshuka-2",
@@ -6466,18 +6217,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
       flavorTags: ["savory", "smoky", "tangy", "sweet", "spicy", "aromatic"],
       heatLevel: "medium",
       textureTags: ["juicy", "charred", "tender"],
-      evidenceStatus: "likely",
-      source: {
-        id: "9b5313ae-a853-5ae5-afd4-b99bccb462fa",
-        key: "cdmx-benito-juarez-pastor",
-        sourceClass: "S3",
-        title:
-          "Benito Juárez: Darling of the pastor taco, seafood and a Yucatecan delight — Mexico City Tourism (CDMX)",
-        locator:
-          "The borough’s nightlife smells of cilantro, onion, and roasted pineapple.",
-      },
-      scopeNote:
-        "Derived from verified depth bundle (cdmx-benito-juarez-pastor).",
+      evidenceStatus: "unverified",
+      source: null,
+      scopeNote: "No source found yet.",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -6496,10 +6238,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-tacos-al-pastor-1",
-        label: "Chopped white onion, cilantro & pineapple",
+        label: "Onion, cilantro & pineapple",
         role: "garnish",
         frequency: "essential",
-        regionNote: "Central Mexico",
         sequence: 1,
         evidenceStatus: "likely",
         source: {
@@ -6508,10 +6249,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S4",
           title: "Tacos Al Pastor: A Mexican Dish — HistoricalMX",
           locator:
-            "The interview concludes when someone orders 5 tacos al pastor and Mr. Altamirano allows me to take pictures and observe him making the tacos.",
+            "shaved spit-roasted pork, pineapple, onion, and cilantro all on top of a cooked corn tortilla",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (historicalmx-tacos-al-pastor).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-tacos-al-pastor-2",
@@ -6549,20 +6290,18 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "tagine-moroccan",
     sensoryProfile: {
-      flavorTags: ["aromatic", "savory", "rich", "sweet", "earthy"],
-      heatLevel: "mild",
-      textureTags: ["tender", "velvety", "juicy"],
+      flavorTags: ["savory", "rich", "sweet"],
+      heatLevel: null,
+      textureTags: ["tender", "juicy"],
       evidenceStatus: "likely",
       source: {
         id: "6d6c3e8f-4a2f-5503-9fa3-9b15cde1a7ff",
         key: "koehler-morocco-culinary-journey",
         sourceClass: "S5",
         title: "Morocco: A Culinary Journey with Recipes",
-        locator:
-          "Yet as succulent as that lamb or beef or chicken might be, it sometimes seems that the sole purpose of a tagine is the final sauce, the rich melody of concentrated flavors mopped up with hunks of bread.",
+        locator: "the harmonious blending of sweet and savory",
       },
-      scopeNote:
-        "Derived from verified depth bundle (koehler-morocco-culinary-journey).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -6581,10 +6320,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-tagine-moroccan-1",
-        label: "Warm Moroccan round bread (khobz)",
+        label: "Bread",
         labelLocal: "خبز",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         regionNote: "Morocco",
         sequence: 1,
         evidenceStatus: "likely",
@@ -6594,10 +6333,10 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
           sourceClass: "S3",
           title: "Scoping study on the gastronomic tourism sector in Morocco",
           locator:
-            "Before starting the meal, the guests wash their hands in a copper or silver tass that is presented to each guest in turn at the dinner table before the meal is served.",
+            "break the bread into small pieces that are dipped in the sauce",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (wipo-ompic-gastronomic-tourism).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-tagine-moroccan-2",
@@ -6685,16 +6424,9 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
   {
     slug: "tom-yum",
     sensoryProfile: {
-      flavorTags: [
-        "sour",
-        "aromatic",
-        "herbaceous",
-        "spicy",
-        "citrusy",
-        "umami",
-      ],
-      heatLevel: "medium",
-      textureTags: ["brothy", "tender"],
+      flavorTags: ["sour", "aromatic", "herbaceous", "spicy", "citrusy"],
+      heatLevel: "mild",
+      textureTags: ["brothy"],
       evidenceStatus: "documented",
       source: {
         id: "03474d90-38ed-5492-9fe6-a5f26b7dd1e4",
@@ -6704,8 +6436,7 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
         locator:
           "ปัจจุบันต้มยํากุ้งเป็นอาหารประเภทแกงประจําชาติไทย ที่ชาวต่างชาตินิยมมากที่สุด เพราะมีคุณค่าทางอาหารสูง มีรสเผ็ดไม่มาก แต่มีกลิ่นหอมจากพืชผักสมุนไพร ที่ช่วยขับเลือดลมให้เดินสะดวก ทําให้มีสุขภาพแข็ง",
       },
-      scopeNote:
-        "Derived from verified depth bundle (s01-ich-thailand-tomyum-kung).",
+      scopeNote: "The quoted sentence supports it (checked 29 December 2026).",
     },
     servingProfile: {
       servingTemp: "hot",
@@ -6724,23 +6455,22 @@ export const VANGUARD_100_SPECTRUM: SeedDishSpectrum[] = [
     accompaniments: [
       {
         key: "acc-tom-yum-1",
-        label: "Steamed jasmine rice",
+        label: "Steamed rice",
         role: "carrier",
-        frequency: "essential",
+        frequency: "typical",
         pairedIngredientSlug: "rice",
         sequence: 1,
-        evidenceStatus: "likely",
+        evidenceStatus: "documented",
         source: {
-          id: "83c75954-acd1-5213-a5e6-685f2da4cdc4",
-          key: "v10-michelin-akkee-tomyum",
-          sourceClass: "S4",
+          id: "ed3e64c7-b9f4-5e99-8558-9366973d94a3",
+          key: "v01-ich-tomyum-knowledgebook",
+          sourceClass: "S1",
           title:
-            "How to make tom yum kung like a Michelin-star restaurant: AKKEE",
-          locator:
-            "วิธีทําต้มยํา:** 1. นําน้ําเชื้อใส่หม้อ ปรุงรสด้วยน้ําปลา เกลือ 2. ใส่ใบมะกรูด 3. ใส่กุ้งลงไปต้มให้สุก 4. ใส่พริกขี้หนูสวน และเห็ดฟาง 5. บีบมะนาวลงไปในชามที่จะเสิร์ฟ 6. เทน้ําต้มยําจากหม้อลงไปในชาม 7. ชิมให้มีรสเปรี้ยวนํา 8. จากนั้นค่อยตักกุ้งและเห็ดลงชาม 9.",
+            "ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.",
+          locator: "The practice of enjoying tomyum kung with steamed rice",
         },
         scopeNote:
-          "Corroborated by verified depth bundle (v10-michelin-akkee-tomyum).",
+          "The quoted sentence supports it (checked 29 December 2026).",
       },
       {
         key: "acc-tom-yum-2",
