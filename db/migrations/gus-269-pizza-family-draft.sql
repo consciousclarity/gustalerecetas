@@ -67,6 +67,8 @@ BEGIN
 
   -- 1. THE DISH, as a draft. A second run leaves it alone, also when it has
   --    been published in the meantime.
+  --    No point on the map: the evidence places the family in a country,
+  --    not in a city. Its forms carry their own places.
   INSERT INTO public.dishes
     (id, canonical_name, slug, short_description, long_description, origin_geo_id, origin_location,
      status, content_type, entity_role, modeling_pattern, divergence_tier, divergence_evidence_status)
@@ -77,7 +79,7 @@ BEGIN
 The savoury pizza of Naples is described in detail by 1858. Emmanuele Rocco names one kind with oil, garlic and oregano, and one with cheese, lard and basil; tomato comes on only now and then. In 1884 Matilde Serao writes of slices sold in the street for one soldo. Older still is a list of 54 pizzerias from 1807, found in the State Archive of Naples and reported by Donatella Mattozzi.
 
 For New York, Peter Regas's research names a pizzeria of 1894. In 1953 the magazine Collier's counted at least 15,000 in the United States. By the end of the 1960s there were pizzerias in Tokyo, London, Melbourne and Sweden. Some places changed the dish: ham and pineapple in Ontario, kebab in Sweden, and in Japan a base of pounded rice cake instead of dough.$gus269$,
-     v_geo, ST_SetSRID(ST_MakePoint(14.2681, 40.8518), 4326), 'draft', 'dish', 'HUB', 'UMBRELLA_PARENT_WITH_CHILD_ENTITIES', 1, 'unevidenced')
+     v_geo, NULL, 'draft', 'dish', 'HUB', 'UMBRELLA_PARENT_WITH_CHILD_ENTITIES', 1, 'unevidenced')
   ON CONFLICT (id) DO NOTHING;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_new := v_n = 1;
