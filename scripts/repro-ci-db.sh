@@ -1232,6 +1232,16 @@ if ! grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
 fi
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/repro_0079.log | tail -1 || true
 
+# gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+step "gus-278 the bakso notes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-278-bakso-notes-adopted.sql" > /tmp/repro_gus278.log 2>&1 \
+  || { echo "  FAILED: gus-278"; grep -E 'ERROR' /tmp/repro_gus278.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus278.log; then
+  echo "  FAILED: the gus-278 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "gus-260 falafel and shakshuka places"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-260-falafel-shakshuka-places.sql" > /tmp/repro_gus260.log 2>&1 \
   || { echo "  FAILED: gus-260"; grep -E 'ERROR' /tmp/repro_gus260.log | head -8; fail=1; }

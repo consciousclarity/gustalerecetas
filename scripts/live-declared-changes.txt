@@ -425,6 +425,13 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  media +0
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  ingredients +0
 
+# ── gus-278-bakso-notes-adopted.sql ──────────────────────────────────
+#
+# Two bakso notes get the ids of their notes in the bundle (UPDATE), and the
+# summary of the dish is replaced ("3 change(s)"). No table changes its count.
+42ac24c1f37706e55f451afa12f9224713da9d87c80f64acf22c99d4ecbf3967  dish_practice_notes +0
+42ac24c1f37706e55f451afa12f9224713da9d87c80f64acf22c99d4ecbf3967  dishes +0
+
 # ── gus-260: falafel and shakshuka places ─────────────────────────────
 #
 # `db/migrations/gus-260-falafel-shakshuka-places.sql`.
@@ -1479,10 +1486,11 @@ bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources
 #
 # `docs/bundles/bakso.depth.yaml`.
 #
-# Inserts 21 practice-note rows and 4 source rows, and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  dish_practice_notes +21 +0 +0
-bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources +4 +0 +0
+# Inserts 19 practice-note rows and 4 source rows, and updates the two notes
+# that gus-278 prepares. Measured by the importer on a throwaway database that
+# holds the two rows as the public API shows them, after gus-278.
+bundle:2019cdb283927a097d9c15c73e2235d79de66d3a16d8acb26dde16b52431bf0c  dish_practice_notes +19 +0 +2
+bundle:2019cdb283927a097d9c15c73e2235d79de66d3a16d8acb26dde16b52431bf0c  sources +4 +0 +0
 
 # ── banh-mi: the Phase D depth bundle ──────────────────
 #
