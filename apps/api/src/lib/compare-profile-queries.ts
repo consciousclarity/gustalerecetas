@@ -1,65 +1,44 @@
 import { db, dishIngredients, dishNames, ingredients } from "@gustale/db";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { mediaPublicUrl } from "../routes/media.js";
 import { publishedRenditionCandidates } from "./archival-scan.js";
-import type { CompareCover, CompareVocabularyItem } from "./compare-types.js";
+import type {
+  CompareCover,
+  CompareSummary,
+  CompareVocabularyItem,
+} from "./compare-types.js";
 
+/**
+ * Every name row of the dishes, the primary ones first.
+ *
+ * This function does not choose a name. It used to: the last primary row
+ * won, whatever its language, so the compare page headed falafel "فلافل"
+ * and ceviche "सेबिचे" -- every language has a primary row. The heading is
+ * the dish's canonical name, as on its own page, and the name at home is
+ * chosen by the one rule the site has for it (`ownLanguageName` in the web
+ * app), which needs the languages and the scripts.
+ */
 export async function loadCompareNames(dishIds: string[]) {
-  // ── Names ─────────────────────────────────────────────────────────
-  // The native name is a NAME ROW, not a column on the dish, and a
-  // dish has several. The endonym is the row whose `kind` is
-  // 'endonym' — the dish's own name in its own script.
   const nameRows = await db
     .select({
       dishId: dishNames.dishId,
-      name: dishNames.name,
+      language: dishNames.language,
       script: dishNames.script,
+      name: dishNames.name,
       kind: dishNames.kind,
       isPrimary: dishNames.isPrimary,
     })
     .from(dishNames)
     .where(inArray(dishNames.dishId, dishIds))
-    .orderBy(asc(dishNames.isPrimary));
+    .orderBy(desc(dishNames.isPrimary), asc(dishNames.name));
 
-  const nativeNameByDish = new Map<string, string | null>();
-  // The DISPLAY name — the name the reader sees in the heading. It is
-  // the primary name row for the requested locale, falling back to
-  // the dish's canonical name. The rule is the dish route's rule
-  // (`primaryName?.name ?? canonicalName`), so a dish's name reads
-  // identically on its own page and in a comparison.
-  const displayNameByDish = new Map<string, string>();
-  for (const row of nameRows) {
-    if (!displayNameByDish.has(row.dishId)) {
-      displayNameByDish.set(row.dishId, row.name);
-    }
+  const namesByDish = new Map<string, CompareSummary["names"]>();
+  for (const { dishId, ...name } of nameRows) {
+    const list = namesByDish.get(dishId) ?? [];
+    list.push(name);
+    namesByDish.set(dishId, list);
   }
-  // The PRIMARY name wins over the first one seen — but only for the
-  // dish it belongs to, so the preference is resolved per dish and
-  // not across the pair.
-  for (const row of nameRows) {
-    if (row.isPrimary) {
-      displayNameByDish.set(row.dishId, row.name);
-    }
-  }
-  for (const row of nameRows) {
-    if (nativeNameByDish.has(row.dishId)) continue;
-    // An endonym is the dish's own name. If the row is Latin-script
-    // anyway (many endonyms are romanised), it is not the native
-    // spelling, so the field stays null rather than duplicating
-    // `name`.
-    const script = (row.script ?? "").toLowerCase();
-    const isLatin =
-      script === "" ||
-      script === "latin" ||
-      script === "latn" ||
-      row.kind !== "endonym" ||
-      /^[a-z0-9 .,'’\-()&/]+$/i.test(row.name);
-    if (!isLatin) {
-      nativeNameByDish.set(row.dishId, row.name);
-    }
-  }
-
-  return { nativeNameByDish, displayNameByDish };
+  return namesByDish;
 }
 
 export async function loadCompareFamilies(dishIds: string[]) {
