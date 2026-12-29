@@ -537,6 +537,18 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-279-places-with-a-source.sql ─────────────────────────────────
+#
+# Eleven dishes get twelve places with one citation each, from eleven new
+# sources and one that is on live. Eleven unsourced country rows are withdrawn
+# (UPDATE; "46 change(s)"). Measured on a throwaway database that holds these
+# rows as the public API shows them on 2026-12-30. NOT measured on a copy of
+# live: that is the dry run of the apply procedure.
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  dish_place_associations +12
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  association_sources +12
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  sources +11
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  dishes +0
+
 # ── gus-265-greek-moussaka-list.sql ───────────────────────────────────
 #
 # The Greek moussaka after the recipe of the Greek National Tourism

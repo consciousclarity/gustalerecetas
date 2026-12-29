@@ -1294,6 +1294,16 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-279 -- eleven more places with a source. Guarded on eleven
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-279 eleven more places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-279-places-with-a-source.sql" > /tmp/repro_gus279.log 2>&1 \
+  || { echo "  FAILED: gus-279"; grep -E 'ERROR' /tmp/repro_gus279.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS279_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus279.log; then
+  echo "  FAILED: the gus-279 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-265 -- the Greek moussaka list and texts. Guarded on a sentence row that
 # only LIVE has, so on this reproduction database it must report that it skipped.
 step "gus-265 the Greek moussaka list"
