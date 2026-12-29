@@ -1354,6 +1354,16 @@ if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
   fail=1
 fi
 
+# gus-274 -- the techniques from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+step "gus-274 the techniques from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-274-techniques-from-own-text.sql" > /tmp/repro_gus274.log 2>&1 \
+  || { echo "  FAILED: gus-274"; grep -E 'ERROR' /tmp/repro_gus274.log | head -8; fail=1; }
+if ! grep -qE 'GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus274.log; then
+  echo "  FAILED: the gus-274 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-272 -- the sources of side dishes and tastes. On this database it corrects the rows
 # that 0079 wrote, and must prove itself, or report that it skipped.
 step "gus-272 the sources of side dishes and tastes"
