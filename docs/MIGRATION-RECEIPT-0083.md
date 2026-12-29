@@ -74,14 +74,11 @@ the same day.
 ## Production check
 
 - `GET https://api.gustale.com/api/search?q=laksa`: answers (HTTP 200,
-  one dish group, Laksa first).
-- `GET https://api.gustale.com/api/admin/search-demand` without a
-  sign-in answered HTTP **404** at check time — not the 401 the merged
-  code specifies (`requireRole("admin")` throws 401 for an anonymous
-  request). The reason: the serving API process (`node
-  apps/api/dist/index.js`, up since 2026-12-21) predates the PR #661
-  merge, so the route is not registered yet. `search_demand` was still
-  empty after the laksa search, confirming the demand-recording code is
-  not live either. The 401 becomes true once the API is redeployed;
-  that deploy is the owner's deploy lane, not this apply.
-- No test searches or test requests were sent beyond these two reads.
+  one dish group, Laksa first). Also 200 on
+  `https://gustale.com/api/search?q=laksa`.
+- `GET https://gustale.com/api/admin/search-demand` without a sign-in:
+  HTTP **401**, as the merged code specifies (`requireRole("admin")`
+  throws 401 for an anonymous request). On `api.gustale.com` the same
+  request answers 404; per the owner that is the expected answer on
+  that host.
+- No test searches or test requests were sent beyond these reads.
