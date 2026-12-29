@@ -492,12 +492,13 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 # ── gus-267-kurume-ramen-draft.sql ────────────────────────────────────
 #
 # Kurume ramen, one new dish as a DRAFT: names, texts, thirteen ingredient
-# rows, one place, one side order, the link to ramen. `ingredients` is +12 at
-# most: an ingredient that live already has is used as it is, and the API
-# does not show which drafts exist. `sources` is +3: the ramen museum's page
-# is on live already. Measured on a throwaway database with the live ramen
-# row. NOT measured on a copy of live: that is the dry run of the apply
-# procedure, which also gives the real number of ingredients.
+# rows, one place, one side order, the link to ramen. `ingredients` is +11:
+# garlic and wheat noodles are on live already (public API, 2026-12-29). The
+# migration also reuses any other ingredient that live has as a draft, which
+# the API does not show; then the real number is smaller, the apply refuses,
+# and this line is corrected to the number of the dry run. `sources` is +3:
+# the ramen museum's page is on live. Measured on a throwaway database with
+# the live ramen row. NOT measured on a copy of live.
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dishes +1
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_names +3
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  description_sentences +12
@@ -505,7 +506,7 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_cuisines +1
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_courses +1
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_techniques +1
-78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  ingredients +12
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  ingredients +11
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_ingredients +13
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  sources +3
 78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  citations +3
