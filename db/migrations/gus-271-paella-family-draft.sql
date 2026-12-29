@@ -14,6 +14,10 @@
 -- redirect in apps/web/src/lib/dish-redirects.ts: that line goes in a pull
 -- request of its own, merged right after publishing.
 --
+-- THE ARCHIVED STUB. The merge of gus-256 left an archived row that still has
+-- the slug `paella`. It becomes `paella-wikidata-archived` and stays archived,
+-- the way 0077 did it for ramen. Nothing is deleted.
+--
 -- VISIBLE AT ONCE, on the published page of paella-valenciana, which has no
 -- ingredients today:
 --   * its name: "Paella valenciana" instead of "Paella";
@@ -57,6 +61,12 @@ BEGIN
     RAISE NOTICE 'gus-271: the live paella-valenciana page is not in this database -- skipped cleanly';
     RETURN;
   END IF;
+  -- The archived stub of an earlier merge still holds the address. It moves
+  -- out of the way and stays archived, the way 0077 did it for ramen.
+  UPDATE public.dishes SET slug = 'paella-wikidata-archived', updated_at = now()
+   WHERE id = '4a67abaf-4cea-4fd1-9c0c-e06a05a9b7a0' AND slug = 'paella' AND status = 'archived';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  v_changed := v_changed + v_n;
   IF EXISTS (SELECT 1 FROM public.dishes WHERE slug = 'paella' AND id <> c_dish) THEN
     RAISE EXCEPTION 'gus-271: a dish called paella exists already, under another id';
   END IF;

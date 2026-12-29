@@ -33,6 +33,7 @@ BEGIN
   UPDATE public.dish_names SET is_primary = true WHERE dish_id = c_child AND language = 'en' AND name = 'paella';
   UPDATE public.dish_accompaniments SET source_id = '2eba0486-65e8-5425-8535-8e80abc21940', locator = NULL, explanation = NULL,
          scope_note = 'Corroborated by verified depth bundle (boe-decreto-176-2021).' WHERE id = 'cb94d4e1-ab2c-41cc-8600-782d189de72e' AND dish_id = c_child;
+  UPDATE public.dishes SET slug = 'paella', updated_at = now() WHERE id = '4a67abaf-4cea-4fd1-9c0c-e06a05a9b7a0' AND slug = 'paella-wikidata-archived';
   DELETE FROM public.ingredients i
    WHERE i.created_by = 'gus-271' AND i.status = 'draft'
      AND NOT EXISTS (SELECT 1 FROM public.dish_ingredients x WHERE x.ingredient_id = i.id)
