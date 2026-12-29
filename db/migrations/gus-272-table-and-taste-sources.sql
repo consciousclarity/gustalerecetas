@@ -31,7 +31,8 @@
 -- Greek salad with moussaka (gus-265), lemon on paella (gus-271), beer and
 -- wine and the taste of pizza Margherita (gus-269) are corrected there. The
 -- taste of Chongqing hot pot is right as it is. Entries that never named a
--- source are not touched. No row is added or deleted.
+-- source are not touched. No entry and no profile is added or deleted; live gets
+-- two source rows that it does not have yet.
 --
 -- The seed file packages/db/src/seed-data/spectrum.ts gets the same values,
 -- and a new database that got the old ones from 0079 is corrected here too.
@@ -251,22 +252,23 @@ BEGIN
     RAISE EXCEPTION 'gus-272: rows I do not know: %', v_bad;
   END IF;
 
-  -- The ten sources that are new for an entry. Live has them all from the
-  -- bundles; a new database may not, so it gets them here, as 0079 did it.
-  IF NOT v_live THEN
-    INSERT INTO public.sources (id, source_type, source_class, title, url, language) VALUES
-      ('5f7d63f5-2aca-5aca-bc83-f472757297a4', 'web', 'S5', 'Lebanese Baba Ganoush', 'https://streamofflavors.com/recipes/lebanese-baba-ganoush/', 'en'),
-      ('a5ec684d-bd0e-52bc-b879-a1fdfdd1e6c9', 'web', 'S5', 'Babi Guling – Guling Celeng (Suckling Pig)', 'https://bali.com/bali-travel-guide/food-dishes-venues/recipes-bali-food/meat-dishes/babi-guling-guling-celeng-suckling', 'en'),
-      ('ef668c61-2602-5880-8b8e-527f8727e5c9', 'web', 'S2', 'Irreverence and Recreation of ‘Bacalhau’, the Portuguese Faithful Friend', 'https://brill.com/display/book/9781848884496/BP000003.xml', 'en'),
-      ('790bcc5b-6b52-59ab-8390-010918dd7ca1', 'web', 'S5', 'The rich history and flavours of Delhi''s iconic chhole bhature', 'https://timesofindia.indiatimes.com/city/delhi/the-rich-history-and-flavours-of-delhis-iconic-chhole-bhature/articleshow/124800727.cms', 'en'),
-      ('574b19d7-c25f-5530-b2f1-806c2abd8fa5', 'web', 'S3', 'The origin and character of Chongqing hot pot', 'https://m.ccas.com.cn/site/content/102759.html', 'zh'),
-      ('960c2c41-539b-5bad-b9fa-25ae45dbddc2', 'web', 'S5', 'Türkiye no longer seeks döner kebab bid in EU — Hürriyet Daily News', 'https://www.hurriyetdailynews.com/turkiye-no-longer-seeks-doner-kebab-bid-in-eu-214023', 'en'),
-      ('231c662d-e774-51b2-8f75-b3ea9fa4d02b', 'web', 'S4', 'Ta''ameya (Egyptian Falafel) — South Asian IBD Alliance (SAIA)', 'https://saia-gi.org/recipes-gut-masala/browse-recipes/taameya-egyptian-falafel/', 'en'),
-      ('507095f3-de64-524f-b074-be68d7808a2f', 'web', 'S1', 'JKKN Pemetaan Budaya — LAKSA JOHOR', 'https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028', 'ms'),
-      ('cba94f5d-f0d8-5b69-94f9-3ac8ae5e5fb2', 'web', 'S3', 'Ricetta Risotto alla Milanese', 'https://www.in-lombardia.it/index%2ephp/en/visiting-lombardy/food-and-wine-tourism-lombardy/today-s-recipe/ricetta-risotto-alla-milanese', 'en'),
-      ('ed3e64c7-b9f4-5e99-8558-9366973d94a3', 'article', 'S1', 'ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.', 'https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf', 'th')
-    ON CONFLICT DO NOTHING;
-  END IF;
+  -- The ten sources that are new for an entry. Live has eight of them from the
+  -- depth bundles. The other two (Lebanese Baba Ganoush; Babi Guling of
+  -- bali.com) are in the bundles of baba-ganoush and babi-guling, which were
+  -- merged but never applied to live, so they come in here, word for word as
+  -- the bundles have them. A new database may have none of the ten.
+  INSERT INTO public.sources (id, source_type, source_class, title, url, language, citation_text) VALUES
+    ('5f7d63f5-2aca-5aca-bc83-f472757297a4', 'web', 'S5', 'Lebanese Baba Ganoush', 'https://streamofflavors.com/recipes/lebanese-baba-ganoush/', 'en', 'Lebanese Baba Ganoush. Stream of Flavors.'),
+    ('a5ec684d-bd0e-52bc-b879-a1fdfdd1e6c9', 'web', 'S5', 'Babi Guling – Guling Celeng (Suckling Pig)', 'https://bali.com/bali-travel-guide/food-dishes-venues/recipes-bali-food/meat-dishes/babi-guling-guling-celeng-suckling', 'en', 'Babi Guling – Guling Celeng (Suckling Pig). Bali.com.'),
+    ('ef668c61-2602-5880-8b8e-527f8727e5c9', 'web', 'S2', 'Irreverence and Recreation of ‘Bacalhau’, the Portuguese Faithful Friend', 'https://brill.com/display/book/9781848884496/BP000003.xml', 'en', NULL),
+    ('790bcc5b-6b52-59ab-8390-010918dd7ca1', 'web', 'S5', 'The rich history and flavours of Delhi''s iconic chhole bhature', 'https://timesofindia.indiatimes.com/city/delhi/the-rich-history-and-flavours-of-delhis-iconic-chhole-bhature/articleshow/124800727.cms', 'en', NULL),
+    ('574b19d7-c25f-5530-b2f1-806c2abd8fa5', 'web', 'S3', 'The origin and character of Chongqing hot pot', 'https://m.ccas.com.cn/site/content/102759.html', 'zh', NULL),
+    ('960c2c41-539b-5bad-b9fa-25ae45dbddc2', 'web', 'S5', 'Türkiye no longer seeks döner kebab bid in EU — Hürriyet Daily News', 'https://www.hurriyetdailynews.com/turkiye-no-longer-seeks-doner-kebab-bid-in-eu-214023', 'en', NULL),
+    ('231c662d-e774-51b2-8f75-b3ea9fa4d02b', 'web', 'S4', 'Ta''ameya (Egyptian Falafel) — South Asian IBD Alliance (SAIA)', 'https://saia-gi.org/recipes-gut-masala/browse-recipes/taameya-egyptian-falafel/', 'en', NULL),
+    ('507095f3-de64-524f-b074-be68d7808a2f', 'web', 'S1', 'JKKN Pemetaan Budaya — LAKSA JOHOR', 'https://pemetaanbudaya.jkkn.gov.my/senibudaya/detail/1028', 'ms', NULL),
+    ('cba94f5d-f0d8-5b69-94f9-3ac8ae5e5fb2', 'web', 'S3', 'Ricetta Risotto alla Milanese', 'https://www.in-lombardia.it/index%2ephp/en/visiting-lombardy/food-and-wine-tourism-lombardy/today-s-recipe/ricetta-risotto-alla-milanese', 'en', NULL),
+    ('ed3e64c7-b9f4-5e99-8558-9366973d94a3', 'article', 'S1', 'ต้มยำกุ้ง (Tomyum kung) — หนังสือชุดองค์ความรู้มรดกภูมิปัญญาทางวัฒนธรรมต้มยำกุ้ง (Intangible Cultural Heritage Knowledge Book), 27 pp.', 'https://ich-thailand.org/api/v1/uploads/unsorted/20241111102615_aw_tomyumkung_170x215_mm.pdf', 'th', NULL)
+  ON CONFLICT DO NOTHING;
   IF EXISTS (SELECT 1 FROM gus272_acc_n n WHERE n.source_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.sources s WHERE s.id = n.source_id)) THEN
     RAISE EXCEPTION 'gus-272: a source it needs is missing';
   END IF;
