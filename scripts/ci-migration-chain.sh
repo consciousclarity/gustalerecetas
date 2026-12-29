@@ -649,6 +649,7 @@ MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
 MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
 
@@ -2073,6 +2074,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+echo "--- gus-275 the families from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS275" >/tmp/mgus275.log 2>&1 \
+  || { echo "FAILED: gus-275"; grep -E 'ERROR|NOTICE' /tmp/mgus275.log | tail -12; fail=1; }
+grep -qE 'GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus275.log \
+  || { echo "FAILED: gus-275 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-274 -- the techniques from the own text. Every row is found by dish and by its present value, so on
