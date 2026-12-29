@@ -1234,6 +1234,27 @@ const COURSES = existsSync(COURSES_PATH)
 
 const CATEGORIES = (() => {
   const bySlug = new Map();
+  // THE LIVE SNAPSHOT BRINGS THE REAL VOCABULARY, so it goes in first. It was
+  // not read, and the list below knows families only: no cuisine and no
+  // course had a page under /dishes/category/.
+  for (const c of DATA.categories?.categories ?? []) {
+    if (c?.slug) bySlug.set(c.slug, c);
+  }
+  // The committed capture has no vocabulary; the dishes' own records do.
+  for (const record of Object.values(DETAILS)) {
+    for (const c of record?.categories ?? []) {
+      if (!c?.slug || bySlug.has(c.slug)) continue;
+      bySlug.set(c.slug, {
+        id: c.categoryId ?? `mock-cat-${c.slug}`,
+        name: c.name ?? c.slug,
+        slug: c.slug,
+        parentId: null,
+        icon: null,
+        description: null,
+        kind: c.slug.endsWith("-cuisine") ? "cuisine" : "dish-type",
+      });
+    }
+  }
   for (const d of LIST) {
     if (!d.familySlug || bySlug.has(d.familySlug)) continue;
     bySlug.set(d.familySlug, {
@@ -1628,7 +1649,14 @@ const server = http.createServer((req, res) => {
       dishes = dishes.filter(
         (d) =>
           d.familySlug === filterSlug ||
-          (d.categories ?? []).some((c) => c?.slug === filterSlug),
+          (d.categories ?? []).some((c) => c?.slug === filterSlug) ||
+          // The live list carries no categories; the dish's own record does.
+          // Without it "Soup" was built with 5 of its 9 dishes, and
+          // "Indonesian cuisine" (15) got no page at all.
+          (category !== "" &&
+            (DETAILS[d.slug]?.categories ?? []).some(
+              (c) => c?.slug === category,
+            )),
       );
     }
     if (q) {
