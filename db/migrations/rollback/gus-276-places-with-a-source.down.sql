@@ -27,7 +27,7 @@ BEGIN
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_changed := v_changed + v_n;
   DELETE FROM public.sources s
-   WHERE s.id IN ('30a69501-9b4a-5302-a40a-0f7566fec8cd', '36ed4e64-0759-5671-869b-a0a9376c70d4', 'd761f82c-1bd8-5265-a6ed-13273803f4b7', 'e261b316-1c46-56ed-8360-e5508a9bd7de', 'abec4714-e159-5647-b0fd-98273bb90d03', '5023ee0e-7ceb-5b14-ba51-ecd723d2178d')
+   WHERE s.id IN ('30a69501-9b4a-5302-a40a-0f7566fec8cd', '36ed4e64-0759-5671-869b-a0a9376c70d4', '5b0dcd20-c578-59e2-ac74-388fb634fcda', 'd761f82c-1bd8-5265-a6ed-13273803f4b7', 'e261b316-1c46-56ed-8360-e5508a9bd7de', 'abec4714-e159-5647-b0fd-98273bb90d03', '5023ee0e-7ceb-5b14-ba51-ecd723d2178d')
      AND NOT EXISTS (SELECT 1 FROM public.association_sources a WHERE a.source_id = s.id)
      AND NOT EXISTS (SELECT 1 FROM public.citations c WHERE c.source_id = s.id);
   UPDATE public.dish_place_associations SET publication_state = 'published', updated_at = now()

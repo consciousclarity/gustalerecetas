@@ -551,15 +551,15 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 
 # ── gus-276-places-with-a-source.sql ─────────────────────────────────
 #
-# Six dishes get eight places with one citation each, from six new sources and
+# Six dishes get eight places with nine citations, from seven new sources and
 # two that are on live. Five unsourced country rows are withdrawn (UPDATE), two
-# map pins move ("29 change(s)"). Measured on a throwaway database that holds
+# map pins move ("31 change(s)"). Measured on a throwaway database that holds
 # these rows as the public API shows them on 2026-12-30. NOT measured on a copy
 # of live: that is the dry run of the apply procedure.
-42b3bed20bb85d73083afe9f6e7c0f9fc02cc5629d9267929eb5ab4e40d734a7  dish_place_associations +8
-42b3bed20bb85d73083afe9f6e7c0f9fc02cc5629d9267929eb5ab4e40d734a7  association_sources +8
-42b3bed20bb85d73083afe9f6e7c0f9fc02cc5629d9267929eb5ab4e40d734a7  sources +6
-42b3bed20bb85d73083afe9f6e7c0f9fc02cc5629d9267929eb5ab4e40d734a7  dishes +0
+493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  dish_place_associations +8
+493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  association_sources +9
+493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  sources +7
+493ec72c80adc4b10637a80bcd4eb35f9bc62f7dde4e0d434d14aec659bf92c4  dishes +0
 
 # ── gus-266-arroz-places-ramen-note.sql ───────────────────────────────
 #

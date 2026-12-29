@@ -13,7 +13,7 @@
 -- ------------
 --   tarte-tatin           FR     historical_emergence
 --   poutine               CA-QC  established_tradition
---   jollof-rice           NG     earliest_documentation
+--   jollof-rice           NG     established_tradition
 --   empanada              ES     earliest_documentation
 --   empanada              AR     established_tradition
 --   empanada              CL     established_tradition
@@ -23,10 +23,13 @@
 --   * The unsourced country row of five of them is WITHDRAWN, not deleted.
 --     Poutine keeps "Canada" beside the sourced Quebec, the way rendang keeps
 --     Indonesia beside West Sumatra.
+--   * Jollof rice has two sources: a Nigerian writer today, and a cookbook of
+--     1910 as the older trace. It is NOT marked as the earliest record: the
+--     book was printed in England.
 --   * Pin of tarte-tatin: Lamotte-Beuvron.
 --   * Pin of poutine: the middle of Centre-du-Québec, between Warwick and
 --     Drummondville. Both towns claim the dish; the pin takes no side.
---   * Six new sources. Two that the pages already cite are used again.
+--   * Seven new sources. Two that the pages already cite are used again.
 --
 -- WHAT IT DOES NOT SAY
 -- --------------------
@@ -82,6 +85,8 @@ BEGIN
      'Leclercq, Pierre. "Les grands mythes de la gastronomie : La tarte des demoiselles Tatin." Université de Liège, 15 April 2018.', 'fr', 'S3'),
     ('36ed4e64-0759-5671-869b-a0a9376c70d4', 'book', 'Practical West African Cookery', ARRAY['S. Leith-Ross', 'G. Ruxton'], 1910, 'J. W. Moore (Chichester)', 'https://archive.org/details/b28132762',
      'Leith-Ross, S., and G. Ruxton. Practical West African Cookery. Chichester: J. W. Moore, 1910, pp. 80–81.', 'en', 'S1'),
+    ('5b0dcd20-c578-59e2-ac74-388fb634fcda', 'web', 'Classic Nigerian Jollof Rice, from Chop Chop', ARRAY['Ozoz Sokoh'], 2025, 'The Splendid Table', 'https://www.splendidtable.org/story/2025/03/21/classic-nigerian-jollof-rice',
+     'Sokoh, Ozoz. "Classic Nigerian Jollof Rice." From Chop Chop, 2025. The Splendid Table, 21 March 2025.', 'en', 'S4'),
     ('d761f82c-1bd8-5265-a6ed-13273803f4b7', 'article', 'La empanada románica', ARRAY['Xavier Castro'], 2022, 'La Región (Ourense)', 'https://laregion.es/opinion/xavier-castro/empanada-romanica/202203052311151112740.html',
      'Castro, Xavier. "La empanada románica." La Región, 6 March 2022.', 'es', 'S3'),
     ('e261b316-1c46-56ed-8360-e5508a9bd7de', 'book', 'Cocina ecléctica', ARRAY['Juana Manuela Gorriti'], 1890, 'Buenos Aires', 'https://archive.org/details/cocina-eclectica-juana-manuela-gorriti',
@@ -112,9 +117,9 @@ BEGIN
     ('f730c0cc-71b1-5a63-bf30-df5f843bec00', '32fcfbcd-4292-42da-bb93-96197e733017', 'established_tradition', 'place',
      (SELECT id FROM public.geo_entities WHERE iso_code = 'CA-QC' AND entity_type = 'region'),
      'An inventory of intangible heritage at Université Laval records it as a dish tied to Québécois identity. Drummondville holds a festival for it.', 'editorial', 'evidenced', 'completed', 'accepted', 'published'),
-    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '497ee0ef-465d-42c7-9bf8-3296ce0a380b', 'earliest_documentation', 'place',
+    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '497ee0ef-465d-42c7-9bf8-3296ce0a380b', 'established_tradition', 'place',
      (SELECT id FROM public.geo_entities WHERE iso_code = 'NG' AND entity_type = 'country'),
-     'The oldest recipe read for this page is "Joloff Rice", in a cookbook printed in England in 1910; its preface is signed in Zungeru, Northern Nigeria. It shows that the dish was known there, not who made it first.', 'editorial', 'evidenced', 'completed', 'accepted', 'published'),
+     'The food writer Ozoz Sokoh gives the Nigerian way of cooking it. A cookbook printed in England in 1910, with a preface signed in Zungeru, Northern Nigeria, already has a recipe called "Joloff Rice". The name comes from the Jolof state, in today''s Senegal and Gambia.', 'editorial', 'evidenced', 'completed', 'accepted', 'published'),
     ('35f33268-6c17-56f9-a68c-3fa23803b192', '3ff7bd06-8c52-5d00-82c9-ae416e111690', 'earliest_documentation', 'place',
      (SELECT id FROM public.geo_entities WHERE iso_code = 'ES' AND entity_type = 'country'),
      'In Galicia an empanada seals a private sale in a document of 1226, the food historian Xavier Castro reports.', 'editorial', 'evidenced', 'completed', 'accepted', 'published'),
@@ -136,9 +141,10 @@ BEGIN
 
   INSERT INTO public.association_sources (association_id, source_id, locator, is_primary)
   VALUES
+    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '36ed4e64-0759-5671-869b-a0a9376c70d4', 'pp. 80–81: Joloff Rice. (I). 1 fowl. 10 small tomatoes or 6 large ones.', false),
     ('8968ee51-eb00-5a5a-a289-c37a7f30f05e', '30a69501-9b4a-5302-a40a-0f7566fec8cd', 'Son enquête minutieuse nous emmène à Lamotte-Beuvron, en pleine Sologne', true),
     ('f730c0cc-71b1-5a63-bf30-df5f843bec00', v_irepi, 'un met associé à l''identité québécoise', true),
-    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '36ed4e64-0759-5671-869b-a0a9376c70d4', 'pp. 80–81: Joloff Rice. (I). 1 fowl. 10 small tomatoes or 6 large ones.', true),
+    ('dd60a05c-4b5f-587f-ace5-e2a147447749', '5b0dcd20-c578-59e2-ac74-388fb634fcda', 'Classic Nigerian Jollof Rice', true),
     ('35f33268-6c17-56f9-a68c-3fa23803b192', 'd761f82c-1bd8-5265-a6ed-13273803f4b7', 'en un documento de Oseira, datado en 1226', true),
     ('e4455fb2-6d9d-5efe-9be7-1bc33f9e27a5', 'e261b316-1c46-56ed-8360-e5508a9bd7de', 'se la puede conservar fresca y agradable durante muchos días', true),
     ('fe73e3d1-5131-538b-bb2c-66db550b6ace', 'abec4714-e159-5647-b0fd-98273bb90d03', 'p. 95: Empanadas de hornos', true),
