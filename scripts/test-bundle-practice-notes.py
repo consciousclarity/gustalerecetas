@@ -155,6 +155,8 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         "ayam-pansuh.depth.yaml",
         "baba-ganoush.depth.yaml",
         "babi-guling.depth.yaml",
+        # ── Turkish musakka: bound before its apply, published after it ─────
+        "musakka-turkish.depth.yaml",
         # ── Batch 14: bound before its apply, published after it ────────
         "bakso.depth.yaml",
         # ── pizza, the family page: bound before its apply ─────

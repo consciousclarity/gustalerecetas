@@ -1128,6 +1128,55 @@
       "sha256": "4766f4f9ed4f153fdf33e8f0fd105b3bf8add45cb5798c94902b81f2aebf3e42",
       "bytes": 8669
     },
+    "moussaka-captures/ms-04-turabi-1864-muzakka.txt": {
+      "url": "https://archive.org/details/b21527830/page/n52/mode/1up",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "58dd6a87de1f0186cd46eed6981e9ce4de6111ce2abf5628b90a720bec640072",
+      "bytes": 2111
+    },
+    "moussaka-captures/ms-05-lehce-1889-osmani.txt": {
+      "url": "https://archive.org/details/lehcei-osmani/page/n269/mode/1up",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "f798129710106ea14fa1261bbc4aaca93ce0cc39bf92ea77b3bd5086a95759e1",
+      "bytes": 1092
+    },
+    "moussaka-captures/ms-06-doha-dict-musaqqa.txt": {
+      "url": "https://www.dohadictionary.org/dictionary/%D9%85%D8%B3%D9%82%D8%B9%D8%A9",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "fcf288ff76b7de33a66905a44baedb0a5af9a7285d6a351e5ae345b9efb68788",
+      "bytes": 1503
+    },
+    "moussaka-captures/ms-09-tdk-sozluk-musakka.txt": {
+      "url": "https://sozluk.gov.tr/gts?ara=musakka",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "b3c5d8ed82f572ba1a49c2200de95de644af81a15af5368f2a81a504660da3ea",
+      "bytes": 1724
+    },
+    "moussaka-captures/ms-10-nisanyan-musakka.txt": {
+      "url": "https://www.nisanyansozluk.com/kelime/musakka",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a8df55b66dfb2a007041f12ed8468b0579e0fe65d29c9011e0e2470f95a45c90",
+      "bytes": 1043
+    },
+    "moussaka-captures/ms-14-jotags-sen-2020.txt": {
+      "url": "https://doi.org/10.21325/jotags.2020.728",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "9ff58c200384217efc1f15e8699563303375ee5a888088a4ffc6c7e085d77d3b",
+      "bytes": 5319
+    },
+    "moussaka-captures/ms-27-cidal-2021-tirsi.txt": {
+      "url": "https://avesis.yyu.edu.tr/file?id=3ecf9cd5-d4a3-4232-9fd4-27d480571c8e",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "665cea79354d3777a1642d7da7a92318e3e0acb26bbb8eb8d2ecaa138b66a117",
+      "bytes": 2358
+    },
     "moussaka-greek-captures/s06-gnto-mousaka.txt": {
       "url": "https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka",
       "retrieved": "2026-12-16",
