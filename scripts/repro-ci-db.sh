@@ -1256,6 +1256,16 @@ if ! grep -qE '0081_RAMEN_INGREDIENTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp
   fail=1
 fi
 
+# gus-267 -- Kurume ramen as a draft. Guarded on the LIVE ramen row, so on
+# this reproduction database it must report that it skipped, or prove itself.
+step "gus-267 Kurume ramen, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-267-kurume-ramen-draft.sql" > /tmp/repro_gus267.log 2>&1 \
+  || { echo "  FAILED: gus-267"; grep -E 'ERROR' /tmp/repro_gus267.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS267_KURUME_RAMEN_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus267.log; then
+  echo "  FAILED: the gus-267 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "0082 the ramen page fixes"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0082_ramen_page_fixes.sql" > /tmp/repro_0082.log 2>&1 \
   || { echo "  FAILED: 0082_ramen_page_fixes"; grep -E 'ERROR' /tmp/repro_0082.log | head -8; fail=1; }

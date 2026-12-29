@@ -489,6 +489,31 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_se
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_practice_notes +5
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_locations +5
 
+# ── gus-267-kurume-ramen-draft.sql ────────────────────────────────────
+#
+# Kurume ramen, one new dish as a DRAFT: names, texts, thirteen ingredient
+# rows, one place, one side order, the link to ramen. `ingredients` is +12 at
+# most: an ingredient that live already has is used as it is, and the API
+# does not show which drafts exist. `sources` is +3: the ramen museum's page
+# is on live already. Measured on a throwaway database with the live ramen
+# row. NOT measured on a copy of live: that is the dry run of the apply
+# procedure, which also gives the real number of ingredients.
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dishes +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_names +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  description_sentences +12
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_families +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_cuisines +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_courses +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_techniques +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  ingredients +12
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_ingredients +13
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  sources +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  citations +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_place_associations +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  association_sources +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_accompaniments +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_relations +1
+
 # ── 0081_ramen_ingredients.sql ────────────────────────────────────────
 #
 # The three ingredients of the ramen page: three catalogue rows
@@ -1349,3 +1374,15 @@ bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  dish_practice_notes +19 +0 +0
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  sources +4 +0 +0
+
+# -- kurume-ramen: the depth of a page that gus-267 creates as a draft.
+#
+# Applied after gus-267 and before it is
+# published. Three of its sources are in gus-267, three are on live since the
+# ramen bundle.
+
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb sources +7 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_journey_beats +4 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_journey_movements +1 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_culture_items +12 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_practice_notes +2 +0 +0

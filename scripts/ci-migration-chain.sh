@@ -639,6 +639,7 @@ MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
+MIGRATION_GUS267=db/migrations/gus-267-kurume-ramen-draft.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
 MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
@@ -1971,6 +1972,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0081" >/tmp/m0081.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" /tmp/m0081.log \
   || { echo "FAILED: the 0081 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-267 -- Kurume ramen as a draft. Guarded on the LIVE ramen row, so on
+# this fixture database it must report that it skipped, or prove itself.
+echo "--- gus-267 Kurume ramen, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS267" >/tmp/mgus267.log 2>&1 \
+  || { echo "FAILED: gus-267"; grep -E 'ERROR|NOTICE' /tmp/mgus267.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS267_KURUME_RAMEN_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus267.log \
+  || { echo "FAILED: gus-267 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0082 -- the live ramen page's five database fixes.
