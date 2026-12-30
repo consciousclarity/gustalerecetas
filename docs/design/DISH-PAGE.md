@@ -132,8 +132,8 @@ List (5fr) beside the map (7fr, sticky within the section); below 900 px list fi
 label · its source numbers · explanation ≤ 25 words. The name links to `/places/<slug of the name>`, never to the ISO
 code. Groups: "Where the dish is at home" (emergence, earliest record, established tradition) → "Where it travelled" (adaptation, later introduction; dashed mark)
 → unverified legacy. Every row is about this dish.
-**Map:** associated places teal (an area at the source's precision: a country shaded whole, a region a circle at its centre, a city a point), venues small ink squares, one origin pin only when
-the origin is Documented, `cooperativeGestures`, "Skip the map" link, OSM credit; on WebGL failure the text
+**Map:** it draws the places of the list beside it, never the dish's stored origin point. Associated places teal (an area at the source's precision: a country shaded whole, a region a circle at its centre, a city a point), venues small ink squares, a solid pin only for a
+town or region a source names (owner's decision, 2026-12-30). Under the map one line says what the pin rests on, or "Country only: no town or region is recorded for this dish yet." `mapMarksFor()` in `lib/placePins.ts` decides, `cooperativeGestures`, "Skip the map" link, OSM credit; on WebGL failure the text
 "The map couldn't load. Every place is listed beside it."
 **Historic venues** (H3, only when ≥ 1): name in its script, place · years, role in words (Credited with the dish ·
 Earliest record found · Long association), status ("Status not checked" unless checked within 12 months), source.

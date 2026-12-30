@@ -54,6 +54,7 @@ import { buildAbort, isApiNotFound } from "./buildFailure";
 import type { DishDepthResponse } from "./dishDepth";
 import { ownLanguageName } from "./dishFacts";
 import { buildSectionLinks } from "./dishSections";
+import { DISH_WHERE_STRINGS } from "./dishStrings";
 import { groupForRelationship } from "./dishWhereGroups";
 import { buildDishChapters } from "./editorial/chapters.ts";
 import { buildMadeWith } from "./editorial/madeWith.ts";
@@ -62,6 +63,7 @@ import { buildFindItNames } from "./fieldGuide";
 import { getIngredientPageIndex } from "./ingredientPages";
 import { plainLocator, stripCaptureKey } from "./journeyBibliography";
 import { visibleBeats } from "./journeyVisibility";
+import { mapMarksFor } from "./placePins";
 import { buildPracticeSection } from "./practiceNotes";
 import { getHubDishSummaries, getHubRecipes } from "./recipeHubData";
 import type { RecipeSummary } from "./recipes";
@@ -861,9 +863,8 @@ async function build(
    page places the dish in its country, the row takes that status -- in the
    header AND in the places list, so the two cannot contradict each other.
 
-   It is an association, never an origin: `documentedOriginAssociation`
-   below still reads the atlas row alone, so this can never place the
-   origin pin.
+   It is an association, never an origin, and it is a COUNTRY: a pin needs a
+   town or a region, so this can never place one.
 */
   const rolledUp = (a: {
     name?: string | null;
@@ -925,29 +926,37 @@ async function build(
     }));
 
   /*
-   THE MAP'S PLACES.
+   THE MAP'S PLACES ARE THE LIST'S PLACES.
 
-   The map draws the associated places in teal, and it draws them as
-   AREAS at the source's precision. The atlas payload carries the
-   place's ISO code but not its geometry, so the map draws the ONE
-   place the dish detail carries geometry for -- the origin -- and
-   the list carries every place by name.
-
-   That is the honest split: the map shows what has coordinates, the
-   list shows what has a name. And it is why the map's fallback says
-   "Every place is listed beside it" -- because it is true.
+   The map drew one place, the dish's stored origin country, while the list
+   beside it named the sourced ones: bulgur shaded Lebanon and listed Syria.
+   So the map now draws what the list says. `mapMarksFor` decides which, and
+   where each mark stands (never at a dish's stored point).
 */
-  const mapPlaces = data?.origin
-    ? [
-        {
-          name: data.origin.name,
-          isoCode: data.origin.isoCode,
-          lat: data.origin.lat,
-          lng: data.origin.lng,
-          entityType: data.origin.entityType,
-        },
-      ]
-    : [];
+  const mapMarks = mapMarksFor(
+    (atlasData?.placesAndTraditions ?? [])
+      .filter((a) => a.entityKind === "place" && a.name)
+      .map((a) => ({
+        name: a.name as string,
+        isoCode: a.isoCode ?? null,
+        entityType: a.placeEntityType ?? "country",
+        unverified: !rolledUp(a) && a.relationship === "legacy_unreviewed",
+        evidence: rolledUp(a) ? "evidenced" : (a.evidence?.status ?? null),
+      })),
+    data?.origin ?? null,
+  );
+  const mapPlaces = mapMarks.places;
+  /*
+   THE PINS: only a town or a region that a source names (owner's decision,
+   2026-12-30). A dish whose sources name only the country gets no pin, and
+   the line under the map says so.
+*/
+  const mapPins = mapMarks.pins;
+  const mapNote = mapPins.length
+    ? DISH_WHERE_STRINGS.mapPinNote(mapPins.map((pin) => pin.name))
+    : mapMarks.countryOnly
+      ? DISH_WHERE_STRINGS.mapCountryOnly
+      : null;
 
   /*
    THE MAP'S VENUES.
@@ -962,43 +971,6 @@ async function build(
     lat: number | null;
     lng: number | null;
   }[] = [];
-
-  /*
-   THE ORIGIN PIN, ONLY WHEN THE RECORD DOCUMENTS IT.
-
-   §4.5: "one origin pin only when the origin is Documented".
-
-   THE PIN IS NOT FREE, AND THAT IS THE POINT. The dish's origin
-   value is DISCOVERY data -- a Wikidata lookup, not a checked
-   historical claim -- so it gets no pin on its own. The pin is for an
-   origin the RECORD documents: an association whose own evidence
-   state is `documented`.
-
-   So the pin is looked up from the ATLAS's associations, by the
-   place's own name and ISO code, and it appears only when one of
-   them is documented. A dish whose origin is a discovery value gets a
-   map with the place in it and NO pin -- which is the honest picture:
-   the map can show where, but the record cannot say the dish began
-   there.
-*/
-  const documentedOriginAssociation = (
-    atlasData?.placesAndTraditions ?? []
-  ).find(
-    (a) =>
-      a.entityKind === "place" &&
-      a.evidence?.status === "documented" &&
-      data?.origin &&
-      (a.name === data.origin.name ||
-        (a.isoCode != null && a.isoCode === data.origin.isoCode)),
-  );
-
-  const originPin =
-    documentedOriginAssociation &&
-    data?.origin &&
-    typeof data.origin.lat === "number" &&
-    typeof data.origin.lng === "number"
-      ? { name: data.origin.name, lat: data.origin.lat, lng: data.origin.lng }
-      : null;
 
   /* ── THE SECTION NAV'S LINKS ────────────────────────────────────────────
    *
@@ -1076,8 +1048,8 @@ async function build(
     wherePlaces,
     mapPlaces,
     mapVenues,
-    documentedOriginAssociation,
-    originPin,
+    mapPins,
+    mapNote,
     sectionLinks,
     firstScreenActionCounts,
   };
