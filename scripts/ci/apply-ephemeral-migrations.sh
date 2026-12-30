@@ -295,6 +295,20 @@ else
   fi
 fi
 
+
+# gus-269 is guarded on the LIVE row of pizza-margherita. Here it must skip
+# cleanly or prove itself.
+require_file "db/migrations/gus-269-pizza-family-draft.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-269-pizza-family-draft.sql (the pizza family, a draft)"
+else
+  run_psql -f db/migrations/gus-269-pizza-family-draft.sql 2>&1 | tee "$LOG_DIR/mgus269.log"
+  if ! grep -qE 'skipped cleanly|GUS269_PIZZA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus269.log"; then
+    echo "::error::the gus-269 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
 
 apply_sql_marker "Apply the families for dishes without one (gus-277)" "db/migrations/gus-277-families-for-dishes-without-one.sql" "mgus277.log" "the families for dishes without one" "GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS" 1

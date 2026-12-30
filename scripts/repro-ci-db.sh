@@ -1250,6 +1250,16 @@ if ! grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9
   fail=1
 fi
 
+# gus-269 -- the pizza family, a draft. Guarded on the LIVE row of pizza-margherita, so on
+# this database it must report that it skipped, or prove itself.
+step "gus-269 the pizza family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-269-pizza-family-draft.sql" > /tmp/repro_gus269.log 2>&1 \
+  || { echo "  FAILED: gus-269"; grep -E 'ERROR' /tmp/repro_gus269.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS269_PIZZA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus269.log; then
+  echo "  FAILED: the gus-269 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "0080 editorial scope and locale"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0080_editorial_scope_and_locale.sql" > /tmp/repro_0080.log 2>&1 \
   || { echo "  FAILED: 0080_editorial_scope_and_locale"; grep -E 'ERROR' /tmp/repro_0080.log | head -8; fail=1; }

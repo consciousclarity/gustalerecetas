@@ -638,6 +638,7 @@ MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS278=db/migrations/gus-278-bakso-notes-adopted.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
+MIGRATION_GUS269=db/migrations/gus-269-pizza-family-draft.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
 MIGRATION_GUS277=db/migrations/gus-277-families-for-dishes-without-one.sql
 MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
@@ -1981,6 +1982,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS260" >/tmp/mgus260.log 2>&1 \
   || { echo "FAILED: gus-260"; grep -E 'ERROR|NOTICE' /tmp/mgus260.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus260.log \
   || { echo "FAILED: gus-260 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-269 -- the pizza family, a draft. Guarded on the LIVE row of pizza-margherita, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-269 the pizza family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS269" >/tmp/mgus269.log 2>&1 \
+  || { echo "FAILED: gus-269"; grep -E 'ERROR|NOTICE' /tmp/mgus269.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS269_PIZZA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus269.log \
+  || { echo "FAILED: gus-269 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0080 -- editorial scope and locale: translated places and dates, a source

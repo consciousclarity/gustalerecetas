@@ -496,6 +496,33 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_venue_translations +5
 7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_culture_item_translations +10
 
+# ── gus-269-pizza-family-draft.sql ────────────────────────────────────
+#
+# The pizza family page, one new dish as a DRAFT, and twelve ingredient rows on
+# the published page of pizza-margherita, where one accompaniment without a
+# source goes. `ingredients` is +7: flour, salt, tomato and olive oil are on
+# live (public API, 2026-12-29), and grated cheese comes with gus-265, which is
+# applied before. If live has more of them as drafts, which the API does not
+# show, the real number is smaller, the apply refuses, and this line is
+# corrected to the number of the dry run. `sources` is +3: the rules of the
+# Neapolitan pizza makers and UNESCO are on live. Measured on a throwaway
+# database. NOT measured on a copy of live.
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dishes +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_names +11
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  description_sentences +15
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_families +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_cuisines +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_courses +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_techniques +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  ingredients +7
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_ingredients +12
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  sources +3
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  citations +4
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_place_associations +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  association_sources +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_accompaniments -1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_relations +1
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),
@@ -1603,6 +1630,14 @@ bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources
 # wrote them without address and citation, so the bundle fills those in.
 bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  dish_practice_notes +21 +0 +0
 bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources +3 +0 +2
+
+# -- pizza: the depth of the family page, applied after gus-269, which
+# creates the page as a draft.
+
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 sources +13 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_journey_beats +9 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_culture_items +11 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_practice_notes +9 +0 +0
 
 # ── bakso: the Phase D depth bundle ────────────────────
 #
