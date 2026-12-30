@@ -310,6 +310,12 @@
   border: 2px solid var(--association);
 }
 
+.atlas-key__mark--country-pin {
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--association);
+}
+
 .atlas-key__mark--movement {
   height: 2px;
   margin-block: var(--space-4);
@@ -472,12 +478,351 @@
   color: var(--sub);
 }
 
+/* ── THE ERA RIBBON & JOURNEY FOCUS BAR ───────────────────────────────── */
+
+.atlas-era-ribbon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  min-width: 0;
+}
+
+.atlas-era-ribbon__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.atlas-era-ribbon__label,
+.atlas-era-ribbon__select-label,
+.atlas-place-journeys__heading {
+  margin: 0;
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.atlas-era-ribbon__journey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.atlas-era-ribbon__select-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.atlas-era-ribbon__select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+}
+
+.atlas-era-ribbon__clear,
+.atlas-card__clear {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.atlas-era-ribbon__clear:hover,
+.atlas-era-ribbon__clear:focus-visible,
+.atlas-card__clear:hover,
+.atlas-card__clear:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.atlas-era-ribbon__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.atlas-era-ribbon__step {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--mono);
+  cursor: pointer;
+}
+
+.atlas-era-ribbon__step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.atlas-era-ribbon__step:not(:disabled):hover,
+.atlas-era-ribbon__step:not(:disabled):focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.atlas-era-ribbon__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atlas-era-ribbon__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  cursor: pointer;
+}
+
+.atlas-era-ribbon__pill:hover,
+.atlas-era-ribbon__pill:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.atlas-era-ribbon__pill.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.atlas-era-ribbon__pill-count {
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  color: var(--sub);
+}
+
+.atlas-era-ribbon__pill.is-active .atlas-era-ribbon__pill-count {
+  color: var(--accent-ink);
+}
+
 /* ── THE PLACE CARD ───────────────────────────────────────────────────── */
 
 .atlas-card {
   padding: var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.atlas-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.atlas-card__inline-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.atlas-place-journeys {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.atlas-place-journeys__list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.atlas-place-journeys__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  cursor: pointer;
+}
+
+.atlas-place-journeys__chip:hover,
+.atlas-place-journeys__chip:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.atlas-place-journeys__count {
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  color: var(--sub);
+}
+
+.atlas-place-journeys__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  color: var(--sub);
+}
+
+/* ── SYNCHRONIZED CHRONOLOGICAL JOURNEY STRIP ─────────────────────────── */
+
+.atlas-journey__list {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.atlas-journey__item.is-outside-era {
+  opacity: 0.55;
+}
+
+.atlas-journey__beat {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  text-align: start;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.atlas-journey__beat:hover,
+.atlas-journey__beat:focus-visible,
+.atlas-journey__beat.is-selected {
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.atlas-journey__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+}
+
+.atlas-journey__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.atlas-journey__place {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.atlas-journey__meta {
+  font-size: var(--fs-meta);
+  font-family: var(--mono);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+.atlas-journey__source {
+  font-size: var(--fs-meta);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+.atlas-journey__edges {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.atlas-journey__edge-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.atlas-journey__edge-btn:hover,
+.atlas-journey__edge-btn:focus-visible {
+  border-color: var(--accent);
   background: var(--card);
 }
 
@@ -666,15 +1011,36 @@
    list is the record. Each row is a 44 px target at least.
 */
 .atlas-place {
+  border-block-end: 1px solid var(--line);
+}
+
+.atlas-place__button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: var(--space-3);
   align-items: center;
+  width: 100%;
   min-height: 44px;
   padding-block: var(--space-2);
-  border-block-end: 1px solid var(--line);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  background: transparent;
+  font-family: var(--body);
   font-size: var(--fs-small);
   color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.atlas-place__button:hover,
+.atlas-place__button:focus-visible {
+  background: var(--card);
+}
+
+.atlas-place__button.is-selected {
+  border-inline-start-color: var(--accent);
+  background: var(--card);
 }
 
 .atlas-place__name {
@@ -746,7 +1112,27 @@
     gap: var(--space-6);
   }
 
-  .atlas-place {
+  .atlas-era-ribbon__pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    padding-block: var(--space-1);
+    padding-inline: var(--space-1);
+    scroll-padding-inline: var(--space-2);
+  }
+
+  .atlas-era-ribbon__pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: center;
+  }
+
+  .atlas-place__button {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: var(--space-1);
   }
@@ -774,7 +1160,7 @@
     padding-block: var(--space-6) var(--space-7);
   }
 
-  .atlas-place {
+  .atlas-place__button {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -785,8 +1171,13 @@
 
   .atlas-filters,
   .atlas-key,
+  .atlas-era-ribbon,
   .atlas-card {
     padding: var(--space-4);
+  }
+
+  .atlas-era-ribbon__select-wrap {
+    flex-wrap: wrap;
   }
 
   .atlas-card__fact {

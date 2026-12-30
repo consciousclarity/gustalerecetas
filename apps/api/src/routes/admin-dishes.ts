@@ -393,6 +393,32 @@ export function registerAdminDishRoutes(app: FastifyInstance): void {
       return true;
     });
 
+    // The attached pictures, with the ATTACHMENT's own id: that is what the
+    // detach route wants. The editor used to read them from the public dish
+    // route, which answers 404 for a draft.
+    const mediaRows = await db
+      .select({
+        attachmentId: mediaAttachments.id,
+        mediaId: media.id,
+        role: mediaAttachments.role,
+        position: mediaAttachments.position,
+        rightsStatement: media.rightsStatement,
+        sourceUrl: media.sourceUrl,
+        holdingInstitution: media.holdingInstitution,
+        rightsCredit: media.rightsCredit,
+        rightsTransformations: media.rightsTransformations,
+        rightsShareAlike: media.rightsShareAlike,
+      })
+      .from(mediaAttachments)
+      .innerJoin(media, eq(mediaAttachments.mediaId, media.id))
+      .where(
+        and(
+          eq(mediaAttachments.targetType, "dish"),
+          eq(mediaAttachments.targetId, dish.id),
+        ),
+      )
+      .orderBy(asc(mediaAttachments.position));
+
     return reply.send({
       id: dish.id,
       slug: dish.slug,
@@ -414,6 +440,7 @@ export function registerAdminDishRoutes(app: FastifyInstance): void {
       preparations: prepRows,
       categories: catRows,
       relatedDishes: relatedRows,
+      media: mediaRows,
     });
   });
 

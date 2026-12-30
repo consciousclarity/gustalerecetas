@@ -909,17 +909,14 @@ function deriveCounts() {
        them (the same ranking the route's CASE expression uses).
      * Its FAMILIES come from the `atlas` block's family dimension,
        for the dishes associated with it.
-     * Its CENTROID comes from the `map` block: the dish's own
-       coordinates, for a dish in that place. That is the same thing
-       the route reads -- `geo_entities.centroid` -- because the
-       site's geography has a centroid per place and no territory
-       polygon, so the map draws an area at the place's centre either
-       way.
+     * Its CENTROID is NULL. The capture does not carry one, and the
+       route returns null for nearly every place too.
 
-   A place with no dish on the map has NO CENTROID, and the route
-   returns null lat/lng for it too. The list still carries it -- the
-   list is the record, and a place with no coordinates is still a
-   place with a name.
+   NEVER BORROW A DISH'S POINT HERE. This function did: the first mapped
+   dish of a place gave it its coordinates. The production build reads
+   this mock, so the live atlas pinned Spain, Cuba and Venezuela on Lima
+   and the United States on Hong Kong. The page puts each mark in its
+   place itself (`src/lib/placePins.ts`).
 */
 function deriveAtlasPlaces() {
   const placeList = PLACES?.places;
@@ -928,14 +925,6 @@ function deriveAtlasPlaces() {
   const atlasBlock = DATA.atlas ?? {};
   // THE NORMALISED `MAP` -- the same list, in either shape's data.
   const mapList = MAP;
-
-  // The dish coordinates, by dish slug.
-  const coordsByDish = new Map();
-  for (const dish of mapList) {
-    if (typeof dish?.lat === "number" && typeof dish?.lng === "number") {
-      coordsByDish.set(dish.slug, { lat: dish.lat, lng: dish.lng });
-    }
-  }
 
   // The evidence and families, per place, from the visible
   // associations.
@@ -1020,26 +1009,15 @@ function deriveAtlasPlaces() {
   const places = [];
   for (const place of placeList) {
     const row = byPlace.get(place.name);
-    // The centroid: the first mapped dish's coordinates for a dish
-    // associated with this place.
-    let lat = null;
-    let lng = null;
-    for (const dishSlug of row?.dishes ?? []) {
-      const coords = coordsByDish.get(dishSlug);
-      if (coords) {
-        lat = coords.lat;
-        lng = coords.lng;
-        break;
-      }
-    }
     places.push({
       id: place.slug,
       name: place.name,
       localName: place.localName ?? null,
       isoCode: place.isoCode ?? null,
       entityType: place.entityType ?? "country",
-      lat,
-      lng,
+      // No centroid in the capture, and never a dish's point instead.
+      lat: null,
+      lng: null,
       dishes: place.dishes ?? row?.dishes.size ?? 0,
       relationshipTypes: place.relationshipTypes ?? 0,
       evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
@@ -1234,6 +1212,27 @@ const COURSES = existsSync(COURSES_PATH)
 
 const CATEGORIES = (() => {
   const bySlug = new Map();
+  // THE LIVE SNAPSHOT BRINGS THE REAL VOCABULARY, so it goes in first. It was
+  // not read, and the list below knows families only: no cuisine and no
+  // course had a page under /dishes/category/.
+  for (const c of DATA.categories?.categories ?? []) {
+    if (c?.slug) bySlug.set(c.slug, c);
+  }
+  // The committed capture has no vocabulary; the dishes' own records do.
+  for (const record of Object.values(DETAILS)) {
+    for (const c of record?.categories ?? []) {
+      if (!c?.slug || bySlug.has(c.slug)) continue;
+      bySlug.set(c.slug, {
+        id: c.categoryId ?? `mock-cat-${c.slug}`,
+        name: c.name ?? c.slug,
+        slug: c.slug,
+        parentId: null,
+        icon: null,
+        description: null,
+        kind: c.slug.endsWith("-cuisine") ? "cuisine" : "dish-type",
+      });
+    }
+  }
   for (const d of LIST) {
     if (!d.familySlug || bySlug.has(d.familySlug)) continue;
     bySlug.set(d.familySlug, {
@@ -1628,7 +1627,14 @@ const server = http.createServer((req, res) => {
       dishes = dishes.filter(
         (d) =>
           d.familySlug === filterSlug ||
-          (d.categories ?? []).some((c) => c?.slug === filterSlug),
+          (d.categories ?? []).some((c) => c?.slug === filterSlug) ||
+          // The live list carries no categories; the dish's own record does.
+          // Without it "Soup" was built with 5 of its 9 dishes, and
+          // "Indonesian cuisine" (15) got no page at all.
+          (category !== "" &&
+            (DETAILS[d.slug]?.categories ?? []).some(
+              (c) => c?.slug === category,
+            )),
       );
     }
     if (q) {
@@ -1670,6 +1676,17 @@ const server = http.createServer((req, res) => {
     const courseParam = (url.searchParams.get("course") ?? "").trim();
     if (courseParam) {
       dishes = dishes.filter((d) => mockCourse(d).courseSlug === courseParam);
+    }
+    // The technique, as the API filters it: the dish's own active technique
+    // dimension. Until this was here, the filter was ignored, and every page
+    // under /dishes/technique/ was built with all 100 dishes on it.
+    const techniqueParam = (url.searchParams.get("technique") ?? "").trim();
+    if (techniqueParam) {
+      dishes = dishes.filter((d) =>
+        (DETAILS[d.slug]?.dimensions ?? []).some(
+          (x) => x.vocabulary === "technique" && x.slug === techniqueParam,
+        ),
+      );
     }
     const flavorParam = (url.searchParams.get("flavor") ?? "").trim();
     if (flavorParam) {
@@ -1912,7 +1929,9 @@ const server = http.createServer((req, res) => {
   // from. The mock carries the same shape, so a build against the
   // mock exercises the same code path as a build against the real API.
   if (url.pathname === "/api/dishes/map" && req.method === "GET") {
-    const meta = DATA.mapMeta ?? {};
+    // The capture keeps these beside the list (`mapMeta`); the live snapshot
+    // keeps the API's own answer, so they are inside `map`.
+    const meta = DATA.mapMeta ?? (Array.isArray(MAP_RAW) ? {} : MAP_RAW);
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
@@ -2163,10 +2182,7 @@ const server = http.createServer((req, res) => {
   // and their families (from the captured dishes' family dimension).
   //
   // The CENTROID is the one thing the capture does not carry per
-  // place, so it comes from the map's dishes: the place's dish
-  // coordinates are the place's approximate centre. That is what the
-  // live route reads too -- `geo_entities.centroid` -- and the map
-  // draws an area at it either way.
+  // place, so it is null here. See `deriveAtlasPlaces`.
   if (url.pathname === "/api/atlas/places" && req.method === "GET") {
     const derived = deriveAtlasPlaces();
     if (!derived) {

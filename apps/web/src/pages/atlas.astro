@@ -1,63 +1,15 @@
 ---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import AtlasEraRibbon from "../components/AtlasEraRibbon";
 import AtlasLiveFilter from "../components/AtlasLiveFilter";
 import AtlasMapIsland from "../components/AtlasMapIsland";
 import AtlasPlaceCard from "../components/AtlasPlaceCard";
 import AtlasPlacesList from "../components/AtlasPlacesList.astro";
-/**
- * THE ATLAS — the page of places (docs/design/PAGES.md "## Atlas
- * /atlas").
- *
- * WHAT THIS PAGE IS
- * -----------------
- *
- * The atlas is where the catalogue's dishes are associated with
- * places, what each association rests on, and how the places relate.
- *
- * THE LAYOUT
- * ----------
- *
- * Two columns, stacked on a phone:
- *
- *   LEFT  the filters — "find a place", the three map switches, the
- *         family, the evidence labels — and the KEY, which says what
- *         each mark on the map claims.
- *
- *   RIGHT the map, the place card, and EVERY PLACE listed as text.
- *
- * THE LIST IS SERVER-RENDERED
- * ---------------------------
- *
- * The site's build cannot vary its HTML by a query string: nginx
- * serves `dist/` with `try_files $uri $uri/index.html =404`, and a
- * query string is not part of `$uri`. So the server cannot know which
- * places the reader's map viewport holds, and the server renders
- * EVERY place of the page's set.
- *
- * That is what the map's fallback promises — "Every place is listed
- * below it" — and it is true. It is why a reader without JavaScript
- * and a screen reader reach the same places the map draws.
- *
- * THE FILTERS
- * -----------
- *
- * The filter bar is a plain `GET` form, so submitting it asks the
- * server for the filtered list. The island (`AtlasLiveFilter.tsx`)
- * ADDS the live behaviour — it shows and hides rows already in the
- * document, and it fetches nothing.
- *
- * The three MAP switches live in the map island, because what the map
- * draws is the map's business.
- *
- * THE DATA
- * --------
- *
- * ONE request: `GET /api/atlas/places` — every place, with its
- * centroid, its evidence state and its families. The per-place read
- * would be one request per place.
- */
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import SabiNote from "../components/dish/SabiNote.astro";
 import ErrorBoundary from "../components/ErrorBoundary";
+import diffusionGraphJson from "../data/diffusion-graph.json";
 import Layout from "../layouts/Layout.astro";
 import {
   getAtlasConnections,
@@ -106,10 +58,15 @@ import {
   ATLAS_TITLE,
 } from "../lib/atlasStrings";
 import { buildAbort } from "../lib/buildFailure";
+import type { DiffusionGraph } from "../lib/diffusion-graph";
+import { getDishPlace } from "../lib/dishPlace";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
+import { countryOfPoint, type DrawnPlace, pinPoint } from "../lib/placePins";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/atlas.css";
+
+const diffusionGraph = diffusionGraphJson as unknown as DiffusionGraph;
 
 // THE PLACES — one request for the whole page.
 //
@@ -150,12 +107,44 @@ try {
 }
 
 let variationPins: MapVariationPin[] = [];
+/** The ISO code of each mapped dish's country, by dish slug. */
+const countryByDish = new Map<string, string>();
 try {
   const mapResponse = await getMapDishes({ limit: 200 });
   variationPins = mapResponse.variationPins ?? [];
+  for (const dish of mapResponse.dishes ?? []) {
+    if (dish.region?.isoCode) countryByDish.set(dish.slug, dish.region.isoCode);
+  }
 } catch {
   variationPins = [];
 }
+
+/*
+   WHERE EACH PLACE'S MARK STANDS (lib/placePins.ts).
+
+   A country at its label point, a region at its own centre -- never at
+   the point of one of its dishes.
+*/
+places = places.map((place) => {
+  const point = pinPoint(place);
+  return { ...place, lat: point?.lat ?? null, lng: point?.lng ?? null };
+});
+
+// THE COUNTRY OF EACH DATED RECORD, so a country's card names the
+// journeys inside its borders and not those near its middle.
+const countryShapes = JSON.parse(
+  readFileSync(join(process.cwd(), "public/data/countries.json"), "utf-8"),
+);
+const placedGraph: DiffusionGraph = {
+  ...diffusionGraph,
+  beats: diffusionGraph.beats.map((beat) => ({
+    ...beat,
+    countryIso:
+      beat.lat !== null && beat.lng !== null
+        ? countryOfPoint(beat.lat, beat.lng, countryShapes.features)
+        : null,
+  })),
+};
 
 /*
    THE MOVEMENTS THE MAP CAN DRAW.
@@ -166,31 +155,53 @@ try {
 
    So the movements are the connections with two located ends. The
    count is the honest one, and the switch turns on exactly these.
+
+   Two dishes that both stand in the middle of one country make no line.
+   The place card still names their connection; the map and the count
+   leave it out.
 */
-const movements = connections
-  .filter(
-    (connection) =>
-      typeof connection.from.lat === "number" &&
-      typeof connection.from.lng === "number" &&
-      typeof connection.to.lat === "number" &&
-      typeof connection.to.lng === "number",
-  )
-  .map((connection) => ({
-    id: connection.id,
-    relationshipName: connection.relationshipName,
-    from: {
-      slug: connection.from.slug,
-      name: connection.from.name,
-      lat: connection.from.lat as number,
-      lng: connection.from.lng as number,
+// WHERE A LINE ENDS is decided by the dish's own sourced places, the same
+// as on its page and on the routes (lib/dishPlace.ts) -- not by the dish's
+// stored point, mostly a capital city that no source names.
+const dishPlaces = new Map<string, DrawnPlace | null | undefined>(
+  await Promise.all(
+    [...new Set(connections.flatMap((c) => [c.from.slug, c.to.slug]))].map(
+      async (slug) => [slug, await getDishPlace(slug)] as const,
+    ),
+  ),
+);
+const lineEnd = (end: MapConnection["from"]) => {
+  const place = dishPlaces.get(end.slug);
+  // A dish without an atlas record keeps the point the API gave it.
+  const lat = place === undefined ? end.lat : (place?.lat ?? null);
+  const lng = place === undefined ? end.lng : (place?.lng ?? null);
+  if (typeof lat !== "number" || typeof lng !== "number") return null;
+  return {
+    slug: end.slug,
+    name: end.name,
+    lat,
+    lng,
+    countryIso:
+      place?.isoCode?.split("-")[0] ?? countryByDish.get(end.slug) ?? null,
+  };
+};
+const movements = connections.flatMap((connection) => {
+  const from = lineEnd(connection.from);
+  const to = lineEnd(connection.to);
+  if (!from || !to) return [];
+  return [
+    {
+      id: connection.id,
+      relationshipName: connection.relationshipName,
+      from,
+      to,
     },
-    to: {
-      slug: connection.to.slug,
-      name: connection.to.name,
-      lat: connection.to.lat as number,
-      lng: connection.to.lng as number,
-    },
-  }));
+  ];
+});
+
+const lines = movements.filter(
+  ({ from, to }) => from.lat !== to.lat || from.lng !== to.lng,
+);
 
 // THE VOCABULARIES — only values places actually carry.
 const families = familyVocabulary(places);
@@ -223,7 +234,7 @@ const placeCount = places.length;
 const layerCounts: Record<string, number> = {
   associated: mappable.filter((place) => place.entityType !== "city").length,
   venues: mappable.filter((place) => place.entityType === "city").length,
-  movements: movements.length,
+  movements: lines.length,
   variations: variationPins.length,
 };
 ---
@@ -461,8 +472,9 @@ const layerCounts: Record<string, number> = {
         <ErrorBoundary name="Atlas map">
           <AtlasMapIsland
             places={mappable}
-            movements={movements}
+            movements={lines}
             variationPins={variationPins}
+            diffusionGraph={placedGraph}
             layers={["associated", "venues", "movements", "variations"]}
             loadingText={ATLAS_MAP_LOADING}
             fallbackText={ATLAS_MAP_FALLBACK}
@@ -470,6 +482,10 @@ const layerCounts: Record<string, number> = {
             listId="atlas-places-heading"
             client:visible
           />
+        </ErrorBoundary>
+
+        <ErrorBoundary name="Atlas era ribbon">
+          <AtlasEraRibbon client:load graph={diffusionGraph} />
         </ErrorBoundary>
 
         {/*
@@ -487,6 +503,8 @@ const layerCounts: Record<string, number> = {
               client:load
               places={places}
               variationPins={variationPins}
+              movements={movements}
+              diffusionGraph={placedGraph}
               heading={ATLAS_CARD_HEADING}
               emptyText={ATLAS_CARD_EMPTY}
             />

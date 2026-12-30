@@ -1,0 +1,539 @@
+# ── pizza ───────────────────────────────────────────────────────────────
+# The page of the whole pizza family: nine dated history beats, eleven culture
+# items and nine forms with their places. The text waits for Alejandro's yes
+# to the approval page of 2026-12-29.
+#
+# THE ORDER. The dish row comes from
+# db/migrations/gus-269-pizza-family-draft.sql as a DRAFT. This bundle is
+# applied after it, while the page is still invisible. Publishing comes last.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names
+# (gustale-state, captures/pizza-captures/ and pizza-margherita-captures/),
+# and scripts/check-bundle-locators.py proves it.
+#
+# WHERE THE ACCOUNTS DISAGREE, each account is its own item with
+# `confidence: disputed`. No winner is named, here or on the page.
+
+format_version: 1
+bundle_key: pizza.depth
+dish:
+  slug: pizza
+  name: Pizza
+
+sources:
+  - key: pz-01-cajetanus-997
+    id: b01baa3c-f18f-5a70-8877-eeaa7119cd4d
+    source_type: web
+    title: "Codex diplomaticus Cajetanus — a lease of May 997"
+    url: "https://archive.org/details/00073451bsb"
+    year: 1887
+    language: la
+    citation_text: "Codex diplomaticus Cajetanus, vol. 1. Montecassino, 1887. Doc. XCVI, pp. 179–181."
+    source_class: S1
+  - key: pz-36-mattozzi-2020-lavoce
+    id: 13956d1a-536c-56b4-8b5c-dbb101fd56e5
+    source_type: web
+    title: "Donatella Mattozzi, on the closing of the pizzerias of Naples"
+    url: "https://lavocedinewyork.com/food/cucina-italiana/2020/04/23/effetto-cornavirus-a-napoli-e-il-divieto-di-pizza-storia-medica-di-un-cibo-sicuro/"
+    year: 2020
+    language: it
+    citation_text: "Mattozzi, Donatella. “Effetto Coronavirus a Napoli e il divieto di pizza.” La Voce di New York, 23 April 2020."
+    source_class: S4
+  - key: pz-02-cavalcanti-1847
+    id: 1d514985-23f4-55e0-9e73-568b69f2e1c6
+    source_type: web
+    title: "Ippolito Cavalcanti, Cucina teorico-pratica"
+    url: "https://archive.org/details/b29295397"
+    year: 1847
+    language: nap
+    citation_text: "Cavalcanti, Ippolito. Cucina teorico-pratica. Naples, 1847. P. 444; with the poem of Giulio Genoino."
+    source_class: S1
+  - key: pz-03-rocco-1858
+    id: 13ecca42-7ac4-5ee2-b45a-682a295533d9
+    source_type: web
+    title: "Emmanuele Rocco, Il pizzajuolo"
+    url: "https://archive.org/details/rcin.org.pl.WA248_143354_F-24166-2_neapol2_o_116709"
+    year: 1858
+    language: it
+    citation_text: "Rocco, Emmanuele. “Il pizzajuolo.” In Usi e costumi di Napoli, ed. Francesco de Bourcard, vol. 2, 1858, pp. 123–127."
+    source_class: S1
+  - key: pz-04-serao-1884
+    id: 8f5bd36d-00d1-53d4-96ec-5608f0ee73a8
+    source_type: web
+    title: "Matilde Serao, Il ventre di Napoli"
+    url: "https://archive.org/details/ilventredinapoli00serauoft"
+    year: 1884
+    language: it
+    citation_text: "Serao, Matilde. Il ventre di Napoli. Milan: Treves, 1884. Pp. 22–24."
+    source_class: S1
+  - key: pz-32-regas-2021-53-spring
+    id: c43c1aa2-f431-5cdb-8ac0-643b8572a3d6
+    source_type: web
+    title: "Peter Regas, Who established the famous pizzeria at 53 Spring Street?"
+    url: "https://pizzahistorybook.com/2021/09/30/who-owned-the-pizzeria-at-53-spring-street/"
+    year: 2021
+    language: en
+    citation_text: "Regas, Peter. “Who Established the Famous Pizzeria at 53 Spring Street?” 30 September 2021."
+    source_class: S5
+  - key: pz-26-colliers-1953
+    id: 088ef141-1724-5521-a370-b7475b571410
+    source_type: web
+    title: "Herbert Mitgang, For the Love of Pizza (Collier's)"
+    url: "https://archive.org/details/1-colliers-v-131-n-10-1953-03-07-0065"
+    year: 1953
+    language: en
+    citation_text: "Mitgang, Herbert. “For the Love of Pizza.” Collier's 131, no. 10, 7 March 1953, pp. 66–69."
+    source_class: S1
+  - key: avpn-international-regulations
+    id: fbc0cba7-1c17-5dd6-8eed-5b5586fc319c
+    source_type: web
+    title: "AVPN International Regulations — Regulations for obtaining use of the collective trade mark Verace Pizza Napoletana (Il Disciplinare)"
+    url: "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf"
+    year: 2024
+    language: en
+    citation_text: "AVPN International Regulations (Il Disciplinare), Associazione Verace Pizza Napoletana"
+    source_class: S3
+  - key: pz-14-treccani
+    id: 751382be-a809-5676-a4c1-e5900e79c22e
+    source_type: web
+    title: "Treccani — pizza, pinsa"
+    url: "https://www.treccani.it/vocabolario/pizza/"
+    language: it
+    citation_text: "Istituto della Enciclopedia Italiana. Vocabolario Treccani: “pizza”; Neologismi 2020: “pinsa”; Enciclopedia: “pizza”."
+    source_class: S5
+  - key: pz-06-tci-1931
+    id: 41328e7b-ae9b-58aa-b5b2-de0cee20c0b4
+    source_type: web
+    title: "Touring Club Italiano, Guida gastronomica d'Italia"
+    url: "https://archive.org/details/guida-tci-1931"
+    year: 1931
+    language: it
+    citation_text: "Touring Club Italiano. Guida gastronomica d'Italia. Milan, 1931."
+    source_class: S1
+  - key: pz-47-nowak-2014-extract
+    id: 1dfebd22-8a28-5e0a-a870-514b7a3f728a
+    source_type: web
+    title: "Zachary Nowak, Folklore, Fakelore, History: the origins of the pizza Margherita"
+    url: "https://doi.org/10.2752/175174414X13828682779249"
+    year: 2014
+    language: en
+    citation_text: "Nowak, Zachary. “Folklore, Fakelore, History.” Food, Culture & Society 17, no. 1, 2014, pp. 103–124. Abstract read, not the full paper."
+    source_class: S2
+  - key: pz-34-smithsonian-2019
+    id: 9079e823-3307-5318-b12a-b1b83eec05f4
+    source_type: web
+    title: "Smithsonian Magazine — the father of American pizza"
+    url: "https://www.smithsonianmag.com/smart-news/father-american-pizza-not-who-we-thought-it-was-180971454/"
+    year: 2019
+    language: en
+    citation_text: "Daley, Jason. “The Father of American Pizza Is Not Who We Thought He Was.” Smithsonian Magazine, 8 February 2019."
+    source_class: S4
+  - key: pz-08-delpher-1953
+    id: d4e4fd72-71c4-5611-9a9b-b1c32aea732d
+    source_type: web
+    title: "A Dutch newspaper on “Pizza Day” in Naples, 10 January 1953"
+    url: "http://resolver.kb.nl/resolve?urn=MMSAK01:164712008:mpeg21:a00077:ocr"
+    year: 1953
+    language: nl
+    citation_text: "“‘Pizza-Day’, een nieuwe feestdag.” 10 January 1953. Delpher, Koninklijke Bibliotheek, MMSAK01:164712008."
+    source_class: S1
+  - key: pz-38-guardian-2017-panopoulos
+    id: 478a7cb0-3ce8-5bd7-bda5-42e6b939c720
+    source_type: web
+    title: "The Guardian — Sam Panopoulos, inventor of Hawaiian pizza"
+    url: "https://www.theguardian.com/lifeandstyle/2017/jun/10/sam-panapoulos-inventor-of-hawaiian-pizza-dies-aged-83"
+    year: 2017
+    language: en
+    citation_text: "Johnston, Chris. “Sam Panopoulos, inventor of Hawaiian pizza, dies aged 83.” The Guardian, 10 June 2017."
+    source_class: S4
+  - key: pz-18-priberam-pizza
+    id: 5d47facd-eb0f-5f6c-9225-3b334a7e6264
+    source_type: web
+    title: "Dicionário Priberam — pizza"
+    url: "https://dicionario.priberam.org/pizza"
+    language: pt
+    citation_text: "Dicionário Priberam da Língua Portuguesa: “pizza”."
+    source_class: S5
+  - key: associazione-pizza-romana-disciplinare
+    id: dd1a82b8-d18d-50c5-8065-672493f838fb
+    source_type: web
+    title: "Il disciplinare — Associazione Pizza Romana"
+    url: "https://associazionepizzaromana.com/disciplinare/"
+    year: 2023
+    language: it
+    citation_text: "Il disciplinare, Associazione Pizza Romana"
+    source_class: S3
+  - key: pz-27-ceccarini-2011
+    id: 8c83bfa6-ecd4-558f-acbb-c154e0deb48f
+    source_type: web
+    title: "Rossella Ceccarini, Pizza in Japan"
+    url: "https://www.educationaboutasia.org/article/id/1033/"
+    year: 2011
+    language: en
+    citation_text: "Ceccarini, Rossella. “Pizza in Japan.” Education About Asia 16, no. 3, 2011."
+    source_class: S2
+  - key: pz-39-riksdagen-2016-kebabpizza
+    id: 2ff817c4-1867-5ff4-91dc-0d6906539548
+    source_type: web
+    title: "Swedish parliament — motion for a kebab pizza day"
+    url: "https://www.riksdagen.se/sv/dokument-lagar/dokument/motion/kebabpizzans-dag-som-arlig-temadag_H402339/"
+    year: 2016
+    language: sv
+    citation_text: "Sveriges riksdag. Motion 2016/17:339, “Kebabpizzans dag som årlig temadag”. 29 September 2016."
+    source_class: S1
+
+journey_beats:
+  - key: b-997-gaeta
+    place_name: "Gaeta"
+    lat: 41.213
+    lng: 13.5722
+    year_approx: 997
+    date_label: "May 997"
+    date_precision: exact
+    title: "Twenty-four pizze a year"
+    label: "A couple in Gaeta leases a watermill on the river Garigliano. Besides grain and wine they owe the bishop twelve pizze at Christmas, with a shoulder of pork, and twelve at Easter, with a pair of chickens."
+    scope_note: "The oldest record read for this page. It does not say what these pizze were like."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: pz-01-cajetanus-997
+    locator: "duodecim pizze et una spatula de porco; et unum lumbulum; Simul et in die sanctum pascha resurrectionis domini annualiter duodecim pizze et unum parium de pulli absque omni amaricatione;"
+  - key: b-1807-pizzerias
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 1807
+    date_label: "1807"
+    date_precision: exact
+    title: "Fifty-four pizzerias in Naples"
+    label: "A list in the State Archive of Naples gives their names and addresses."
+    scope_note: "Reported by Donatella Mattozzi in a newspaper article of 2020."
+    confidence: likely
+    evidence_kind: reported_account
+    place_role: preparation_context
+    source: pz-36-mattozzi-2020-lavoce
+    locator: "Dai documenti ritrovati presso l’Archivio di Stato, nel 1807 a Napoli erano già presenti ben 54 pizzerie, con nome, cognome e indirizzo."
+  - key: b-1847-chocolate
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 1847
+    date_label: "1847"
+    date_precision: exact
+    title: "Chocolate and almonds"
+    label: "Ippolito Cavalcanti's cookbook has a pizza of chocolate and almonds. A poem in the same volume sets the savoury kind with oil beside sweet ones with ricotta, sugar and cinnamon."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: pz-02-cavalcanti-1847
+    locator: "Pizza de ciucculata co l' ammennole. … De recotta co zzuccaro , e ccannella."
+  - key: b-1858-rocco
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 1858
+    date_label: "1858"
+    date_precision: exact
+    title: "Garlic or cheese, sometimes tomato"
+    label: "Emmanuele Rocco describes the pizza maker's shop. Cheese and basil often come with thin slices of mozzarella; ham, clams and tomato are extras. Folded over, it is called calzone."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: pz-03-rocco-1858
+    locator: "alle seconde delle sottili fette di muzzarella. Talora si fa uso di … di pomidoro , di arselle ec. Talora ripiegando la pasta su di sè stessa se ne forma quel che chiamasi calzone."
+  - key: b-1884-serao
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 1884
+    date_label: "1884"
+    date_precision: exact
+    title: "A slice for one soldo"
+    label: "Matilde Serao describes pizza sold by the slice in the streets of Naples. A shop that tried it in Rome failed."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: circulation
+    source: pz-04-serao-1884
+    locator: "queste pizze, tagliate in tanti settori da un soldo, sono affidate a un garzone che le va a vendere in qualche angolo di strada"
+  - key: b-1894-new-york
+    place_name: "New York"
+    lat: 40.717
+    lng: -73.9985
+    year_approx: 1894
+    date_label: "1894"
+    date_precision: exact
+    title: "New York"
+    label: "Giovanni Albano has a pizzeria in Mulberry Street."
+    scope_note: "From Peter Regas's research in the city directories."
+    confidence: likely
+    evidence_kind: scholarly_interpretation
+    place_role: circulation
+    source: pz-32-regas-2021-53-spring
+    locator: "City directories show Giovanni Albano’s pizzeria at 59 1/2 Mulberry St. (NYC) was already operating in 1894."
+  - key: b-1953-colliers
+    place_name: "United States"
+    lat: 39.8283
+    lng: -98.5795
+    year_approx: 1953
+    date_label: "1953"
+    date_precision: exact
+    title: "At least 15,000"
+    label: "Collier's counts the pizzerias of the United States and reports on refrigerated pizzas sent by air."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: reception
+    source: pz-26-colliers-1953
+    locator: "vol. 131, no. 10, 7 March 1953 … There are at least 15,000 pizzerias in the United States which bake and sell pizza on the premises, plus 100,000 or more stores and markets which distribute ready-made refrigerated or frozen pizza. … Ferrari began to fly 50,000 pizzas a week to Ohio, Illinois and Michigan this winter."
+  - key: b-1984-avpn
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 1984
+    date_label: "1984"
+    date_precision: exact
+    title: "Rules for a true Neapolitan"
+    label: "Pizza makers of Naples found an association and write down how the dough, the oven and the toppings have to be."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: regional_identity
+    source: avpn-international-regulations
+    locator: "in the first “disciplinare” of the “Verace Pizza Napoletana” - (Vera Pizza Napoletana) Association on 14 June 1984."
+  - key: b-2010-recognised
+    place_name: "Naples"
+    lat: 40.8518
+    lng: 14.2681
+    year_approx: 2010
+    date_label: "2010–2017"
+    date_precision: range
+    title: "Recognised"
+    label: "The European Union enters pizza napoletana in its register of traditional specialities in 2010. UNESCO lists the craft of the pizzaiuolo in 2017."
+    confidence: documented
+    evidence_kind: reference_work
+    place_role: regional_identity
+    source: pz-14-treccani
+    locator: "Il regolamento UE n. 97/2010 della Commissione Europea riportato nella Gazzetta Ufficiale del 5 febbraio 2010 ha certificato la denominazione Pizza Napoletana STG nel registro delle specialità tradizionali garantite, mentre nel 2017 il Comitato Intergovernativo per la Salvaguardia del Patrimonio Culturale Immateriale dell’Unesco ha riconosciuto"
+
+culture_items:
+  - key: c-margherita-avpn
+    kind: naming
+    place_label: "Naples"
+    period_label: "1889"
+    label: "The Margherita got its name in 1889, during a visit of the king and queen to Naples, say the city's pizza makers."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: avpn-international-regulations
+    locator: "the first “tomato and mozzarella” pizzas were created, later called ‘Margherita’ in 1889, during the official visit to Naples of the then sovereigns of Italy King Umberto I and Queen Margherita."
+    source_language: en
+  - key: c-margherita-tci
+    kind: naming
+    place_label: "Naples"
+    label: "The Touring Club's food guide of 1931 does not mention the queen. It names a king who loved pizza, Ferdinand II."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: pz-06-tci-1931
+    locator: "Vuolsi che questo piatto tradizionale fosse cibo prediletto da Re Ferdinando II, il più napolitano dei sovrani borbonici."
+    source_language: it
+  - key: c-margherita-nowak
+    kind: naming
+    place_label: "Naples"
+    label: "The historian Zachary Nowak calls the story of the queen a creation myth."
+    scope_note: "Only the summary of the paper could be read."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: pz-47-nowak-2014-extract
+    locator: "This article evaluates the creation myth of the pizza margherita as presented by those texts which presume to describe its history"
+    source_language: en
+  - key: c-lombardi-colliers
+    kind: making
+    place_label: "New York"
+    label: "Lombardi of New York, in Collier's: he learned as a boy in what was probably the oldest pizzeria of the country, in Spring Street, and bought it in 1905 for 200 dollars."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: pz-26-colliers-1953
+    locator: "Probably the first pizzeria in America was established at 53½ Spring Street, New York City, about 1895. A few years later, Gennaro Lombardi, then a thirteen-year-old boy, became an apprentice pizzaiuolo there. He developed a hand for making pizza and in 1905, for $200, bought the pizzeria."
+    source_language: en
+  - key: c-lombardi-regas
+    kind: making
+    place_label: "New York"
+    label: "Peter Regas could not find the famous licence of 1905. Lombardi reached New York only in 1904, aged 17 and a labourer, and others had the shop before him."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: pz-34-smithsonian-2019
+    locator: "The researcher could not track down the legendary 1905 restaurant license that Lombardi supposedly acquired to start his pizzeria, but he did find immigration and birth records for the pizza kingpin, who arrived in New York in 1904. He was just 17 at the time, and his papers classified him as a laborer"
+    source_language: en
+  - key: c-pinsa
+    kind: naming
+    place_label: "Rome"
+    label: "Pinsa is often called an ancient Roman recipe. The Treccani dictionary lists the word among the new ones of 2020: a Roman flatbread of wheat, rice and soy flour."
+    evidence_kind: reference_work
+    confidence: likely
+    source: pz-14-treccani
+    locator: "Pinsa Neologismi (2020) pinsa (Pinsa) s. f. 1. Specialità della cucina romana, consistente in una focaccia bassa, di forma ovale o rettangolare, a base di una miscela variabile di farine (per es. frumento, riso, soia)"
+    source_language: it
+  - key: c-shield
+    kind: serving
+    place_label: "Naples"
+    period_label: "1884"
+    label: "Boys carry pizza through the night streets on their heads, in a curved tin shield. Poor women buy a slice and eat it on their doorstep."
+    evidence_kind: primary_record
+    confidence: documented
+    source: pz-04-serao-1884
+    locator: "dei garzoni che portano sulla testa un grande scudo convesso di stagno entro cui stanno queste fette di pizza … Le povere donne , sedute sullo scalino del basso, ne comprano e cenano"
+    source_language: it
+  - key: c-disappears
+    kind: eating
+    place_label: "Naples"
+    period_label: "1858"
+    label: "In the back rooms of the pizza shop, young men eat and take their wine from the cellar next door. Often one of them is gone when it is time to pay."
+    evidence_kind: primary_record
+    confidence: documented
+    source: pz-03-rocco-1858
+    locator: "il garzone della prossima cantina, che dice loro: Che vino comandate? … il pagamento: spesso a questo punto sparisce qualcheduno dell’allegra brigata"
+    source_language: it
+  - key: c-admiral
+    kind: occasion
+    place_label: "Naples"
+    period_label: "1952"
+    label: "Eisenhower had preferred the pizza of New York. Naples answered with a Pizza Day on 22 December 1952, and Admiral Carney sent him a Neapolitan baker by plane."
+    evidence_kind: reported_account
+    confidence: documented
+    source: pz-08-delpher-1953
+    locator: "Admiraal Carney stuurt een echte koekenbakker per vliegtuig naar Eisenhower! … een nieuwe feestdag, die men voortaan ieder jaar op 22 December zal vieren: „pizza-dag”"
+    source_language: nl
+  - key: c-not-hawaii
+    kind: naming
+    place_label: "Chatham, Ontario"
+    label: "Not from Hawaii: Sam Panopoulos, who came to Canada from Greece, put pineapple on pizza in Ontario in the early 1960s. The name comes from the brand on the tin."
+    evidence_kind: reported_account
+    confidence: likely
+    source: pz-38-guardian-2017-panopoulos
+    locator: "in the early 1960s Panopoulos decided to start offering pizzas … It was called the Hawaiian after the brand of tinned pineapple used."
+    source_language: en
+  - key: c-acabar
+    kind: meaning
+    place_label: "Brazil"
+    label: "In Brazil, an inquiry that ends without anyone held to account “ends in pizza”, acaba em pizza."
+    evidence_kind: reference_work
+    confidence: documented
+    source: pz-18-priberam-pizza
+    locator: "Concluir-se sem consequências práticas, sem responsabilização ou sem o resultado esperado"
+    source_language: pt
+
+practice_notes:
+  - key: f-napoletana
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Pizza napoletana"
+    what_changes: "Soft enough to fold, with a raised edge, baked for 60 to 90 seconds in a very hot oven. The marinara has tomato, oil, oregano and garlic; the Margherita has mozzarella and basil."
+    country: "Italy"
+    region: "Naples (Campania)"
+    target_dish_id: "58854b46-fa55-441e-b53b-c24bd4f70118"
+    source: avpn-international-regulations
+    locator: "marinara (tomato, oil, oregano, and garlic), margherita (tomato, oil, mozzarella or fior di latte, grated cheese and basil) … Cooking times should not exceed 60-90 seconds."
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "hand-stretched soft disc with a raised edge"
+      cooking_method: "baked for 60 to 90 seconds on the oven floor"
+  - key: f-romana
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Pizza romana"
+    what_changes: "Rolled thin and round, or baked in a tray or on a long peel. The round one is wide, very low and crisp."
+    country: "Italy"
+    region: "Rome (Lazio)"
+    source: associazione-pizza-romana-disciplinare
+    locator: "Pizza Romana in Teglia, in Pala, Pinsa e Pizza al Piatto … È larga circa 33 cm. Bassa bassa e croccante."
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "rolled thin and round, or a tray, or a long peel"
+  - key: f-festive
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Sweet and festive pizzas"
+    what_changes: "In 1931 a tall Easter cake with raisins and candied citron, and a layered sponge with jam, cream and chocolate."
+    country: "Italy"
+    region: "Abruzzo and Molise"
+    source: pz-06-tci-1931
+    locator: "la pizza di Pasqua in forma di panettone, con uva passa e cedro; la pizza dolce fatta a strati di pan di Spagna, marmellata, crema, cioccolatte e mandorle."
+    divergence_axes:
+      geographic_granularity: "region"
+      structure_assembly: "a tall cake, or layers of sponge"
+  - key: f-calzone
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Calzone"
+    what_changes: "The dough is folded over the filling."
+    country: "Italy"
+    region: "Naples (Campania)"
+    source: pz-03-rocco-1858
+    locator: "Talora ripiegando la pasta su di sè stessa se ne forma quel che chiamasi calzone."
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "folded over the filling"
+  - key: f-sfincione
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Sfincione and scacciata"
+    what_changes: "Palermo's bread with salted sardines, tomato and caciocavallo; Catania's stuffed pie with anchovies, cheese, olives and onions."
+    country: "Italy"
+    region: "Palermo and Catania (Sicily)"
+    source: pz-06-tci-1931
+    locator: "Schiacciata di farina di frumento, simile alla pizza napolitana, guarnita di sarde salate, pomodori e caciocavallo. … la scacciata, più voluminosa della precedente e ripiena di acciughe"
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "a topped flatbread in Palermo, a stuffed pie in Catania"
+  - key: f-american
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "American pizza"
+    what_changes: "A thin Neapolitan kind, and a thicker Sicilian one baked in a pan."
+    country: "United States"
+    source: pz-26-colliers-1953
+    locator: "Although the Neapolitan-type pizza is sold in 90 per cent of American pizzerias, there is also a Sicilian pizza, slightly thicker, more breadlike and baked in a pan."
+    divergence_axes:
+      geographic_granularity: "country"
+      structure_assembly: "thin, or thicker and baked in a pan"
+  - key: f-mochi
+    kind: preparation
+    sequence: 7
+    dimension: regional_style
+    label: "Mochi pizza"
+    label_local: "餅ピザ"
+    what_changes: "The base is pounded glutinous rice."
+    country: "Japan"
+    source: pz-27-ceccarini-2011
+    locator: "The crust is not made of standard dough but of mochi"
+    divergence_axes:
+      geographic_granularity: "country"
+      protein_grain_nut: "pounded glutinous rice instead of wheat dough"
+  - key: f-hawaiian
+    kind: preparation
+    sequence: 8
+    dimension: regional_style
+    label: "Hawaiian pizza"
+    what_changes: "Ham and tinned pineapple."
+    country: "Canada"
+    region: "Chatham (Ontario)"
+    source: pz-38-guardian-2017-panopoulos
+    locator: "He and his brothers liked the contrast between the sweetness of the pineapple and the savoury flavour of the ham."
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "ham, with tinned pineapple"
+  - key: f-kebabpizza
+    kind: preparation
+    sequence: 9
+    dimension: regional_style
+    label: "Kebabpizza"
+    what_changes: "A member of parliament asked in 2016 for a kebab pizza day on 1 January. The motion was turned down."
+    country: "Sweden"
+    source: pz-39-riksdagen-2016-kebabpizza
+    locator: "att verka för att utnämna den 1 januari till kebabpizzans dag … Utskottets förslagAvslagKammarens beslutAvslag"
+    divergence_axes:
+      geographic_granularity: "country"
+      protein_grain_nut: "kebab meat"

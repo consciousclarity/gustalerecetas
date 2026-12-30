@@ -45,11 +45,13 @@ import ThreadStoryObserver from "../../components/ThreadStoryObserver";
 import Layout from "../../layouts/Layout.astro";
 import { getLineage } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import { getDishPlace } from "../../lib/dishPlace";
 import {
   beatEvidenceLabel,
   EVIDENCE_LABELS,
   evidenceLabel,
 } from "../../lib/evidenceLabel";
+import { spreadSharedPoints } from "../../lib/placePins";
 import {
   threadConnectionAfter,
   threadConnectionBefore,
@@ -204,7 +206,32 @@ function labelFor(map: Record<string, string>, key: string): string {
 //
 // THE STEPS ARE THE SERVER'S. The marks are the steps that carry a
 // point, and the lines are the RECORDED MOVEMENTS between them.
-const steps = data.steps ?? [];
+//
+// WHERE A STEP STANDS is decided by the dish's own sourced places, the
+// same as on its page (lib/dishPlace.ts). The API's step carries the
+// dish's stored point, mostly a capital city that no source names.
+const steps = spreadSharedPoints(
+  await Promise.all(
+    (data.steps ?? []).map(async (step) => {
+      const place = await getDishPlace(step.slug);
+      // A dish without an atlas record keeps the step as the API gave it.
+      if (place === undefined) return step;
+      const originName = place?.name ?? step.originName;
+      return {
+        ...step,
+        originName,
+        lat: place?.lat ?? null,
+        lng: place?.lng ?? null,
+        locationStatus:
+          place && place.lat !== null
+            ? ("located" as const)
+            : originName
+              ? ("named_only" as const)
+              : ("unknown" as const),
+      };
+    }),
+  ),
+);
 const connections = data.connections ?? [];
 const marks = threadMarks(steps);
 const lines = threadLines(connections, steps);

@@ -28,6 +28,7 @@ import {
   LATE_PAGE_FAMILY_SLUG,
   resolveGustaleDomain,
 } from "./collect-dish-families.mjs";
+import { internalLeakIn } from "./internal-leaks.mjs";
 import {
   addDishHref,
   isPrimaryNavActive,
@@ -636,6 +637,36 @@ checkFullBuild(
   (threadDetailHtml ?? "").includes("thread-step__gap"),
   "the thread page says nothing about the gaps",
 );
+
+// A STEP LEADS TO A PAGE THAT EXISTS. On 30 December 2026 seven dishes on
+// three routes linked to a 404: they were not published, and the API gave
+// them out all the same.
+const deadRouteLinks = [];
+for (const slug of await readDir(`${DIST}routes`)) {
+  const html = await read(`${DIST}routes/${slug}/index.html`);
+  if (!html) continue;
+  const linked = new Set(
+    [...html.matchAll(/href="\/dishes\/([a-z0-9-]+)\/?"/g)].map((m) => m[1]),
+  );
+  for (const dish of linked) {
+    if (!(await exists(`${DIST}dishes/${dish}/index.html`))) {
+      deadRouteLinks.push(`${slug} -> ${dish}`);
+    }
+  }
+}
+// Only for a build from live data. The repository's own capture was taken
+// before the API was corrected, and it still holds those seven dishes.
+if (!SKIP_MOCK_FIXTURES) {
+  console.log(
+    "[validate-build] the repository's own data: dead dish links on routes are not checked",
+  );
+} else {
+  check(
+    "every dish a route links to has a page",
+    deadRouteLinks.length === 0,
+    deadRouteLinks.slice(0, 8).join(", "),
+  );
+}
 
 // ─── 7b. /sources — Journey 4's last leg ──────────────────────────────────
 //
@@ -1593,15 +1624,8 @@ check(
 // this check would fire on every page. The check therefore only
 // fires on a tag-shaped token that is NOT a known HTML tag -- which
 // is what a placeholder is.
-const FORBIDDEN_INTERNAL_TERMS = [
-  "origin_geo_id",
-  "historical_emergence",
-  "legacy_value",
-  "dish_cuisines",
-  "DISCOVERY DATA",
-  "legacy_origin_geo_id",
-  "legacy_dish_cuisines",
-];
+// The words, and the one place where one of them is allowed, are in
+// internal-leaks.mjs, so that they can be tested without a build.
 
 // The tags a real page is allowed to contain. Anything else in
 // <angle-brackets> is a placeholder that was never filled in.
@@ -1806,12 +1830,8 @@ const CJK_STYLE_RE = new RegExp(
 const FULL_CJK_LINK_RE = /<link\b[^>]*href=["']\/fonts\/noto-cjk\.css["']/i;
 for (const page of allPages) {
   const relPath = page.path.replace(DIST, "dist/");
-  for (const term of FORBIDDEN_INTERNAL_TERMS) {
-    if (page.html.includes(term)) {
-      internalLeaks.push(`${relPath} contains "${term}"`);
-      break;
-    }
-  }
+  const leak = internalLeakIn(page.html);
+  if (leak) internalLeaks.push(`${relPath} contains "${leak}"`);
   const placeholders = placeholdersIn(page.html);
   if (placeholders.length > 0) {
     placeholderLeaks.push(

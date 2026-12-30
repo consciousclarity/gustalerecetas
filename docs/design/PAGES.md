@@ -47,7 +47,8 @@ guard hold, not a claim about the intent.
 | Right: the map (MapLibre, etched-paper tint) | `AtlasMapIsland.tsx` — the paper tint, `--bg` under the canvas | `atlas.css` |
 | Teal `--association` areas | The `circle` layer in `--association`, 0.18 opacity | `atlasPageModel.test.ts` |
 | Ink square venues | A real SQUARE — an ink square added as an image, because a MapLibre `circle` layer cannot draw one. The catalogue carries **no** place of that kind yet, and the key says so | `atlasPageModel.test.ts` |
-| One origin pin, only when Documented | `originPinPlaces()` — `evidenced` and a centroid, nothing else | `atlasPageModel.test.ts` |
+| Two kinds of pin, only when Documented (owner's decision, 2026-12-30) | `pinKind()` — solid when a source names the town or region, a hollow ring when the sources name only the country | `atlasPageModel.test.ts` |
+| A place's mark stands in the place | `pinPoint()` in `lib/placePins.ts` — a country at its label point, a region at its centre (Natural Earth), never at the point of one of its dishes | `placePins.test.ts` |
 | "Skip the map" link | First in the map frame, pointing at the list | `atlasPageModel.test.ts` |
 | OSM credit | Bottom-right of the frame | `atlasPageModel.test.ts` |
 | A WebGL fallback | "The map couldn't load. Every place is listed below it." | `atlasPageModel.test.ts` |
@@ -72,11 +73,14 @@ venue layer draws nothing today. The switch says **0**, and the key says
 key that promises a mark the reader will never see are both controls that
 lie.
 
-**THE MOVEMENTS ARE REAL.** `GET /api/atlas/connections` gives each
-recorded relation between two dishes with BOTH endpoints' coordinates, so
-the map draws the line without a second lookup. A connection whose
-endpoint has no coordinates is not drawn: a half-line would be a movement
-that goes nowhere.
+**THE MOVEMENTS ARE REAL — AND FOCUS-ON-DEMAND THROUGH TIME.** `GET /api/atlas/connections` gives each
+recorded relation between two dishes with BOTH endpoints' coordinates, rendered as muted curved ambient
+arcs until a place or arc is selected (avoiding a spaghetti web). Documented single-dish journeys from
+`diffusion-graph.json` (`dish_journey_movements` gated by `sourceClass` S1–S7 and `plotted`) are paired
+with an **Era Ribbon** (`All eras · Before 1600 · 1600–1850 · 1850–1950 · 1950–present · Undated`) and
+a **Dish Journey Focus Mode** (curved terracotta arcs with directional chevrons, numbered beats `1, 2, 3`,
+clickable movement inspection, and a synchronized chronological strip that still lists unplotted or undated
+beats honestly). A connection whose endpoint has no coordinates is never drawn as a half-line.
 
 **A COUNTRY IS SHADED WHOLE; A REGION IS A CENTRE.** (Owner's decision, 2026-12-23.) A
 country-level association is shaded as the whole country, from Natural Earth shapes keyed by

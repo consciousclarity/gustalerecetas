@@ -636,19 +636,39 @@ MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
+MIGRATION_GUS278=db/migrations/gus-278-bakso-notes-adopted.sql
+MIGRATION_GUS270=db/migrations/gus-270-soto-family-draft.sql
+MIGRATION_GUS271=db/migrations/gus-271-paella-family-draft.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
+MIGRATION_GUS269=db/migrations/gus-269-pizza-family-draft.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
+MIGRATION_GUS277=db/migrations/gus-277-families-for-dishes-without-one.sql
 MIGRATION_GUS268=db/migrations/gus-268-turkish-musakka.sql
 MIGRATION_0081=db/migrations/0081_ramen_ingredients.sql
+MIGRATION_GUS267=db/migrations/gus-267-kurume-ramen-draft.sql
 MIGRATION_0082=db/migrations/0082_ramen_page_fixes.sql
+MIGRATION_GUS282=db/migrations/gus-282-places-with-a-source.sql
+MIGRATION_GUS281=db/migrations/gus-281-places-with-a-source.sql
+MIGRATION_GUS280=db/migrations/gus-280-regional-forms-with-a-source.sql
+MIGRATION_GUS279=db/migrations/gus-279-places-with-a-source.sql
 MIGRATION_GUS265=db/migrations/gus-265-greek-moussaka-list.sql
 MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
+MIGRATION_GUS276=db/migrations/gus-276-places-with-a-source.sql
 MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
+MIGRATION_GUS283=db/migrations/gus-283-places-with-a-source.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
+MIGRATION_GUS290=db/migrations/gus-290-about-texts-from-old-print.sql
+MIGRATION_GUS289=db/migrations/gus-289-eight-more-about-texts.sql
+MIGRATION_GUS288=db/migrations/gus-288-about-texts-with-a-source.sql
+MIGRATION_GUS287=db/migrations/gus-287-pages-with-more-to-say.sql
+MIGRATION_GUS286=db/migrations/gus-286-texts-about-the-source.sql
+MIGRATION_GUS285=db/migrations/gus-285-history-with-a-source.sql
+MIGRATION_GUS284=db/migrations/gus-284-texts-without-wikipedia.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
 MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
 
@@ -1952,6 +1972,33 @@ grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0079.lo
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/m0079.log | tail -1 || true
 
+# gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+echo "--- gus-278 the bakso notes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS278" >/tmp/mgus278.log 2>&1 \
+  || { echo "FAILED: gus-278"; grep -E 'ERROR|NOTICE' /tmp/mgus278.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus278.log \
+  || { echo "FAILED: gus-278 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-270 -- the soto family, a draft. Guarded on the LIVE row of soto-ayam, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-270 the soto family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS270" >/tmp/mgus270.log 2>&1 \
+  || { echo "FAILED: gus-270"; grep -E 'ERROR|NOTICE' /tmp/mgus270.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS270_SOTO_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus270.log \
+  || { echo "FAILED: gus-270 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-271 -- the paella family, a draft. Guarded on the LIVE row of paella-valenciana, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-271 the paella family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS271" >/tmp/mgus271.log 2>&1 \
+  || { echo "FAILED: gus-271"; grep -E 'ERROR|NOTICE' /tmp/mgus271.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus271.log \
+  || { echo "FAILED: gus-271 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # gus-260 -- falafel and shakshuka places. Guarded on two live dish ids, so
 # on this fixture database it must report that it skipped.
 echo "--- gus-260 falafel and shakshuka places"
@@ -1959,6 +2006,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS260" >/tmp/mgus260.log 2>&1 \
   || { echo "FAILED: gus-260"; grep -E 'ERROR|NOTICE' /tmp/mgus260.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus260.log \
   || { echo "FAILED: gus-260 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-269 -- the pizza family, a draft. Guarded on the LIVE row of pizza-margherita, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-269 the pizza family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS269" >/tmp/mgus269.log 2>&1 \
+  || { echo "FAILED: gus-269"; grep -E 'ERROR|NOTICE' /tmp/mgus269.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS269_PIZZA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus269.log \
+  || { echo "FAILED: gus-269 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0080 -- editorial scope and locale: translated places and dates, a source
@@ -1969,6 +2025,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0080" >/tmp/m0080.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" /tmp/m0080.log \
   || { echo "FAILED: the 0080 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-277 -- the families for dishes without one. It looks for dishes that are recorded as
+# having no evidence for a family; here it may find none, and must prove itself.
+echo "--- gus-277 the families for dishes without one"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS277" >/tmp/mgus277.log 2>&1 \
+  || { echo "FAILED: gus-277"; grep -E 'ERROR|NOTICE' /tmp/mgus277.log | tail -12; fail=1; }
+grep -qE 'GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus277.log \
+  || { echo "FAILED: gus-277 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-268 -- the Turkish musakka. Guarded on a LIVE association row, so on
@@ -1990,6 +2055,15 @@ bash scripts/check-ci-markers.sh "the ramen ingredients" "0081_RAMEN_INGREDIENTS
   || { echo "FAILED: the 0081 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
+# gus-267 -- Kurume ramen as a draft. Guarded on the LIVE ramen row, so on
+# this fixture database it must report that it skipped, or prove itself.
+echo "--- gus-267 Kurume ramen, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS267" >/tmp/mgus267.log 2>&1 \
+  || { echo "FAILED: gus-267"; grep -E 'ERROR|NOTICE' /tmp/mgus267.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS267_KURUME_RAMEN_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus267.log \
+  || { echo "FAILED: gus-267 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # 0082 -- the live ramen page's five database fixes.
 echo "--- 0082 the ramen page fixes"
 run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0082" >/tmp/m0082.log 2>&1 \
@@ -1997,6 +2071,42 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0082" >/tmp/m0082.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" /tmp/m0082.log \
   || { echo "FAILED: the 0082 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-282 -- thirty-five more dishes with a sourced place. Guarded on thirty-five
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-282 thirty-five more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS282" >/tmp/mgus282.log 2>&1 \
+  || { echo "FAILED: gus-282"; grep -E 'ERROR|NOTICE' /tmp/mgus282.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS282_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus282.log \
+  || { echo "FAILED: gus-282 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-281 -- eighteen more dishes with a sourced place. Guarded on eighteen
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-281 eighteen more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS281" >/tmp/mgus281.log 2>&1 \
+  || { echo "FAILED: gus-281"; grep -E 'ERROR|NOTICE' /tmp/mgus281.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS281_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus281.log \
+  || { echo "FAILED: gus-281 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-280 -- the regional forms of empanada and soto ayam. Guarded on five
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-280 the regional forms of empanada and soto ayam"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS280" >/tmp/mgus280.log 2>&1 \
+  || { echo "FAILED: gus-280"; grep -E 'ERROR|NOTICE' /tmp/mgus280.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS280_REGIONAL_FORMS_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus280.log \
+  || { echo "FAILED: gus-280 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-279 -- eleven more places with a source. Guarded on eleven
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-279 eleven more places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS279" >/tmp/mgus279.log 2>&1 \
+  || { echo "FAILED: gus-279"; grep -E 'ERROR|NOTICE' /tmp/mgus279.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS279_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus279.log \
+  || { echo "FAILED: gus-279 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-265 -- the Greek moussaka list and texts. Guarded on a sentence row that
@@ -2020,6 +2130,15 @@ grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* p
   || { echo "FAILED: gus-261 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
+# gus-276 -- the places with a source. Guarded on five
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-276 the places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS276" >/tmp/mgus276.log 2>&1 \
+  || { echo "FAILED: gus-276"; grep -E 'ERROR|NOTICE' /tmp/mgus276.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS276_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus276.log \
+  || { echo "FAILED: gus-276 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # gus-266 -- the places of arroz con pollo and one ramen note. Guarded on two
 # LIVE row ids, so on this fixture database it must report that it skipped.
 echo "--- gus-266 the places of arroz con pollo"
@@ -2038,6 +2157,15 @@ grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passed, 0 
   || { echo "FAILED: gus-262 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
+# gus-283 -- the last seventeen dishes with a sourced place. Guarded on seventeen
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-283 the last seventeen dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS283" >/tmp/mgus283.log 2>&1 \
+  || { echo "FAILED: gus-283"; grep -E 'ERROR|NOTICE' /tmp/mgus283.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS283_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus283.log \
+  || { echo "FAILED: gus-283 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # gus-264 -- the wrong live texts. Guarded on the seven LIVE dish ids,
 # so on this fixture database it must report that it skipped. It touches no dish
 # that gus-263 touches, so the two may run in either order.
@@ -2046,6 +2174,69 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS264" >/tmp/mgus264.log 2>&1 \
   || { echo "FAILED: gus-264"; grep -E 'ERROR|NOTICE' /tmp/mgus264.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus264.log \
   || { echo "FAILED: gus-264 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-290 -- eight texts from old print. Guarded on eight
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-290 eight texts from old print"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS290" >/tmp/mgus290.log 2>&1 \
+  || { echo "FAILED: gus-290"; grep -E 'ERROR|NOTICE' /tmp/mgus290.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS290_ABOUT_TEXTS_FROM_OLD_PRINT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus290.log \
+  || { echo "FAILED: gus-290 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-289 -- eight more texts with a source. Guarded on eight
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-289 eight more texts with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS289" >/tmp/mgus289.log 2>&1 \
+  || { echo "FAILED: gus-289"; grep -E 'ERROR|NOTICE' /tmp/mgus289.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS289_EIGHT_MORE_ABOUT_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus289.log \
+  || { echo "FAILED: gus-289 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-288 -- eight texts with a source. Guarded on eight
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-288 eight texts with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS288" >/tmp/mgus288.log 2>&1 \
+  || { echo "FAILED: gus-288"; grep -E 'ERROR|NOTICE' /tmp/mgus288.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS288_ABOUT_TEXTS_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus288.log \
+  || { echo "FAILED: gus-288 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-287 -- eight pages with more to say. Guarded on eight
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-287 eight pages with more to say"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS287" >/tmp/mgus287.log 2>&1 \
+  || { echo "FAILED: gus-287"; grep -E 'ERROR|NOTICE' /tmp/mgus287.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS287_PAGES_WITH_MORE_TO_SAY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus287.log \
+  || { echo "FAILED: gus-287 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-286 -- four pages without the cited source. Guarded on four
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-286 four pages without the cited source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS286" >/tmp/mgus286.log 2>&1 \
+  || { echo "FAILED: gus-286"; grep -E 'ERROR|NOTICE' /tmp/mgus286.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS286_TEXTS_ABOUT_THE_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus286.log \
+  || { echo "FAILED: gus-286 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-285 -- three pages, how sure their history is. Guarded on three
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-285 three pages, how sure their history is"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS285" >/tmp/mgus285.log 2>&1 \
+  || { echo "FAILED: gus-285"; grep -E 'ERROR|NOTICE' /tmp/mgus285.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS285_HISTORY_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus285.log \
+  || { echo "FAILED: gus-285 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-284 -- six pages with their own text. Guarded on six
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-284 six pages with their own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS284" >/tmp/mgus284.log 2>&1 \
+  || { echo "FAILED: gus-284"; grep -E 'ERROR|NOTICE' /tmp/mgus284.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS284_TEXTS_WITHOUT_WIKIPEDIA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus284.log \
+  || { echo "FAILED: gus-284 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,
@@ -2073,6 +2264,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+echo "--- gus-275 the families from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS275" >/tmp/mgus275.log 2>&1 \
+  || { echo "FAILED: gus-275"; grep -E 'ERROR|NOTICE' /tmp/mgus275.log | tail -12; fail=1; }
+grep -qE 'GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus275.log \
+  || { echo "FAILED: gus-275 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-274 -- the techniques from the own text. Every row is found by dish and by its present value, so on

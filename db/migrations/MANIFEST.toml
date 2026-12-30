@@ -451,11 +451,31 @@ file = "db/migrations/0079_vanguard_spectrum_backfill.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-278-bakso-notes-adopted.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-270-soto-family-draft.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-271-paella-family-draft.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-260-falafel-shakshuka-places.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-269-pizza-family-draft.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0080_editorial_scope_and_locale.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-277-families-for-dishes-without-one.sql"
 phase = "chain"
 
 [[migration]]
@@ -467,7 +487,27 @@ file = "db/migrations/0081_ramen_ingredients.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-267-kurume-ramen-draft.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0082_ramen_page_fixes.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-282-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-281-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-280-regional-forms-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-279-places-with-a-source.sql"
 phase = "chain"
 
 [[migration]]
@@ -479,6 +519,10 @@ file = "db/migrations/gus-261-unsourced-pilots-to-draft.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-276-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-266-arroz-places-ramen-note.sql"
 phase = "chain"
 
@@ -487,7 +531,39 @@ file = "db/migrations/gus-262-wrong-dish-names.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-283-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-264-wrong-live-texts.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-290-about-texts-from-old-print.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-289-eight-more-about-texts.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-288-about-texts-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-287-pages-with-more-to-say.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-286-texts-about-the-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-285-history-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-284-texts-without-wikipedia.sql"
 phase = "chain"
 
 [[migration]]
@@ -500,6 +576,10 @@ phase = "chain"
 
 [[migration]]
 file = "db/migrations/0083_search_demand.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-275-families-from-own-text.sql"
 phase = "chain"
 
 [[migration]]

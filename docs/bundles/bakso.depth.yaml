@@ -17,6 +17,10 @@
 # poultry and seafood), and modern_adaptation (classic bakso urat and
 # egg-filled bakso against newer variants such as bakso aci, bakso mercon
 # and novelty shapes).
+#
+# The first two notes take over two rows that migration 0078 wrote without a
+# source. gus-278 gives those rows the ids of these notes, so the bundle
+# UPDATES them. It has to be applied after gus-278.
 format_version: 1
 bundle_key: bakso.depth
 dish:
@@ -56,24 +60,34 @@ sources:
   citation_text: 12 Makanan Khas Indonesia, Kuliner Tradisional dan Asalnya. Indonesia.travel (Ministry of Tourism).
   source_class: S3
 practice_notes:
-- key: p-bakso-solo-simpler-presentation
-  kind: preparation
-  dimension: regional_style
-  sequence: 1
-  label: Bakso Solo
-  label_local: Bakso Solo
-  what_changes: One account describes Bakso Solo as a simpler presentation that places the meatballs and warm broth at the center, commonly served with noodles or rice vermicelli, scallions and fried shallots.
-  source: s01-rri-malang-solo
-  locator: Bakso Solo generally has a simpler presentation, with the bakso as the main component. The broth is commonly served with noodles or rice vermicelli, scallions, and fried shallots.
 - key: p-bakso-malang-wider-variety
   kind: preparation
   dimension: regional_style
-  sequence: 2
+  sequence: 1
   label: Bakso Malang
   label_local: Bakso Malang
   what_changes: One account contrasts Bakso Malang for its wider variety of fillings and accompaniments in a single bowl, including different kinds of bakso, tofu, siomay, pangsit and fried bakso.
+  country: Indonesia
+  region: Malang, East Java
   source: s01-rri-malang-solo
   locator: Meanwhile, Bakso Malang is known for its wider variety of fillings and accompaniments. A bowl may include different types of bakso, tofu, siomay, pangsit, and fried bakso.
+  divergence_axes:
+    geographic_granularity: city
+    structure_assembly: different kinds of bakso with tofu, siomay, pangsit and fried bakso in one bowl
+- key: p-bakso-solo-simpler-presentation
+  kind: preparation
+  dimension: regional_style
+  sequence: 2
+  label: Bakso Solo
+  label_local: Bakso Solo
+  what_changes: One account describes Bakso Solo as a simpler presentation that places the meatballs and warm broth at the center, commonly served with noodles or rice vermicelli, scallions and fried shallots.
+  country: Indonesia
+  region: Surakarta (Solo), Central Java
+  source: s01-rri-malang-solo
+  locator: Bakso Solo generally has a simpler presentation, with the bakso as the main component. The broth is commonly served with noodles or rice vermicelli, scallions, and fried shallots.
+  divergence_axes:
+    geographic_granularity: city
+    structure_assembly: meatballs and broth at the center, with noodles or rice vermicelli, scallions and fried shallots
 - key: p-malang-vegetable-bakso
   kind: preparation
   dimension: regional_style

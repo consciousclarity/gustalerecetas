@@ -259,15 +259,13 @@ test("the map's WebGL failure copy is the spec's, word for word", () => {
   );
 });
 
-test("the origin pin appears only when the record documents the origin", () => {
-  // §4.5: "one origin pin only when the origin is Documented".
-  //
-  // The pin is DECIDED in the shared model -- the page only passes the
-  // result to the map -- so the rule is asserted there.
-  const model = read("lib", "dishPageModel.ts");
-  const body = codeOf(model);
-  assert.match(body, /evidence\?\.status === "documented"/);
-  // And there is exactly ONE pin.
+test("a pin appears only for a town or a region that a source names", () => {
+  // §4.5, owner's decision 2026-12-30. The rule itself is tested on data
+  // in placePins.test.ts. Here: the page uses it, and the dish's stored
+  // point is passed to no map.
+  const body = codeOf(read("lib", "dishPageModel.ts"));
+  assert.match(body, /mapMarksFor\(/);
+  assert.doesNotMatch(body, /origin\.lat/);
   assert.match(canvas, /"origin-pin"/);
 });
 

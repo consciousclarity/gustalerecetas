@@ -5,6 +5,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
+  atlasStateFromQuery,
+  evidenceValueFromChecked,
+  resolveInitialAtlasLayers,
+} from "./atlasLiveFilter.ts";
+import {
   ATLAS_KEY,
   type AtlasPlace,
   DEFAULT_ATLAS_QUERY,
@@ -19,6 +24,7 @@ import {
   mappablePlaces,
   NO_EVIDENCE,
   originPinPlaces,
+  pinKind,
   placeCountText,
   placeMatchesDivergence,
   placeMatchesEvidence,
@@ -307,6 +313,20 @@ test("the origin pin goes only to a place whose evidence is Documented", () => {
   );
 });
 
+test("a pin is solid for a region and hollow for a country", () => {
+  // Owner's decision, 2026-12-30.
+  const kind = (entityType: string, evidence = "evidenced") =>
+    pinKind({ entityType, evidence });
+  assert.equal(kind("region"), "solid");
+  assert.equal(kind("city"), "solid");
+  assert.equal(kind("country"), "hollow");
+  // No source, no pin of either kind.
+  assert.equal(kind("region", "unevidenced"), null);
+  assert.equal(kind("country", "provisional"), null);
+  // A continent is not a place a dish can be pinned to.
+  assert.equal(kind("continent"), null);
+});
+
 test("a Documented place with no coordinates gets no pin", () => {
   // The pin needs somewhere to be.
   const documentedButNoPoint: AtlasPlace = {
@@ -375,7 +395,8 @@ test("the key has a mark for every layer the map draws", () => {
   assert.deepEqual(labels, [
     "Associated area",
     "Venue",
-    "Documented origin",
+    "Town or region",
+    "Country only",
     "Recorded movement",
     "Regional variation",
   ]);
@@ -609,10 +630,15 @@ test("the movements switch has LINES to show", () => {
   // A switch with nothing to switch is a control that lies.
   const page = read("pages", "atlas.astro");
   assert.match(page, /getAtlasConnections/);
+  // The map draws the lines; the card names every connection.
+  assert.match(page, /movements=\{lines\}/);
   assert.match(page, /movements=\{movements\}/);
-  // And a line needs BOTH of its ends.
-  assert.match(page, /connection\.from\.lat/);
-  assert.match(page, /connection\.to\.lng/);
+  assert.match(page, /movements: lines\.length/);
+  // A line needs BOTH of its ends, and each end is the dish's sourced
+  // place, never the dish's stored point.
+  assert.match(page, /lineEnd\(connection\.from\)/);
+  assert.match(page, /lineEnd\(connection\.to\)/);
+  assert.match(page, /getDishPlace\(slug\)/);
 });
 
 test("the KEY does not promise a mark the map cannot draw", () => {
@@ -819,4 +845,99 @@ test("Atlas 2.0 wires regional variation pins layer, keyboard access, and variat
   assert.match(card, /heatLevelLabel/);
   const keyEntry = ATLAS_KEY.find((e) => e.label === "Regional variation");
   assert.ok(keyEntry, "the key has a Regional variation entry");
+});
+
+// ─── PLACE LIST SELECTION & FILTER FORM REGRESSION TESTS ────────────────
+
+test("Every place rows are interactive buttons wired to atlas:place-selected", () => {
+  const list = read("components", "AtlasPlacesList.astro");
+  assert.match(list, /<button[\s\S]*data-atlas-select-place=/);
+  assert.match(list, /aria-pressed="false"/);
+  const card = codeOf(read("components", "AtlasPlaceCard.tsx"));
+  assert.match(card, /data-atlas-select-place/);
+  assert.match(card, /atlas:place-selected/);
+  assert.match(card, /aria-pressed/);
+});
+
+test("evidenceValueFromChecked normalizes none, subset, and all-checked states", () => {
+  assert.equal(evidenceValueFromChecked([], 4), NO_EVIDENCE);
+  assert.equal(
+    evidenceValueFromChecked(
+      ["documented", "likely", "disputed", "unverified"],
+      4,
+    ),
+    "",
+  );
+  assert.equal(
+    evidenceValueFromChecked(["documented", "likely"], 4),
+    "documented,likely",
+  );
+  assert.equal(
+    evidenceValueFromChecked([NO_EVIDENCE, "unverified"], 4),
+    "unverified",
+  );
+});
+
+test("atlasStateFromQuery handles repeated form params, comma lists, and stale NO_EVIDENCE", () => {
+  // Repeated GET form params from submitting checkboxes.
+  const repeated = atlasStateFromQuery(
+    "?q=Indon&evidence=documented&evidence=likely&layers=associated&layers=venues",
+  );
+  assert.equal(repeated.q, "Indon");
+  assert.equal(repeated.evidence, "documented,likely");
+  assert.deepEqual(repeated.layers, ["associated", "venues"]);
+
+  // All 4 repeated evidence params normalize to "" (unfiltered).
+  const allFour = atlasStateFromQuery(
+    "?evidence=documented&evidence=likely&evidence=disputed&evidence=unverified",
+  );
+  assert.equal(allFour.evidence, "");
+
+  // Stale malformed bookmark with NO_EVIDENCE mixed with a label recovers cleanly.
+  const stale = atlasStateFromQuery(
+    `?evidence=${encodeURIComponent(`${NO_EVIDENCE},unverified`)}`,
+  );
+  assert.equal(stale.evidence, "unverified");
+
+  // Explicit NO_EVIDENCE alone stays NO_EVIDENCE.
+  const none = atlasStateFromQuery(
+    `?evidence=${encodeURIComponent(NO_EVIDENCE)}`,
+  );
+  assert.equal(none.evidence, NO_EVIDENCE);
+});
+
+test("AtlasLiveFilter intercepts Apply submit and syncs evidence checkboxes", () => {
+  const island = codeOf(read("components", "AtlasLiveFilter.tsx"));
+  assert.match(island, /form\.addEventListener\("submit"/);
+  assert.match(island, /event\.preventDefault\(\)/);
+  assert.match(island, /input\[name="evidence"\]/);
+  assert.match(island, /evidenceValueFromChecked/);
+});
+
+test("layer switches changed before the map loads keep their state on mount", () => {
+  // User unchecked movements and variations before scrolling down to the
+  // `client:visible` map island (URL has no ?layers= yet).
+  const earlyToggle = resolveInitialAtlasLayers("", [
+    { layer: "associated", checked: true, defaultChecked: true },
+    { layer: "venues", checked: true, defaultChecked: true },
+    { layer: "movements", checked: false, defaultChecked: true },
+    { layer: "variations", checked: false, defaultChecked: true },
+  ]);
+  assert.deepEqual(earlyToggle.layers, ["associated", "venues"]);
+  assert.equal(earlyToggle.shouldSyncCheckboxes, false);
+
+  // User arrived via a shared ?layers= URL without toggling any switch yet.
+  const fromUrl = resolveInitialAtlasLayers("?layers=associated,venues", [
+    { layer: "associated", checked: true, defaultChecked: true },
+    { layer: "venues", checked: true, defaultChecked: true },
+    { layer: "movements", checked: true, defaultChecked: true },
+    { layer: "variations", checked: true, defaultChecked: true },
+  ]);
+  assert.deepEqual(fromUrl.layers, ["associated", "venues"]);
+  assert.equal(fromUrl.shouldSyncCheckboxes, true);
+
+  // AtlasMapIsland uses resolveInitialAtlasLayers and layersRef.current on load.
+  const map = codeOf(read("components", "AtlasMapIsland.tsx"));
+  assert.match(map, /resolveInitialAtlasLayers\(/);
+  assert.match(map, /layersRef\.current/);
 });

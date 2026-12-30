@@ -208,6 +208,31 @@ fd63fe340ae82853bad96f60f34197df2aac555b5f0409dbeaefd66ea1d3f6cf  sources +0
 6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_culture_items +0
 6fbe609ff05f01b81ae91c33163e322be825bfa9e8e733c2113b648ab11df2a6  dish_venues +0
 
+# ── gus-270-soto-family-draft.sql ─────────────────────────────────────
+#
+# The soto family page, one new dish as a DRAFT, and seventeen ingredient rows
+# and a new intro on the published page of soto-ayam. `ingredients` is +12:
+# garlic, cinnamon and salt are on live (public API, 2026-12-29), and ginger
+# and spring onion come with gus-267 (Kurume ramen), which is applied before.
+# If that is not so, or live has more of them as drafts, which the API does not
+# show, the real number differs, the apply refuses, and this line is corrected
+# to the number of the dry run. Measured on a throwaway database. NOT measured
+# on a copy of live.
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dishes +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_names +4
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  description_sentences +16
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_families +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_cuisines +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_courses +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_dish_techniques +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  ingredients +12
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_ingredients +17
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  sources +3
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  citations +4
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_place_associations +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  association_sources +1
+2e3f28a7a8a7ab6905e2d840c7ae50ced11cf915ad47b2fdeb3b4a1a6337d284  dish_relations +1
+
 # ── 0075_dish_practice_notes.sql ─────────────────────────────────────────
 #
 # The Phase D table: the dish's preparations, its sensory portrait, its
@@ -408,6 +433,31 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 # `public.ingredients`. Zero rows added or deleted (`ingredients +0`).
 8c345e9ea3e1756cbbcbe7b710e8139b1c3e6d7a6bd9066fd13637dc84f07641  ingredients +0
 
+# ── gus-271-paella-family-draft.sql ───────────────────────────────────
+#
+# The paella family page, one new dish as a DRAFT, and fifteen ingredient rows,
+# a new name and a new intro on the published page of paella-valenciana.
+# `ingredients` is +9: tomato, olive oil, saffron and salt are on live (public
+# API, 2026-12-29), water comes with gus-269 and chicken with gus-270, which
+# are applied before. If that is not so, or live has more of them as drafts,
+# which the API does not show, the real number differs, the apply refuses, and
+# this line is corrected to the number of the dry run. Measured on a throwaway
+# database. NOT measured on a copy of live.
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dishes +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_names +8
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  description_sentences +17
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_dish_families +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_dish_cuisines +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_dish_courses +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_dish_techniques +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  ingredients +9
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_ingredients +15
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  sources +4
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  citations +5
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_place_associations +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  association_sources +1
+20fea4604414e2e12485891d45f9473c8b75c6e77f0250341d12620d24e95a29  dish_relations +1
+
 # ── gus-259: the Vanguard 100 metadata cleanup ────────────────────────
 #
 # `db/migrations/gus-259-vanguard-metadata-cleanup.sql`.
@@ -425,6 +475,13 @@ e3358811e28f7f4fbffa48c60c9cb828539c8b54c9e1f687660c12e0e3f0af20  statements -4
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  media +0
 620842866b39d4cdec3562fc5d743b424eb22e3e747ff401b834bf749a5f0a78  ingredients +0
 
+# ── gus-278-bakso-notes-adopted.sql ──────────────────────────────────
+#
+# Two bakso notes get the ids of their notes in the bundle (UPDATE), and the
+# summary of the dish is replaced ("3 change(s)"). No table changes its count.
+42ac24c1f37706e55f451afa12f9224713da9d87c80f64acf22c99d4ecbf3967  dish_practice_notes +0
+42ac24c1f37706e55f451afa12f9224713da9d87c80f64acf22c99d4ecbf3967  dishes +0
+
 # ── gus-260: falafel and shakshuka places ─────────────────────────────
 #
 # `db/migrations/gus-260-falafel-shakshuka-places.sql`.
@@ -440,6 +497,16 @@ ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_categorie
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dishes +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  dish_dish_cuisines +0
 ca5aabbf901a66bcd9100c41c36ca166d9166b507fba1e08eb007b1fed24717a  description_sentences +0
+
+# ── gus-277-families-for-dishes-without-one.sql ───────────────────────
+#
+# Twelve dishes: the record "no evidence" for a family goes, one family row
+# comes ("24 change(s)"). Measured on a throwaway database that holds these
+# records as the public API shows them on 2026-12-30. NOT measured on a copy of
+# live: that is the dry run of the apply procedure.
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dish_dish_families +12
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dish_dimension_unset -12
+e6e83f52c1b532e8b72f575241770a10fe4b1e01ec29fc3839dd1c2ba7c4bf40  dishes +0
 
 # ── gus-268-turkish-musakka.sql ───────────────────────────────────────
 #
@@ -479,6 +546,33 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_venue_translations +5
 7d7ce127f9246f76b9b92518510ce7c5fb11ed71e6c2a8eeb838b553fb4b2199  dish_culture_item_translations +10
 
+# ── gus-269-pizza-family-draft.sql ────────────────────────────────────
+#
+# The pizza family page, one new dish as a DRAFT, and twelve ingredient rows on
+# the published page of pizza-margherita, where one accompaniment without a
+# source goes. `ingredients` is +7: flour, salt, tomato and olive oil are on
+# live (public API, 2026-12-29), and grated cheese comes with gus-265, which is
+# applied before. If live has more of them as drafts, which the API does not
+# show, the real number is smaller, the apply refuses, and this line is
+# corrected to the number of the dry run. `sources` is +3: the rules of the
+# Neapolitan pizza makers and UNESCO are on live. Measured on a throwaway
+# database. NOT measured on a copy of live.
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dishes +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_names +11
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  description_sentences +15
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_families +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_cuisines +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_courses +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_dish_techniques +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  ingredients +7
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_ingredients +12
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  sources +3
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  citations +4
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_place_associations +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  association_sources +1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_accompaniments -1
+30e3abaebc9b1267ed750ae3028bd8188624f7e50cf606887da34ee7ef48a6b0  dish_relations +1
+
 # ── 0077_dish_divergence_taxonomy.sql ────────────────────────────────────
 #
 # Culinary polysemy & geographic divergence taxonomy (Tiers 1-4),
@@ -509,6 +603,32 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_practice_notes +5
 165cfbc8cef2b6714cd00e1d7c245b488246963eefb8ab6aa3d01ee8c1e915da  dish_locations +5
 
+# ── gus-267-kurume-ramen-draft.sql ────────────────────────────────────
+#
+# Kurume ramen, one new dish as a DRAFT: names, texts, thirteen ingredient
+# rows, one place, one side order, the link to ramen. `ingredients` is +11:
+# garlic and wheat noodles are on live already (public API, 2026-12-29). The
+# migration also reuses any other ingredient that live has as a draft, which
+# the API does not show; then the real number is smaller, the apply refuses,
+# and this line is corrected to the number of the dry run. `sources` is +3:
+# the ramen museum's page is on live. Measured on a throwaway database with
+# the live ramen row. NOT measured on a copy of live.
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dishes +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_names +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  description_sentences +12
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_families +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_cuisines +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_courses +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_dish_techniques +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  ingredients +11
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_ingredients +13
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  sources +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  citations +3
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_place_associations +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  association_sources +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_accompaniments +1
+78b5c2531f7530250f09e12ee1d83e0e14ee37575597bb6961f57bf040ecf729  dish_relations +1
+
 # ── 0081_ramen_ingredients.sql ────────────────────────────────────────
 #
 # The three ingredients of the ramen page: three catalogue rows
@@ -520,6 +640,54 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 # dish is published and has no ingredient row).
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  ingredients +3
 29f33a984f412f7e4677d9351ec326eb406fc1cb646de767614ce9f040d7d691  dish_ingredients +3
+# ── gus-282-places-with-a-source.sql ─────────────────────────────────
+#
+# Thirty-five dishes get one place with one citation each, from sixteen new
+# sources and sixteen that are there (fourteen on live, one from gus-280 and
+# one from gus-281, which are applied before). Thirty-five unsourced country
+# rows are withdrawn (UPDATE; "121 change(s)"). Measured on a throwaway
+# database that holds these rows as the public API shows them on 2026-12-30.
+# NOT measured on a copy of live: that is the dry run of the apply procedure.
+14219cb48b0139cb755fa7634b282516f972512382cab94bd323e09383c3291c  dish_place_associations +35
+14219cb48b0139cb755fa7634b282516f972512382cab94bd323e09383c3291c  association_sources +35
+14219cb48b0139cb755fa7634b282516f972512382cab94bd323e09383c3291c  sources +16
+14219cb48b0139cb755fa7634b282516f972512382cab94bd323e09383c3291c  dishes +0
+
+# ── gus-281-places-with-a-source.sql ─────────────────────────────────
+#
+# Eighteen dishes get nineteen places with one citation each, from twelve new
+# sources and seven that are there (six on live, one from gus-279, which is
+# applied before). Eighteen unsourced country rows are withdrawn (UPDATE;
+# "68 change(s)"). Measured on a throwaway database that holds these rows as
+# the public API shows them on 2026-12-30. NOT measured on a copy of live:
+# that is the dry run of the apply procedure.
+e15c488b604bf72440338ae04fe11320f9c9230da96a975e3fb36c38ddde48ef  dish_place_associations +19
+e15c488b604bf72440338ae04fe11320f9c9230da96a975e3fb36c38ddde48ef  association_sources +19
+e15c488b604bf72440338ae04fe11320f9c9230da96a975e3fb36c38ddde48ef  sources +12
+e15c488b604bf72440338ae04fe11320f9c9230da96a975e3fb36c38ddde48ef  dishes +0
+
+# ── gus-280-regional-forms-with-a-source.sql ──────────────────────────
+#
+# Five notes without a source (empanada, soto ayam) get one, and two summaries
+# follow (UPDATE; "11 change(s)", four of them new sources). Measured on a
+# throwaway database that holds these rows as the public API shows them on
+# 2026-12-30. NOT measured on a copy of live: that is the dry run.
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  dish_practice_notes +0
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  sources +4
+0f75f047b7c1b788375edbd8511f1ed8dc0f1f4a2310eae2793325bc89af2b35  dishes +0
+
+# ── gus-279-places-with-a-source.sql ─────────────────────────────────
+#
+# Eleven dishes get twelve places with one citation each, from eleven new
+# sources and one that is on live. Eleven unsourced country rows are withdrawn
+# (UPDATE; "46 change(s)"). Measured on a throwaway database that holds these
+# rows as the public API shows them on 2026-12-30. NOT measured on a copy of
+# live: that is the dry run of the apply procedure.
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  dish_place_associations +12
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  association_sources +12
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  sources +11
+a2ac5c5605f360c3ccb6b34f4bf4fdbdee8b5f361af25896ae3e22139392df93  dishes +0
+
 # ── gus-265-greek-moussaka-list.sql ───────────────────────────────────
 #
 # The Greek moussaka after the recipe of the Greek National Tourism
@@ -548,6 +716,18 @@ ed86219d6c815d745983c568132a0a0854fa6ba8c4a5096f75f10a4240bb9b5b  dish_accompani
 # thing from the other side, by comparing every dish's status before and
 # after.
 f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
+
+# ── gus-276-places-with-a-source.sql ─────────────────────────────────
+#
+# Six dishes get eight places with nine citations, from seven new sources and
+# two that are on live. Five unsourced country rows are withdrawn (UPDATE), two
+# map pins move ("31 change(s)"). Measured on a throwaway database that holds
+# these rows as the public API shows them on 2026-12-30. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  dish_place_associations +8
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  association_sources +9
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  sources +7
+57d93efa1a1a5ceeadfe1d5e7c34f107c50eaf7b15365cb216915917eba1a7a7  dishes +0
 
 # ── gus-266-arroz-places-ramen-note.sql ───────────────────────────────
 #
@@ -578,6 +758,18 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dish_names -12
 47b3ead8207b26df7868f01dcacd315857c6bcf628920f8ce5be1f4aa83e48c9  dishes +0
 
+# ── gus-283-places-with-a-source.sql ─────────────────────────────────
+#
+# Seventeen dishes get twenty places with one citation each, from nineteen new
+# sources. Seventeen unsourced rows are withdrawn (UPDATE), and two sentences on
+# the page of fried rice change (UPDATE; "77 change(s)"). Measured on a
+# throwaway database that holds these rows as the public API shows them on
+# 2026-12-30. NOT measured on a copy of live: that is the dry run.
+a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dish_place_associations +20
+a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  association_sources +20
+a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  sources +19
+a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
+
 # ── gus-264-wrong-live-texts.sql ──────────────────────────────────────
 #
 # The wrong statements in the texts of seven live dishes, found by the
@@ -602,6 +794,92 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-290-about-texts-from-old-print.sql ────────────────────────────────
+#
+# An "About" for eight more pages that had none: eight columns, all UPDATE, 32
+# sources and 34 citations; "74 change(s)". Two more sources it cites came with
+# gus-279 and are live already. No sentence row changes. Measured
+# on a throwaway database that holds these rows as the public API shows them
+# on 2026-12-30. NOT measured on a copy of live: that is the dry run of the
+# apply procedure.
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  sources +32
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  citations +34
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  description_sentences +0
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  dishes +0
+
+# ── gus-289-eight-more-about-texts.sql ────────────────────────────────
+#
+# An "About" for eight pages that had none: nine columns, all UPDATE, 24
+# sources and 26 citations; "59 change(s)". No sentence row changes. Measured
+# on a throwaway database that holds these rows as the public API shows them
+# on 2026-12-30. NOT measured on a copy of live: that is the dry run of the
+# apply procedure.
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  sources +24
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  citations +26
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  description_sentences +0
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  dishes +0
+
+# ── gus-288-about-texts-with-a-source.sql ────────────────────────────────
+#
+# Eight "About" texts from sources that were read: fifteen sentence rows and eight
+# columns, all UPDATE, seven sources and sixteen citations; "46 change(s)". Its
+# other nine sources are on live. Measured on a throwaway database that holds
+# these rows as the public API shows them on 2026-12-30. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  sources +7
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  citations +16
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  description_sentences +0
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  dishes +0
+
+# ── gus-287-pages-with-more-to-say.sql ────────────────────────────────
+#
+# Eight pages get a text of their own: two sentence rows and ten columns, all
+# UPDATE, the language of one source, seven sources and sixteen citations;
+# "36 change(s)". It needs gus-282
+# and gus-283, which are on live. Measured on a throwaway database that holds
+# these rows as the public API shows them on 2026-12-30. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+dd44f0d045bce31972bf07782fbc87383f34d5b2a3410091718d7cb91d544936  sources +7
+dd44f0d045bce31972bf07782fbc87383f34d5b2a3410091718d7cb91d544936  citations +16
+dd44f0d045bce31972bf07782fbc87383f34d5b2a3410091718d7cb91d544936  description_sentences +0
+dd44f0d045bce31972bf07782fbc87383f34d5b2a3410091718d7cb91d544936  dishes +0
+
+# ── gus-286-texts-about-the-source.sql ────────────────────────────────
+#
+# Four Indonesian pages stop talking about "the cited source": eight sentence
+# rows and four columns, all UPDATE, one source and six citations; "19
+# change(s)". It needs gus-282 on live before. Measured on a throwaway database
+# that holds these rows as the public API shows them on 2026-12-30. NOT measured
+# on a copy of live: that is the dry run of the apply procedure.
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  sources +1
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  citations +6
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  description_sentences +0
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  dishes +0
+
+# ── gus-285-history-with-a-source.sql ─────────────────────────────────
+#
+# Three pages say how sure their history is: six sentence rows and four
+# columns, all UPDATE, two sources and six citations; "18 change(s)". It needs
+# gus-276 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  sources +2
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  citations +6
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  description_sentences +0
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  dishes +0
+
+# ── gus-284-texts-without-wikipedia.sql ───────────────────────────────
+#
+# Six pages get their own text (68 sentence rows and 7 columns, all UPDATE),
+# ten sources and twenty-one citations; "106 change(s)". It needs gus-279,
+# gus-281 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  sources +10
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  citations +21
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  description_sentences +0
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  dishes +0
+
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #
 # The wrong first lines of the 2026-12-25 work order (job 2): seven
@@ -622,6 +900,16 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_se
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dishes +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dish_dish_techniques +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentence_translations +0
+
+# ── gus-275-families-from-own-text.sql ────────────────────────────────
+#
+# Seven dishes change their family in place (no count moves), seven old
+# categories go ("14 change(s)"). Measured on a throwaway database that holds
+# the families and categories of the 100 live dishes as the public API shows
+# them on 2026-12-30. NOT measured on a copy of live: that is the dry run of
+# the apply procedure.
+ada889176db385fac26c93760006898f6a5209f9309cce384856183af6dbd6a8  dish_categories -7
+ada889176db385fac26c93760006898f6a5209f9309cce384856183af6dbd6a8  dish_dish_families +0
 
 # ── gus-274-techniques-from-own-text.sql ──────────────────────────────
 #
@@ -1412,43 +1700,64 @@ bundle:a3c42a3e9ce91880a0be192f14e425705f4c9cbd0d6acee98791a8d92710d3ab  sources
 #
 # `docs/bundles/ayam-pansuh.depth.yaml`.
 #
-# Inserts twenty-one practice-note rows and 4 source rows, and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
+# Inserts twenty-one practice-note rows and 3 source rows, and updates one
+# source row that is on live.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
 bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  dish_practice_notes +21 +0 +0
-bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources +4 +0 +0
+bundle:3c00dc77b7ec1e6cc37af044d30838554e5e7a46cd4264dc48c7da600f2ae928  sources +3 +0 +1
 
 # ── baba-ganoush: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/baba-ganoush.depth.yaml`.
 #
-# Inserts 19 practice-note rows and 2 source rows (one more comes with gus-272), and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
+# Inserts 19 practice-note rows. All three sources are on live; two are updated.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
 bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  dish_practice_notes +19 +0 +0
-bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +2 +0 +0
+bundle:db4aa1690445a4533626ddbe78d68bf2f1fb9dbd9a85a3e12e84a96a001ba23f  sources +0 +0 +2
 
 # ── babi-guling: the Phase D depth bundle ─────────────
 #
 # `docs/bundles/babi-guling.depth.yaml`.
 #
-# Inserts twenty-two practice-note rows and 4 source rows (one more comes with gus-272), and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-# The counts below are MEASURED, by the importer's own dry run
-# against a disposable copy of live -- not typed.
-bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  dish_practice_notes +22 +0 +0
-bundle:edf022d1a24a2f1fa6688040ca0e9920f3e81e0b72bfad6ca080afb4d66d3b90  sources +4 +0 +0
+# Inserts twenty-one practice-note rows and 3 source rows. Three of the six
+# sources are on live; two are updated.
+# The source counts are MEASURED, by the importer's own dry run on a throwaway
+# database that holds the source rows 0079 and gus-272 wrote on live. 0079
+# wrote them without address and citation, so the bundle fills those in.
+bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  dish_practice_notes +21 +0 +0
+bundle:8df127926166f27490e2534f381dd4059b191f493562997c21150d1b7eafd88e  sources +3 +0 +2
+
+# -- pizza: the depth of the family page, applied after gus-269, which
+# creates the page as a draft.
+
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 sources +13 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_journey_beats +9 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_culture_items +11 +0 +0
+bundle:ab25d76e70b5b42d0962a11837b59b9eb88e87d4d8e72c6f21d03cb5fa33e1b2 dish_practice_notes +9 +0 +0
 
 # ── bakso: the Phase D depth bundle ────────────────────
 #
 # `docs/bundles/bakso.depth.yaml`.
 #
-# Inserts 21 practice-note rows and 4 source rows, and updates
-# nothing: every row is new, so the per-action counts are inserts alone.
-bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  dish_practice_notes +21 +0 +0
-bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources +4 +0 +0
+# Inserts 19 practice-note rows and 4 source rows, and updates the two notes
+# that gus-278 prepares. Measured by the importer on a throwaway database that
+# holds the two rows as the public API shows them, after gus-278.
+bundle:2019cdb283927a097d9c15c73e2235d79de66d3a16d8acb26dde16b52431bf0c  dish_practice_notes +19 +0 +2
+bundle:2019cdb283927a097d9c15c73e2235d79de66d3a16d8acb26dde16b52431bf0c  sources +4 +0 +0
+
+# -- soto: the depth of the family page, applied after gus-270, which
+# creates the page as a draft, and after gus-280 (#688), which brings one of the
+# eighteen sources: so-17, the study in Canrea Journal. Without gus-280 it is
+# +18, and the apply refuses.
+
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 sources +17 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_journey_beats +8 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_culture_items +12 +0 +0
+bundle:2ceda5492610d731f258bd9a899dd4987dfabe5820c8740ef55ed03b1adca9a7 dish_practice_notes +12 +0 +0
 
 # ── banh-mi: the Phase D depth bundle ──────────────────
 #
@@ -1459,6 +1768,14 @@ bundle:5ff765c073d3e3305e835e35e345a82433f4593f7ea445661eadea7b45c7f2e6  sources
 bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  dish_practice_notes +21 +0 +0
 bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources +4 +0 +0
 
+# -- paella: the depth of the family page, applied after gus-271, which
+# creates the page as a draft.
+
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c sources +10 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_journey_beats +8 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_culture_items +12 +0 +0
+bundle:c545f974ea7615cfcf826652b5d5c8c2f079d9fed4ba61421f70b21d9072d38c dish_practice_notes +9 +0 +0
+
 # ── boeuf-bourguignon: the Phase D depth bundle ────────
 #
 # `docs/bundles/boeuf-bourguignon.depth.yaml`.
@@ -1467,3 +1784,15 @@ bundle:0d705d2edb5bca29ad63b4c52844511a96d32540d211b6ecdbb448cdc1faf4f2  sources
 # nothing: every row is new, so the per-action counts are inserts alone.
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  dish_practice_notes +19 +0 +0
 bundle:6c3248b8c7ab2c555aa3019492654850e190bcae303ffae83b070928c66a2321  sources +4 +0 +0
+
+# -- kurume-ramen: the depth of a page that gus-267 creates as a draft.
+#
+# Applied after gus-267 and before it is
+# published. Three of its sources are in gus-267, three are on live since the
+# ramen bundle.
+
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb sources +7 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_journey_beats +4 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_journey_movements +1 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_culture_items +12 +0 +0
+bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_practice_notes +2 +0 +0
