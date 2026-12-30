@@ -14,6 +14,8 @@
 --     them has sentence rows for it; it is changed in the column.
 --   * One doubled first line each of shakshuka and manti (two sentence rows). No
 --     row comes or goes.
+--   * The source of gus-286, Almanak Sumatera 1969, is marked as Indonesian, not
+--     English.
 --   * Seven new sources and sixteen citations with a quote. Eight more sources
 --     are on live from gus-282 and gus-283.
 --
@@ -100,11 +102,11 @@ A Turkish cookbook printed in London in 1864 has two kinds. One is filled with r
   END IF;
 
   INSERT INTO public.sources (id, source_type, title, authors, year, publisher, url, citation_text, language, source_class) VALUES
-    ('b0acf007-2031-59a6-96fe-95cd7056292c', 'book', $gus287$De la sténose pylorique consécutive à l’ulcère de l’estomac chez l’Arabe$gus287$, ARRAY[$gus287$G. Ledrain$gus287$], 1909, $gus287$Imprimerie Levé, Paris$gus287$, $gus287$https://archive.org/details/IA41554627_0050$gus287$, $gus287$Ledrain, G. De la sténose pylorique consécutive à l’ulcère de l’estomac chez l’Arabe. Thesis, Faculty of Medicine, Paris: Levé, 1909.$gus287$, 'en', 'S1'),
-    ('3a0b47b3-c07a-5358-b6bc-ff3ad03bd9a8', 'web', $gus287$Découvrez la Tunisie : Gastronomie$gus287$, NULL::text[], NULL, $gus287$Petit Futé$gus287$, $gus287$https://www.petitfute.com/p71-tunisie/decouvrir/d3956-gastronomie/$gus287$, $gus287$“Découvrez la Tunisie : Gastronomie.” Petit Futé.$gus287$, 'en', 'S4'),
-    ('49fd128b-de4a-5b4c-bcd7-39a613d971da', 'article', $gus287$De plat du zawwali à luxe du quotidien$gus287$, ARRAY[$gus287$Meriem Khdimallah$gus287$], 2026, $gus287$La Presse de Tunisie$gus287$, $gus287$https://fr.allafrica.com/stories/202604270682.html$gus287$, $gus287$Khdimallah, Meriem. “De plat du ‘zawwali’ à luxe du quotidien.” La Presse de Tunisie, 26 April 2026, via allAfrica.$gus287$, 'en', 'S5'),
+    ('b0acf007-2031-59a6-96fe-95cd7056292c', 'book', $gus287$De la sténose pylorique consécutive à l’ulcère de l’estomac chez l’Arabe$gus287$, ARRAY[$gus287$G. Ledrain$gus287$], 1909, $gus287$Imprimerie Levé, Paris$gus287$, $gus287$https://archive.org/details/IA41554627_0050$gus287$, $gus287$Ledrain, G. De la sténose pylorique consécutive à l’ulcère de l’estomac chez l’Arabe. Thesis, Faculty of Medicine, Paris: Levé, 1909.$gus287$, 'fr', 'S1'),
+    ('3a0b47b3-c07a-5358-b6bc-ff3ad03bd9a8', 'web', $gus287$Découvrez la Tunisie : Gastronomie$gus287$, NULL::text[], NULL, $gus287$Petit Futé$gus287$, $gus287$https://www.petitfute.com/p71-tunisie/decouvrir/d3956-gastronomie/$gus287$, $gus287$“Découvrez la Tunisie : Gastronomie.” Petit Futé.$gus287$, 'fr', 'S4'),
+    ('49fd128b-de4a-5b4c-bcd7-39a613d971da', 'article', $gus287$De plat du zawwali à luxe du quotidien$gus287$, ARRAY[$gus287$Meriem Khdimallah$gus287$], 2026, $gus287$La Presse de Tunisie$gus287$, $gus287$https://fr.allafrica.com/stories/202604270682.html$gus287$, $gus287$Khdimallah, Meriem. “De plat du ‘zawwali’ à luxe du quotidien.” La Presse de Tunisie, 26 April 2026, via allAfrica.$gus287$, 'fr', 'S5'),
     ('3b936eb1-fe00-563b-a4a5-cfbfb6e97a39', 'book', $gus287$A Sketch of the Turki Language$gus287$, ARRAY[$gus287$R. B. Shaw$gus287$], 1880, $gus287$Journal of the Asiatic Society of Bengal, Calcutta$gus287$, $gus287$https://archive.org/details/dli.bengal.10689.19683$gus287$, $gus287$Shaw, R. B. A Sketch of the Turki Language, vocabulary. Journal of the Asiatic Society of Bengal 47, part 1. Calcutta, 1880, p. 181.$gus287$, 'en', 'S1'),
-    ('dd92c1c3-3736-52eb-bf50-df0e09b87681', 'article', $gus287$Mantının 1400 yıllık Türk yolculuğu$gus287$, ARRAY[$gus287$Reşat Aydın$gus287$], 2026, $gus287$Haberler.com$gus287$, $gus287$https://www.haberler.com/yazarlar/resat-aydin/mantinin-1400-yillik-turk-yolculugu-patlican-dolmasida-manti-miydi-7506/$gus287$, $gus287$Aydın, Reşat. “Mantının 1400 yıllık Türk yolculuğu.” Haberler.com, November 2026.$gus287$, 'en', 'S5'),
+    ('dd92c1c3-3736-52eb-bf50-df0e09b87681', 'article', $gus287$Mantının 1400 yıllık Türk yolculuğu$gus287$, ARRAY[$gus287$Reşat Aydın$gus287$], 2026, $gus287$Haberler.com$gus287$, $gus287$https://www.haberler.com/yazarlar/resat-aydin/mantinin-1400-yillik-turk-yolculugu-patlican-dolmasida-manti-miydi-7506/$gus287$, $gus287$Aydın, Reşat. “Mantının 1400 yıllık Türk yolculuğu.” Haberler.com, November 2026.$gus287$, 'tr', 'S5'),
     ('e8389d39-091a-51a6-840a-668ea100c2c6', 'book', $gus287$Recherché Side Dishes$gus287$, ARRAY[$gus287$C. Herman Senn$gus287$], 1894, $gus287$London$gus287$, $gus287$https://archive.org/details/recherchsidedi00senn$gus287$, $gus287$Senn, C. Herman. Recherché Side Dishes. London, 1894.$gus287$, 'en', 'S1'),
     ('34a950e8-f712-5625-ad08-08c47f6a62f5', 'book', $gus287$An Account of the Manners and Customs of the Modern Egyptians$gus287$, ARRAY[$gus287$Edward William Lane$gus287$], 1836, $gus287$London$gus287$, $gus287$https://archive.org/details/accountofmanners00laneuoft$gus287$, $gus287$Lane, Edward William. An Account of the Manners and Customs of the Modern Egyptians. First published 1836; later edition.$gus287$, 'en', 'S1')
   ON CONFLICT (id) DO NOTHING;
@@ -141,6 +143,10 @@ A Turkish cookbook printed in London in 1864 has two kinds. One is filled with r
   ON CONFLICT (id) DO NOTHING;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_changed := v_changed + v_n;
+  -- The almanac of gus-286 is in Indonesian; its row says English.
+  UPDATE public.sources SET language = 'id' WHERE id = 'e37b1dc1-21ad-5ce3-95fb-1d947a5b8434' AND language = 'en';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  v_changed := v_changed + v_n;
   RAISE NOTICE 'gus-287: % change(s) landed this run', v_changed;
 
   -- THE PROOFS. Each one raises, so a failure rolls everything back.
@@ -162,8 +168,9 @@ A Turkish cookbook printed in London in 1864 has two kinds. One is filled with r
   v_passed := v_passed + 1;
 
   IF (SELECT count(*) FROM public.citations c JOIN public.sources s ON s.id = c.source_id
-       WHERE c.id IN ('7086c4a2-f3e3-5af1-a308-29827980e6ef', '3152a3b8-fc2b-550e-b7bb-346bfca99893', '28f0806a-8d10-5722-ab4b-488f4bf52c51', '0e040d38-dfcf-5a00-bd0b-b2b90f63d8f6', 'ba9cd1ef-b67a-5b14-a302-39fecbf21b7f', 'ea9da614-d590-58ed-b43c-e144d05dd603', '29193fa8-f66f-5e1c-ae12-41a85c03b4c4', 'adeeaa9e-ab15-5045-aad8-cf6470ffb092', '981d8715-314c-5da9-bb87-81c37676928e', '8264e5e4-6094-5958-809a-451ff25cde2f', '0698acce-69b9-54d9-8835-fb2f4bd96104', 'f2a70fd7-65ea-5080-b9aa-9a853a61d90b', '5b01f20b-b501-5bdd-9110-59b8485d94fd', '4281025e-f524-5f95-bc0b-77fd941c7d0d', '706c2dfc-2c70-5072-8682-ef621175b8bf', '49e997f7-f5c5-5cd8-b7e0-cd2e9969ddde') AND s.source_class IN ('S1','S2','S3','S4','S5')) <> 16 THEN
-    RAISE EXCEPTION 'P3: a citation is missing';
+       WHERE c.id IN ('7086c4a2-f3e3-5af1-a308-29827980e6ef', '3152a3b8-fc2b-550e-b7bb-346bfca99893', '28f0806a-8d10-5722-ab4b-488f4bf52c51', '0e040d38-dfcf-5a00-bd0b-b2b90f63d8f6', 'ba9cd1ef-b67a-5b14-a302-39fecbf21b7f', 'ea9da614-d590-58ed-b43c-e144d05dd603', '29193fa8-f66f-5e1c-ae12-41a85c03b4c4', 'adeeaa9e-ab15-5045-aad8-cf6470ffb092', '981d8715-314c-5da9-bb87-81c37676928e', '8264e5e4-6094-5958-809a-451ff25cde2f', '0698acce-69b9-54d9-8835-fb2f4bd96104', 'f2a70fd7-65ea-5080-b9aa-9a853a61d90b', '5b01f20b-b501-5bdd-9110-59b8485d94fd', '4281025e-f524-5f95-bc0b-77fd941c7d0d', '706c2dfc-2c70-5072-8682-ef621175b8bf', '49e997f7-f5c5-5cd8-b7e0-cd2e9969ddde') AND s.source_class IN ('S1','S2','S3','S4','S5')) <> 16
+     OR EXISTS (SELECT 1 FROM public.sources WHERE id = 'e37b1dc1-21ad-5ce3-95fb-1d947a5b8434' AND language <> 'id') THEN
+    RAISE EXCEPTION 'P3: a citation is missing, or the almanac is not marked as Indonesian';
   END IF;
   v_passed := v_passed + 1;
 

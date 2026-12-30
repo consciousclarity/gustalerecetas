@@ -62,6 +62,7 @@ A Turkish cookbook printed in London in 1864 has two kinds. One is filled with r
    WHERE s.id IN ('b0acf007-2031-59a6-96fe-95cd7056292c', '3a0b47b3-c07a-5358-b6bc-ff3ad03bd9a8', '49fd128b-de4a-5b4c-bcd7-39a613d971da', '3b936eb1-fe00-563b-a4a5-cfbfb6e97a39', 'dd92c1c3-3736-52eb-bf50-df0e09b87681', 'e8389d39-091a-51a6-840a-668ea100c2c6', '34a950e8-f712-5625-ad08-08c47f6a62f5')
      AND NOT EXISTS (SELECT 1 FROM public.association_sources a WHERE a.source_id = s.id)
      AND NOT EXISTS (SELECT 1 FROM public.citations c WHERE c.source_id = s.id);
+  UPDATE public.sources SET language = 'en' WHERE id = 'e37b1dc1-21ad-5ce3-95fb-1d947a5b8434' AND language = 'id';
   RAISE NOTICE 'gus-287 down: % change(s)', v_changed;
 END $$;
 
