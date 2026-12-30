@@ -794,6 +794,27 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-291-four-dishes-from-israel-drafts.sql ────────────────────────────────
+#
+# Ptitim, sabich, Jerusalem mixed grill and ziva, all four as drafts:
+# "205 row(s)". Nothing becomes visible. Measured on a throwaway database;
+# the number of new catalogue rows (ingredients +20) is an estimate until
+# live's catalogue has been read. NOT measured on a copy of live: that is the dry run of the apply
+# procedure.
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dishes +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_names +12
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  description_sentences +74
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_families +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_cuisines +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_courses +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_techniques +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  ingredients +20
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_ingredients +39
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  sources +16
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  citations +16
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_place_associations +4
+1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  association_sources +4
+
 # ── gus-290-about-texts-from-old-print.sql ────────────────────────────────
 #
 # An "About" for eight more pages that had none: eight columns, all UPDATE, 32

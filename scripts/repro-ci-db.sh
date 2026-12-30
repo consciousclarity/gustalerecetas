@@ -1446,6 +1446,16 @@ if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+# gus-291 -- four dishes from Israel, drafts. Guarded on the
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-291 four dishes from Israel, drafts"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-291-four-dishes-from-israel-drafts.sql" > /tmp/repro_gus291.log 2>&1 \
+  || { echo "  FAILED: gus-291"; grep -E 'ERROR' /tmp/repro_gus291.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS291_FOUR_DISHES_FROM_ISRAEL_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus291.log; then
+  echo "  FAILED: the gus-291 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-290 -- eight texts from old print. Guarded on eight
 # LIVE row ids, so on this reproduction database it must report that it skipped.
 step "gus-290 eight texts from old print"
