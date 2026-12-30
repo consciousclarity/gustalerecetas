@@ -638,6 +638,34 @@ checkFullBuild(
   "the thread page says nothing about the gaps",
 );
 
+// A STEP LEADS TO A PAGE THAT EXISTS. On 30 December 2026 seven dishes on
+// three routes linked to a 404: they were not published, and the API gave
+// them out all the same.
+const deadRouteLinks = [];
+for (const slug of await readDir(`${DIST}routes`)) {
+  const html = await read(`${DIST}routes/${slug}/index.html`);
+  if (!html) continue;
+  const linked = new Set(
+    [...html.matchAll(/href="\/dishes\/([a-z0-9-]+)\/?"/g)].map((m) => m[1]),
+  );
+  for (const dish of linked) {
+    if (!(await exists(`${DIST}dishes/${dish}/index.html`))) {
+      deadRouteLinks.push(`${slug} -> ${dish}`);
+    }
+  }
+}
+// Only for a build from live data. The repository's own capture was taken
+// before the API was corrected, and it still holds those seven dishes.
+if (DATA_SOURCE === "mock") {
+  skips.push("every dish a route links to has a page");
+} else {
+  check(
+    "every dish a route links to has a page",
+    deadRouteLinks.length === 0,
+    deadRouteLinks.slice(0, 8).join(", "),
+  );
+}
+
 // ─── 7b. /sources — Journey 4's last leg ──────────────────────────────────
 //
 // The thread page renders the claim, its evidence label and its
