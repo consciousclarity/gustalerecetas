@@ -61,6 +61,7 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
+import { atlasStateFromQuery } from "../lib/atlasLiveFilter";
 import type {
   AtlasLayer,
   AtlasPlace,
@@ -287,7 +288,11 @@ export default function AtlasMapIsland({
      MAP draws. The `layers` PROP is the starting set -- the server's
      -- and the switches change it from then on.
   */
-  const [layers, setLayers] = useState<AtlasLayer[]>(initialLayers);
+  const [layers, setLayers] = useState<AtlasLayer[]>(() =>
+    typeof location === "undefined"
+      ? initialLayers
+      : atlasStateFromQuery(location.search).layers,
+  );
   /*
      THE PLACES THE READER IS LOOKING AT.
 
@@ -968,6 +973,22 @@ export default function AtlasMapIsland({
     );
     if (switches.length === 0) return;
 
+    // Sync checkboxes to URL-derived initial layers on mount.
+    const initialSet = new Set(
+      typeof location === "undefined"
+        ? []
+        : atlasStateFromQuery(location.search).layers,
+    );
+    if (initialSet.size > 0) {
+      for (const box of switches) {
+        const value = box.getAttribute("data-atlas-layer") as AtlasLayer | null;
+        if (value) {
+          const wantChecked = initialSet.has(value);
+          if (box.checked !== wantChecked) box.checked = wantChecked;
+        }
+      }
+    }
+
     const onChange = () => {
       const next: AtlasLayer[] = [];
       for (const box of switches) {
@@ -983,6 +1004,11 @@ export default function AtlasMapIsland({
         }
       }
       setLayers(next);
+      document.dispatchEvent(
+        new CustomEvent("atlas:layers-changed", {
+          detail: { layers: next },
+        }),
+      );
     };
 
     for (const box of switches) box.addEventListener("change", onChange);

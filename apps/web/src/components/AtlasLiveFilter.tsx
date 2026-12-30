@@ -6,6 +6,7 @@ import {
   applyAtlasFilter,
   atlasQueryString,
   atlasStateFromQuery,
+  evidenceValueFromChecked,
   NO_EVIDENCE,
 } from "../lib/atlasLiveFilter.ts";
 import { placeCountText } from "../lib/atlasPageModel.ts";
@@ -200,42 +201,63 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
         setState((prev) => ({ ...prev, divergence: target.value }));
       }
     };
+    const readEvidenceFromForm = (): string => {
+      const boxes = Array.from(
+        form.querySelectorAll<HTMLInputElement>('input[name="evidence"]'),
+      );
+      if (boxes.length === 0) return "";
+      const checked = boxes
+        .filter((box) => box.checked)
+        .map((box) => box.value);
+      return evidenceValueFromChecked(checked, boxes.length);
+    };
+
     const onToggle = (event: Event) => {
       const target = event.target as HTMLInputElement;
       if (target.name !== "evidence") return;
-      setState((prev) => {
-        const current = prev.evidence
-          .split(",")
-          .map((part) => part.trim())
-          .filter((part) => part.length > 0);
-        const next = target.checked
-          ? [...current, target.value]
-          : current.filter((part) => part !== target.value);
-        /*
-           THE EMPTY LIST IS NOT "EVERYTHING".
+      const evidence = readEvidenceFromForm();
+      setState((prev) => ({ ...prev, evidence }));
+    };
 
-           The evidence filter's state is the LIST OF THE CHECKED
-           LABELS, and an empty list means "NO LABEL IS WANTED" --
-           a filter that matches NOTHING.
+    const onSubmit = (event: Event) => {
+      event.preventDefault();
+      const qEl = form.querySelector<HTMLInputElement>('[name="q"]');
+      const familyEl = form.querySelector<HTMLSelectElement>('[name="family"]');
+      const flavorEl = form.querySelector<HTMLSelectElement>('[name="flavor"]');
+      const heatEl = form.querySelector<HTMLSelectElement>('[name="heat"]');
+      const divergenceEl = form.querySelector<HTMLSelectElement>(
+        '[name="divergence"]',
+      );
+      setState((prev) => ({
+        ...prev,
+        q: qEl?.value ?? prev.q,
+        family: familyEl?.value ?? prev.family,
+        flavor: flavorEl?.value ?? prev.flavor ?? "",
+        heat: heatEl?.value ?? prev.heat ?? "",
+        divergence: divergenceEl?.value ?? prev.divergence ?? "",
+        evidence: readEvidenceFromForm(),
+      }));
+    };
 
-           It cannot be "", because "" is the model's "no filter" and
-           would show every place: unchecking the last box would
-           silently UN-filter instead of emptying the list.
-        */
-        return {
-          ...prev,
-          evidence: next.length === 0 ? NO_EVIDENCE : next.join(","),
-        };
-      });
+    const onLayersChanged = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ layers: AtlasLiveState["layers"] }>
+      ).detail;
+      if (!Array.isArray(detail?.layers)) return;
+      setState((prev) => ({ ...prev, layers: detail.layers }));
     };
 
     form.addEventListener("input", onInput);
     form.addEventListener("change", onChange);
     form.addEventListener("change", onToggle);
+    form.addEventListener("submit", onSubmit);
+    document.addEventListener("atlas:layers-changed", onLayersChanged);
     return () => {
       form.removeEventListener("input", onInput);
       form.removeEventListener("change", onChange);
       form.removeEventListener("change", onToggle);
+      form.removeEventListener("submit", onSubmit);
+      document.removeEventListener("atlas:layers-changed", onLayersChanged);
     };
   }, []);
 
@@ -300,7 +322,35 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
       );
       if (disclosure && !disclosure.open) disclosure.open = true;
     }
-  }, [state.q, state.family, state.flavor, state.heat, state.divergence]);
+    const evidenceBoxes = Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[name="evidence"]'),
+    );
+    if (evidenceBoxes.length > 0) {
+      const selected =
+        state.evidence === ""
+          ? null
+          : state.evidence === NO_EVIDENCE
+            ? new Set<string>()
+            : new Set(
+                state.evidence
+                  .split(",")
+                  .map((part) => part.trim().toLowerCase())
+                  .filter((part) => part.length > 0),
+              );
+      for (const box of evidenceBoxes) {
+        const wantChecked =
+          selected === null || selected.has(box.value.toLowerCase());
+        if (box.checked !== wantChecked) box.checked = wantChecked;
+      }
+    }
+  }, [
+    state.q,
+    state.family,
+    state.evidence,
+    state.flavor,
+    state.heat,
+    state.divergence,
+  ]);
 
   /*
      THE ISLAND RENDERS NOTHING.

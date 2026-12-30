@@ -73,9 +73,36 @@ export default function AtlasPlaceCard({
       setSelectedId(null);
       setSelectedVariationId(detail?.variationId ?? null);
     };
+    const onListClick = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const button = target?.closest<HTMLButtonElement>(
+        "[data-atlas-select-place]",
+      );
+      if (!button) return;
+      const placeId = button.getAttribute("data-atlas-select-place");
+      if (!placeId) return;
+      document.dispatchEvent(
+        new CustomEvent("atlas:place-selected", {
+          detail: { placeId },
+        }),
+      );
+      const card = document.querySelector<HTMLElement>(".atlas-card");
+      if (card) {
+        const reduced =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        card.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "nearest",
+        });
+      }
+    };
+    const list = document.querySelector<HTMLElement>("[data-atlas-places]");
+    list?.addEventListener("click", onListClick);
     document.addEventListener("atlas:place-selected", onSelected);
     document.addEventListener("atlas:variation-selected", onVariationSelected);
     return () => {
+      list?.removeEventListener("click", onListClick);
       document.removeEventListener("atlas:place-selected", onSelected);
       document.removeEventListener(
         "atlas:variation-selected",
@@ -83,6 +110,19 @@ export default function AtlasPlaceCard({
       );
     };
   }, []);
+
+  useEffect(() => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(
+      "[data-atlas-select-place]",
+    );
+    for (const button of buttons) {
+      const isSelected =
+        selectedId !== null &&
+        button.getAttribute("data-atlas-select-place") === selectedId;
+      button.classList.toggle("is-selected", isSelected);
+      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    }
+  }, [selectedId]);
 
   const place = selectedId
     ? (places.find((p) => p.id === selectedId) ?? null)
