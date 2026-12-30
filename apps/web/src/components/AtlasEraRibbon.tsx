@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
   buildAtlasEraOptions,
@@ -28,8 +35,44 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
   const [dishSlug, setDishSlug] = useState<string | null>(null);
   const eraRef = useRef<string>(eraId);
   const dishRef = useRef<string | null>(dishSlug);
+  const pillsRef = useRef<HTMLDivElement | null>(null);
+  const pillRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const hasInteractedRef = useRef<boolean>(false);
   eraRef.current = eraId;
   dishRef.current = dishSlug;
+
+  const scrollPillIntoView = useCallback(
+    (targetEraId: string, instant = false) => {
+      const container = pillsRef.current;
+      const pill = pillRefs.current.get(targetEraId);
+      if (!container || !pill) return;
+      if (container.scrollWidth <= container.clientWidth) return;
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const containerRect = container.getBoundingClientRect();
+      const pillRect = pill.getBoundingClientRect();
+      const pillOffsetInScroll =
+        pillRect.left - containerRect.left + container.scrollLeft;
+      const centeredLeft =
+        pillOffsetInScroll - (container.clientWidth - pillRect.width) / 2;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      const targetLeft = Math.max(0, Math.min(maxScroll, centeredLeft));
+
+      if (typeof container.scrollTo === "function") {
+        container.scrollTo({
+          left: targetLeft,
+          behavior: instant || prefersReduced ? "auto" : "smooth",
+        });
+      } else {
+        container.scrollLeft = targetLeft;
+      }
+    },
+    [],
+  );
 
   const writeTimeToUrl = (nextEra: string, nextDish: string | null) => {
     if (typeof location === "undefined") return;
@@ -109,13 +152,45 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
     };
   }, []);
 
+  useEffect(() => {
+    scrollPillIntoView(eraId, !hasInteractedRef.current);
+  }, [eraId, scrollPillIntoView]);
+
   const selectEra = (nextEra: string) => {
+    hasInteractedRef.current = true;
+    const sameEra = eraRef.current === nextEra;
     eraRef.current = nextEra;
     setEraId(nextEra);
     writeTimeToUrl(nextEra, dishRef.current);
     document.dispatchEvent(
       new CustomEvent("atlas:era-changed", { detail: { eraId: nextEra } }),
     );
+    if (sameEra) {
+      scrollPillIntoView(nextEra, false);
+    }
+  };
+
+  const onPillKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = Math.min(eras.length - 1, index + 1);
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = Math.max(0, index - 1);
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = eras.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const targetEra = eras[nextIndex];
+    if (!targetEra) return;
+    hasInteractedRef.current = true;
+    pillRefs.current.get(targetEra.id)?.focus();
+    scrollPillIntoView(targetEra.id, false);
   };
 
   const selectJourney = (nextSlug: string | null) => {
@@ -193,15 +268,23 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
         </button>
 
         <div
+          ref={pillsRef}
           className="atlas-era-ribbon__pills"
           role="group"
           aria-label="Filter journeys by era"
         >
-          {eras.map((era) => {
+          {eras.map((era, index) => {
             const isSelected = era.id === eraId;
             return (
               <button
                 key={era.id}
+                ref={(node) => {
+                  if (node) {
+                    pillRefs.current.set(era.id, node);
+                  } else {
+                    pillRefs.current.delete(era.id);
+                  }
+                }}
                 type="button"
                 className={
                   isSelected
@@ -211,6 +294,8 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
                 aria-pressed={isSelected}
                 data-atlas-era={era.id}
                 onClick={() => selectEra(era.id)}
+                onFocus={() => scrollPillIntoView(era.id, false)}
+                onKeyDown={(event) => onPillKeyDown(event, index)}
               >
                 <span className="atlas-era-ribbon__pill-label">
                   {era.label}
