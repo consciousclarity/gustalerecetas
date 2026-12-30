@@ -23,9 +23,38 @@ disclosure ("Taste & serving") carrying Flavor · Heat · Temp · Occasion when 
 < 900 px). "Load more" plus crawlable `?page=n` (`/dishes/page/<n>/`).
 
 ## Atlas `/atlas`
-H1 "The atlas", lede ("…at the precision its source gives. An area stays an area."), Sabi line. Left: filters (find a
-place, show associated / venues / recorded movements, family, evidence labels) and the key. Right: the map (MapLibre,
-etched-paper tint) with a place card on selection, and **every place in view listed as text** below it.
+H1 "The atlas", lede ("…at the precision its source gives. An area stays an area."), Sabi line.
+
+**Layout & filters (updated 2026-12-30, #715):**
+- **Map-first, full-width flow** at both 1440 px and 390 px (no 900+ px left sidebar burying the map on mobile).
+- **One unified horizontal filter bar** directly above the map (matching `/dishes`):
+  - Primary row: `Find a place` search input · `Family` select · `Evidence` select · `More filters` disclosure (with a visible chevron) holding `Taste & divergence` and the map layer switches (`Associated areas`, `Venues`, `Recorded movements`).
+  - **Every control filters live** as soon as it changes (no split between instant search and a hidden `Apply` button); the underlying `<form method="get">` stays intact for JS-off fallback.
+  - **Active filter chips** directly under the bar with one-click `×` removal and a `Clear all` button when any filter is active.
+- **The map (MapLibre, etched-paper tint):**
+  - Visible `+` / `−` / `Reset view` controls; non-overlapping OSM/CARTO credit; `cooperativeGestures` so scrolling never traps the page.
+  - **Hovering** an active country shows a compact tooltip (`‹Country› · ‹n› dishes`).
+  - **Clicking** a country navigates to `/atlas/<country>` (e.g. `/atlas/algeria`). On touch devices, first tap shows a preview pill (`Open ‹Country› map →`) so panning never triggers accidental navigation.
+  - Clearing a focused Dish Journey resets the map camera back to the world framing.
+- **Compact horizontal key** directly beneath the map (visible above the fold), explaining every mark honestly.
+- **Journeys through time** (Era Ribbon + Dish Journey Focus Mode) beneath the key.
+- **Every place in view listed as text** below the map (server-rendered; JS-off and screen readers reach every place; clicking a country links straight to `/atlas/<country>` and a non-country place links to `/places/<slug>`). The global `Regional variations` list does not appear inside a single-place card.
+
+## Country atlas `/atlas/<country>`
+**Canonical route for countries (Option 2B, #715).** Every country with published associations gets its own static page at `/atlas/<country>` (e.g. `/atlas/algeria`, `/atlas/india`). `/places/<country>` 301-redirects to `/atlas/<country>` (`src/lib/redirects.ts`, `targetExists: true`, nginx rules generated from that map). Sub-national regions and historical states remain on `/places/<slug>`.
+
+1. **Header & navigation:** Breadcrumb `Home › Atlas › ‹Country›`, a prominent `← World atlas` link, a quick country switcher, H1 with the country's name and kind kicker, and a Sabi line (e.g. when most associations are Unverified).
+2. **Dedicated country map (MapLibre, etched-paper tint):**
+   - Auto-fitted to the country's Natural Earth polygon bounding box (`public/data/countries.json`), with the country polygon highlighted in `--association` and neighboring countries muted so the country's shape reads immediately.
+   - Visible `+` / `−` / `Reset` controls, `"Skip the map"` link, non-overlapping OSM/CARTO credit, WebGL fallback, and a compact key directly beneath the map.
+   - **Marks plotted inside the country:** town/region pins for sub-national provenance, **country-scoped** regional variations only (never the global list), dish journey beats inside the country, and an optional toggle for cross-border recorded movements connected to this country.
+   - **Honest country-only precision ("An area stays an area"):** dishes sourced only to the country never get an invented city pin; the country polygon stays shaded and those dishes are labeled clearly in the list below.
+3. **Dishes in ‹Country› (server-rendered):**
+   - Immediately visible beside/below the map (works with JS off): every dish associated with the country as rows/cards carrying its name, family, evidence label (`lib/evidenceLabel.ts`), and provenance precision (`Town/region` vs `Country only`).
+   - When both sub-regional and country-only dishes exist, group or badge them clearly so the reader sees which dishes are pinned to a town and which belong to the country as a whole.
+4. **Regional variations in ‹Country›:** only this country's regional variations, or a one-line empty state.
+5. **Historic venues here & Routes passing through:** same honest joins as Place (`dish_place_associations` → `dish_venues` and `dish_lineages`), each with its one-line empty state when empty.
+6. **Constraints:** Direction 2 tokens only, touch targets ≥ 44 px, zero sideways scroll at 320 px, `pnpm a11y:gate` green, works with JS off.
 
 ### WP-V4 Step 3 — the implemented Atlas
 
@@ -243,9 +272,7 @@ came from." Sabi: "Looking for history? Families don't carry any. Follow a threa
 families and threads as chips.
 
 ## Place `/places/<slug>`
-H1 with its kind (country, region, historical state with dates), a map at the source's precision, a Sabi line when
-most associations are Unverified. Dishes as rows with their evidence label; historic venues here; threads passing
-through.
+Non-country places (sub-national regions, cities, historical states with dates); country slugs 301-redirect to `/atlas/<country>` (#715). H1 with its kind (region, historical state with dates), a map at the source's precision, a Sabi line when most associations are Unverified. Dishes as rows with their evidence label; historic venues here; routes passing through.
 
 ### WP-V4 Step 5 — the implemented Search, Ingredient, Family and Place
 
