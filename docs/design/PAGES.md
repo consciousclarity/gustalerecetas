@@ -72,11 +72,14 @@ venue layer draws nothing today. The switch says **0**, and the key says
 key that promises a mark the reader will never see are both controls that
 lie.
 
-**THE MOVEMENTS ARE REAL.** `GET /api/atlas/connections` gives each
-recorded relation between two dishes with BOTH endpoints' coordinates, so
-the map draws the line without a second lookup. A connection whose
-endpoint has no coordinates is not drawn: a half-line would be a movement
-that goes nowhere.
+**THE MOVEMENTS ARE REAL — AND FOCUS-ON-DEMAND THROUGH TIME.** `GET /api/atlas/connections` gives each
+recorded relation between two dishes with BOTH endpoints' coordinates, rendered as muted curved ambient
+arcs until a place or arc is selected (avoiding a spaghetti web). Documented single-dish journeys from
+`diffusion-graph.json` (`dish_journey_movements` gated by `sourceClass` S1–S7 and `plotted`) are paired
+with an **Era Ribbon** (`All eras · Before 1600 · 1600–1850 · 1850–1950 · 1950–present · Undated`) and
+a **Dish Journey Focus Mode** (curved terracotta arcs with directional chevrons, numbered beats `1, 2, 3`,
+clickable movement inspection, and a synchronized chronological strip that still lists unplotted or undated
+beats honestly). A connection whose endpoint has no coordinates is never drawn as a half-line.
 
 **A COUNTRY IS SHADED WHOLE; A REGION IS A CENTRE.** (Owner's decision, 2026-12-23.) A
 country-level association is shaded as the whole country, from Natural Earth shapes keyed by

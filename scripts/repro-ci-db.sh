@@ -1446,6 +1446,16 @@ if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+# gus-287 -- eight pages with more to say. Guarded on eight
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-287 eight pages with more to say"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-287-pages-with-more-to-say.sql" > /tmp/repro_gus287.log 2>&1 \
+  || { echo "  FAILED: gus-287"; grep -E 'ERROR' /tmp/repro_gus287.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS287_PAGES_WITH_MORE_TO_SAY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus287.log; then
+  echo "  FAILED: the gus-287 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-286 -- four pages without the cited source. Guarded on four
 # LIVE row ids, so on this reproduction database it must report that it skipped.
 step "gus-286 four pages without the cited source"
