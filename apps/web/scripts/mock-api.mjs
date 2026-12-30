@@ -1234,6 +1234,27 @@ const COURSES = existsSync(COURSES_PATH)
 
 const CATEGORIES = (() => {
   const bySlug = new Map();
+  // THE LIVE SNAPSHOT BRINGS THE REAL VOCABULARY, so it goes in first. It was
+  // not read, and the list below knows families only: no cuisine and no
+  // course had a page under /dishes/category/.
+  for (const c of DATA.categories?.categories ?? []) {
+    if (c?.slug) bySlug.set(c.slug, c);
+  }
+  // The committed capture has no vocabulary; the dishes' own records do.
+  for (const record of Object.values(DETAILS)) {
+    for (const c of record?.categories ?? []) {
+      if (!c?.slug || bySlug.has(c.slug)) continue;
+      bySlug.set(c.slug, {
+        id: c.categoryId ?? `mock-cat-${c.slug}`,
+        name: c.name ?? c.slug,
+        slug: c.slug,
+        parentId: null,
+        icon: null,
+        description: null,
+        kind: c.slug.endsWith("-cuisine") ? "cuisine" : "dish-type",
+      });
+    }
+  }
   for (const d of LIST) {
     if (!d.familySlug || bySlug.has(d.familySlug)) continue;
     bySlug.set(d.familySlug, {
@@ -1628,7 +1649,14 @@ const server = http.createServer((req, res) => {
       dishes = dishes.filter(
         (d) =>
           d.familySlug === filterSlug ||
-          (d.categories ?? []).some((c) => c?.slug === filterSlug),
+          (d.categories ?? []).some((c) => c?.slug === filterSlug) ||
+          // The live list carries no categories; the dish's own record does.
+          // Without it "Soup" was built with 5 of its 9 dishes, and
+          // "Indonesian cuisine" (15) got no page at all.
+          (category !== "" &&
+            (DETAILS[d.slug]?.categories ?? []).some(
+              (c) => c?.slug === category,
+            )),
       );
     }
     if (q) {
@@ -1670,6 +1698,17 @@ const server = http.createServer((req, res) => {
     const courseParam = (url.searchParams.get("course") ?? "").trim();
     if (courseParam) {
       dishes = dishes.filter((d) => mockCourse(d).courseSlug === courseParam);
+    }
+    // The technique, as the API filters it: the dish's own active technique
+    // dimension. Until this was here, the filter was ignored, and every page
+    // under /dishes/technique/ was built with all 100 dishes on it.
+    const techniqueParam = (url.searchParams.get("technique") ?? "").trim();
+    if (techniqueParam) {
+      dishes = dishes.filter((d) =>
+        (DETAILS[d.slug]?.dimensions ?? []).some(
+          (x) => x.vocabulary === "technique" && x.slug === techniqueParam,
+        ),
+      );
     }
     const flavorParam = (url.searchParams.get("flavor") ?? "").trim();
     if (flavorParam) {
@@ -1912,7 +1951,9 @@ const server = http.createServer((req, res) => {
   // from. The mock carries the same shape, so a build against the
   // mock exercises the same code path as a build against the real API.
   if (url.pathname === "/api/dishes/map" && req.method === "GET") {
-    const meta = DATA.mapMeta ?? {};
+    // The capture keeps these beside the list (`mapMeta`); the live snapshot
+    // keeps the API's own answer, so they are inside `map`.
+    const meta = DATA.mapMeta ?? (Array.isArray(MAP_RAW) ? {} : MAP_RAW);
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
