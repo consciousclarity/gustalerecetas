@@ -138,6 +138,62 @@ export function mapMarksFor(
   };
 }
 
+/**
+ * THE PLACE A ROUTE'S STEP STANDS FOR.
+ *
+ * The same places the dish's own page draws, narrowed to one: the first
+ * town or region a source names, else the sourced country (the dish's
+ * usual one when it is among them), else the stored country.
+ */
+export function stepPlace(
+  associated: MarkedPlace[],
+  origin: { name: string; isoCode: string | null; entityType: string } | null,
+): DrawnPlace | null {
+  const marks = mapMarksFor(associated, origin);
+  const pinned = marks.places.find((place) =>
+    marks.pins.some((pin) => pin.name === place.name),
+  );
+  return (
+    pinned ??
+    marks.places.find((place) => place.name === origin?.name) ??
+    marks.places[0] ??
+    null
+  );
+}
+
+/** How far apart two steps in one country are drawn, as a share of the map. */
+const STEP_GAP_SHARE = 0.035;
+/** And never less than this, in degrees. */
+const STEP_GAP_MIN_DEGREES = 0.8;
+
+/**
+ * STEPS THAT SHARE A POINT STAND SIDE BY SIDE.
+ *
+ * Pad thai and tom yum both stand in Thailand, and one number hid the
+ * other. A country's mark claims no spot, so moving it a little to the
+ * side claims nothing either. A step alone at its point does not move.
+ */
+export function spreadSharedPoints<
+  T extends { lat: number | null; lng: number | null },
+>(steps: T[]): T[] {
+  const located = steps.filter((s) => s.lat !== null && s.lng !== null);
+  if (located.length < 2) return steps;
+  const lngs = located.map((s) => s.lng as number);
+  const span = Math.max(...lngs) - Math.min(...lngs);
+  const gap = Math.max(STEP_GAP_MIN_DEGREES, span * STEP_GAP_SHARE);
+  const groups = new Map<string, T[]>();
+  for (const step of located) {
+    const key = `${step.lat},${step.lng}`;
+    groups.set(key, [...(groups.get(key) ?? []), step]);
+  }
+  return steps.map((step) => {
+    const group = groups.get(`${step.lat},${step.lng}`);
+    if (!group || group.length < 2) return step;
+    const offset = (group.indexOf(step) - (group.length - 1) / 2) * gap;
+    return { ...step, lng: (step.lng as number) + offset };
+  });
+}
+
 type Ring = number[][];
 interface CountryFeature {
   properties: { iso: string };
