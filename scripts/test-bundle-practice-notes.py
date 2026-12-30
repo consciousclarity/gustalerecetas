@@ -166,6 +166,8 @@ NOT_PUBLISHED_BUNDLES = frozenset(
         # ── pizza, the family page: bound before its apply ─────
         "pizza.depth.yaml",
         "banh-mi.depth.yaml",
+        # ── paella, the family page: bound before its apply ─────
+        "paella.depth.yaml",
         "boeuf-bourguignon.depth.yaml",
     }
 )

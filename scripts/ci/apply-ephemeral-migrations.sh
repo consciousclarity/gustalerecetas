@@ -267,6 +267,20 @@ apply_sql_marker "Create the practice notes" "db/migrations/0075_dish_practice_n
 apply_sql_marker "Create the dish data spectrum tables" "db/migrations/0076_dish_spectrum.sql" "m0076.log" "the dish data spectrum" "DISH_SPECTRUM_0076_PROOFS" 1
 apply_sql_marker "Apply dish divergence taxonomy and redirects" "db/migrations/0077_dish_divergence_taxonomy.sql" "m0077.log" "the dish divergence taxonomy" "DISH_DIVERGENCE_0077_PROOFS" 1
 apply_sql_marker "Apply dish divergence Vanguard rollout (0078)" "db/migrations/0078_dish_divergence_vanguard_rollout.sql" "m0078.log" "the dish divergence Vanguard rollout" "DISH_DIVERGENCE_0078_PROOFS" 1
+
+# gus-271 is guarded on the LIVE row of paella-valenciana. Here it must skip
+# cleanly or prove itself.
+require_file "db/migrations/gus-271-paella-family-draft.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-271-paella-family-draft.sql (the paella family, a draft)"
+else
+  run_psql -f db/migrations/gus-271-paella-family-draft.sql 2>&1 | tee "$LOG_DIR/mgus271.log"
+  if ! grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus271.log"; then
+    echo "::error::the gus-271 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 apply_sql_marker "Apply Vanguard 100 spectrum backfill (0079)" "db/migrations/0079_vanguard_spectrum_backfill.sql" "m0079.log" "the Vanguard 100 spectrum backfill" "DISH_SPECTRUM_0079_PROOFS" 1
 
 # gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this

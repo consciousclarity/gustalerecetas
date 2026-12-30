@@ -635,6 +635,7 @@ MIGRATION_0075=db/migrations/0075_dish_practice_notes.sql
 MIGRATION_0076=db/migrations/0076_dish_spectrum.sql
 MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
+MIGRATION_GUS271=db/migrations/gus-271-paella-family-draft.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS278=db/migrations/gus-278-bakso-notes-adopted.sql
 MIGRATION_GUS270=db/migrations/gus-270-soto-family-draft.sql
@@ -1954,6 +1955,15 @@ grep -qE 'DISH_DIVERGENCE_0078_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/m0078.
   || { echo "FAILED: 0078 did not report a non-zero PASS count"; grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -3; fail=1; }
 [ $fail -eq 0 ] || exit 1
 grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/m0078.log | tail -1 || true
+
+# gus-271 -- the paella family, a draft. Guarded on the LIVE row of paella-valenciana, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-271 the paella family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS271" >/tmp/mgus271.log 2>&1 \
+  || { echo "FAILED: gus-271"; grep -E 'ERROR|NOTICE' /tmp/mgus271.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus271.log \
+  || { echo "FAILED: gus-271 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
 
 # 0079 -- Vanguard 100 Dish Data Spectrum backfill.
 echo "--- 0079 Vanguard spectrum backfill"
