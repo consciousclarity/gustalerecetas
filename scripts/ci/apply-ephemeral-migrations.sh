@@ -370,6 +370,19 @@ else
   fi
 fi
 
+# gus-284 is guarded on six LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-284-texts-without-wikipedia.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-284-texts-without-wikipedia.sql (six pages with their own text)"
+else
+  run_psql -f db/migrations/gus-284-texts-without-wikipedia.sql 2>&1 | tee "$LOG_DIR/mgus284.log"
+  if ! grep -qE 'skipped cleanly|GUS284_TEXTS_WITHOUT_WIKIPEDIA_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus284.log"; then
+    echo "::error::the gus-284 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-263 is guarded on the seven LIVE dish ids. CI's ephemeral database
 # holds none of them, so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-263-wrong-first-lines.sql"

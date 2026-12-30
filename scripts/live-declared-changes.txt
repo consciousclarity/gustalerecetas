@@ -602,6 +602,18 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-284-texts-without-wikipedia.sql ───────────────────────────────
+#
+# Six pages get their own text (68 sentence rows and 7 columns, all UPDATE),
+# ten sources and twenty-one citations; "106 change(s)". It needs gus-279,
+# gus-281 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  sources +10
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  citations +21
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  description_sentences +0
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  dishes +0
+
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #
 # The wrong first lines of the 2026-12-25 work order (job 2): seven

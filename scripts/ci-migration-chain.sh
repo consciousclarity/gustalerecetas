@@ -646,6 +646,7 @@ MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
+MIGRATION_GUS284=db/migrations/gus-284-texts-without-wikipedia.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
@@ -2046,6 +2047,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS264" >/tmp/mgus264.log 2>&1 \
   || { echo "FAILED: gus-264"; grep -E 'ERROR|NOTICE' /tmp/mgus264.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus264.log \
   || { echo "FAILED: gus-264 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-284 -- six pages with their own text. Guarded on six
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-284 six pages with their own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS284" >/tmp/mgus284.log 2>&1 \
+  || { echo "FAILED: gus-284"; grep -E 'ERROR|NOTICE' /tmp/mgus284.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS284_TEXTS_WITHOUT_WIKIPEDIA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus284.log \
+  || { echo "FAILED: gus-284 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,

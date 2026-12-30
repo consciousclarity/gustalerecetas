@@ -1326,6 +1326,16 @@ if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+# gus-284 -- six pages with their own text. Guarded on six
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-284 six pages with their own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-284-texts-without-wikipedia.sql" > /tmp/repro_gus284.log 2>&1 \
+  || { echo "  FAILED: gus-284"; grep -E 'ERROR' /tmp/repro_gus284.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS284_TEXTS_WITHOUT_WIKIPEDIA_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus284.log; then
+  echo "  FAILED: the gus-284 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-263 -- the wrong first lines. Guarded on the seven LIVE dish ids,
 # so on this reproduction it must skip.
 step "gus-263 the wrong first lines"
