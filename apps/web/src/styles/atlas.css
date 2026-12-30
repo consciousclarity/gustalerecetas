@@ -618,7 +618,11 @@
 .atlas-era-ribbon__pill-count {
   font-size: var(--fs-meta);
   font-family: var(--mono);
-  opacity: 0.8;
+  color: var(--sub);
+}
+
+.atlas-era-ribbon__pill.is-active .atlas-era-ribbon__pill-count {
+  color: var(--accent-ink);
 }
 
 /* ── THE PLACE CARD ───────────────────────────────────────────────────── */
