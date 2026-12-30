@@ -154,15 +154,7 @@ def sha256_of(path: str) -> str:
 # The list is kept small on purpose. Naming a bundle here exempts it from
 # the guarantee, so every entry is a bundle that is genuinely waiting for
 # its first apply, and nothing else.
-NOT_PUBLISHED_BUNDLES = frozenset(
-    {
-        # ── Four approved pages (#699): bound before their applies ─────
-        "kurume-ramen.depth.yaml",
-        "pizza.depth.yaml",
-        "soto.depth.yaml",
-        "paella.depth.yaml",
-    }
-)
+NOT_PUBLISHED_BUNDLES: frozenset[str] = frozenset()
 
 
 def declared_digests() -> set[str]:
