@@ -23,31 +23,74 @@ export interface AtlasEraRibbonProps {
 export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
   const eras = useMemo(() => buildAtlasEraOptions(graph), [graph]);
   const journeys = useMemo(() => journeyPickerOptions(graph), [graph]);
-  const urlReady = useRef(false);
 
   const [eraId, setEraId] = useState<string>(ERA_ALL);
   const [dishSlug, setDishSlug] = useState<string | null>(null);
+  const eraRef = useRef<string>(eraId);
+  const dishRef = useRef<string | null>(dishSlug);
+  eraRef.current = eraId;
+  dishRef.current = dishSlug;
 
+  const writeTimeToUrl = (nextEra: string, nextDish: string | null) => {
+    if (typeof location === "undefined") return;
+    const sp = new URLSearchParams(location.search);
+    if (nextEra && nextEra !== ERA_ALL) {
+      sp.set("era", nextEra);
+    } else {
+      sp.delete("era");
+    }
+    if (nextDish) {
+      sp.set("journey", nextDish);
+    } else {
+      sp.delete("journey");
+    }
+    const qs = sp.toString();
+    const nextUrl = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      history.replaceState(null, "", nextUrl);
+    }
+  };
+
+  // Read-only hydration from the URL on mount: NEVER call replaceState here,
+  // so sibling islands (AtlasPlaceCard, AtlasMapIsland) always read the intact
+  // query string regardless of hydration order.
   useEffect(() => {
+    if (typeof location === "undefined") return;
     const fromUrl = readAtlasTimeFromQuery(location.search, graph);
-    urlReady.current = true;
-    if (fromUrl.eraId !== ERA_ALL) setEraId(fromUrl.eraId);
-    if (fromUrl.dishSlug !== null) setDishSlug(fromUrl.dishSlug);
+    if (fromUrl.eraId !== ERA_ALL) {
+      eraRef.current = fromUrl.eraId;
+      setEraId(fromUrl.eraId);
+    }
+    if (fromUrl.dishSlug !== null) {
+      dishRef.current = fromUrl.dishSlug;
+      setDishSlug(fromUrl.dishSlug);
+    }
   }, [graph]);
 
   useEffect(() => {
     const onJourneySelected = (event: Event) => {
       const detail = (event as CustomEvent<{ dishSlug: string | null }>).detail;
-      setDishSlug(detail?.dishSlug ?? null);
+      const nextDish = detail?.dishSlug ?? null;
+      dishRef.current = nextDish;
+      setDishSlug(nextDish);
+      writeTimeToUrl(eraRef.current, nextDish);
     };
     const onBeatSelected = (event: Event) => {
       const detail = (
         event as CustomEvent<{ beatId: string | null; dishSlug?: string }>
       ).detail;
-      if (detail?.dishSlug) setDishSlug(detail.dishSlug);
+      if (detail?.dishSlug) {
+        dishRef.current = detail.dishSlug;
+        setDishSlug(detail.dishSlug);
+        writeTimeToUrl(eraRef.current, detail.dishSlug);
+      }
     };
     const onClearFocus = () => {
+      if (dishRef.current === null) return;
+      dishRef.current = null;
       setDishSlug(null);
+      writeTimeToUrl(eraRef.current, null);
     };
     document.addEventListener("atlas:journey-selected", onJourneySelected);
     document.addEventListener("atlas:journey-beat-selected", onBeatSelected);
@@ -66,36 +109,19 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!urlReady.current || typeof location === "undefined") return;
-    const sp = new URLSearchParams(location.search);
-    if (eraId && eraId !== ERA_ALL) {
-      sp.set("era", eraId);
-    } else {
-      sp.delete("era");
-    }
-    if (dishSlug) {
-      sp.set("journey", dishSlug);
-    } else {
-      sp.delete("journey");
-    }
-    const qs = sp.toString();
-    const nextUrl = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
-    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
-    if (nextUrl !== currentUrl) {
-      history.replaceState(null, "", nextUrl);
-    }
-  }, [eraId, dishSlug]);
-
   const selectEra = (nextEra: string) => {
+    eraRef.current = nextEra;
     setEraId(nextEra);
+    writeTimeToUrl(nextEra, dishRef.current);
     document.dispatchEvent(
       new CustomEvent("atlas:era-changed", { detail: { eraId: nextEra } }),
     );
   };
 
   const selectJourney = (nextSlug: string | null) => {
+    dishRef.current = nextSlug;
     setDishSlug(nextSlug);
+    writeTimeToUrl(eraRef.current, nextSlug);
     document.dispatchEvent(
       new CustomEvent("atlas:journey-selected", {
         detail: { dishSlug: nextSlug },

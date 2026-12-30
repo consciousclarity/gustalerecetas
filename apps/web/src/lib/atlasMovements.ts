@@ -281,6 +281,90 @@ export function spreadOverlappingBeatPositions<
   return result;
 }
 
+/**
+ * Spread plotted beats that collide in SCREEN PIXELS at the map's
+ * current zoom level (e.g. Laksa's 6 beats in Singapore at zoom 5, or
+ * Bouillabaisse's 7 beats in Marseille).
+ *
+ * Uses connected-component proximity clustering in pixel space so even
+ * distinct neighborhoods a few pixels apart at low zoom fan out cleanly
+ * with at least `minCenterSpacingPx` between adjacent marker centers,
+ * then snap back to their true positions once the reader zooms in.
+ */
+export function spreadOverlappingBeatPositionsByPixels<
+  T extends { id: string; lat: number | null; lng: number | null },
+>(
+  beats: T[],
+  project: (lngLat: [number, number]) => [number, number],
+  unproject: (xy: [number, number]) => [number, number],
+  minCenterSpacingPx = 28,
+): Map<string, [number, number]> {
+  const result = new Map<string, [number, number]>();
+  const plotted: Array<{ beat: T; x: number; y: number }> = [];
+
+  for (const beat of beats) {
+    if (beat.lat === null || beat.lng === null) continue;
+    const [x, y] = project([beat.lng, beat.lat]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    plotted.push({ beat, x, y });
+  }
+
+  // Group beats whose screen centers are within minCenterSpacingPx using BFS.
+  const visited = new Array<boolean>(plotted.length).fill(false);
+  for (let i = 0; i < plotted.length; i += 1) {
+    if (visited[i]) continue;
+    const cluster: Array<{ beat: T; x: number; y: number }> = [];
+    const queue = [i];
+    visited[i] = true;
+    while (queue.length > 0) {
+      const idx = queue.shift() as number;
+      const cur = plotted[idx];
+      cluster.push(cur);
+      for (let j = 0; j < plotted.length; j += 1) {
+        if (visited[j]) continue;
+        const other = plotted[j];
+        if (Math.hypot(cur.x - other.x, cur.y - other.y) < minCenterSpacingPx) {
+          visited[j] = true;
+          queue.push(j);
+        }
+      }
+    }
+
+    if (cluster.length === 1) {
+      const only = cluster[0].beat;
+      result.set(only.id, [only.lng as number, only.lat as number]);
+      continue;
+    }
+
+    // Centroid of the cluster in screen pixels.
+    let cx = 0;
+    let cy = 0;
+    for (const item of cluster) {
+      cx += item.x;
+      cy += item.y;
+    }
+    cx /= cluster.length;
+    cy /= cluster.length;
+
+    // Ring radius ensuring adjacent markers are >= minCenterSpacingPx apart.
+    const n = cluster.length;
+    const radiusPx = Math.max(
+      minCenterSpacingPx * 0.85,
+      Math.ceil(minCenterSpacingPx / (2 * Math.sin(Math.PI / n))),
+    );
+
+    for (let k = 0; k < n; k += 1) {
+      const angle = (2 * Math.PI * k) / n - Math.PI / 2;
+      const px = cx + Math.cos(angle) * radiusPx;
+      const py = cy + Math.sin(angle) * radiusPx;
+      const [lng, lat] = unproject([px, py]);
+      result.set(cluster[k].beat.id, [lng, clampLat(lat)]);
+    }
+  }
+
+  return result;
+}
+
 /** Format a beat's date in the record's own precision wording. */
 export function formatBeatDate(beat: DiffusionBeat): string {
   if (beat.dateLabel) return beat.dateLabel;

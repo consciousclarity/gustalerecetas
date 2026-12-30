@@ -74,7 +74,7 @@ import {
   filterDiffusionForMap,
   isSamePlaceEdge,
   readAtlasTimeFromQuery,
-  spreadOverlappingBeatPositions,
+  spreadOverlappingBeatPositionsByPixels,
 } from "../lib/atlasMovements";
 import type {
   AtlasLayer,
@@ -352,6 +352,7 @@ export default function AtlasMapIsland({
   >(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [selectedBeatId, setSelectedBeatId] = useState<string | null>(null);
+  const [zoomTick, setZoomTick] = useState(0);
   const standingIds = useRef<Set<string> | null>(null);
   standingIds.current = visibleIds;
 
@@ -1046,6 +1047,12 @@ export default function AtlasMapIsland({
           }
 
           setStatus("ready");
+          instance.on("zoomend", () => {
+            setZoomTick((tick) => tick + 1);
+          });
+          instance.on("moveend", () => {
+            setZoomTick((tick) => tick + 1);
+          });
         });
       })
       .catch(() => {
@@ -1568,7 +1575,18 @@ export default function AtlasMapIsland({
           beat.lat !== null &&
           beat.lng !== null,
       );
-      const spreadPositions = spreadOverlappingBeatPositions(activeBeats);
+      const spreadPositions = spreadOverlappingBeatPositionsByPixels(
+        activeBeats,
+        ([lng, lat]) => {
+          const projected = instance.project([lng, lat]);
+          return [projected.x, projected.y];
+        },
+        ([x, y]) => {
+          const unprojected = instance.unproject([x, y]);
+          return [unprojected.lng, unprojected.lat];
+        },
+        28,
+      );
       for (const beat of activeBeats) {
         const coords = spreadPositions.get(beat.id) ?? [
           beat.lng as number,
@@ -1622,6 +1640,7 @@ export default function AtlasMapIsland({
     selectedConnectionId,
     selectedEdgeId,
     selectedBeatId,
+    zoomTick,
     diffusionGraph,
     movements,
     places,

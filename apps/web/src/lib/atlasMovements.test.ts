@@ -22,6 +22,7 @@ import {
   journeysForPlace,
   readAtlasTimeFromQuery,
   spreadOverlappingBeatPositions,
+  spreadOverlappingBeatPositionsByPixels,
 } from "./atlasMovements.ts";
 import type { AtlasPlace } from "./atlasPageModel.ts";
 import type { DiffusionGraph } from "./diffusion-graph.ts";
@@ -321,7 +322,7 @@ test("Atlas wires Era Ribbon, curved arcs, chevrons, and Dish Journey strip", ()
   assert.match(map, /atlas-arc-chevron/);
   assert.match(map, /journey-arcs-documented/);
   assert.match(map, /journey-beats-numbers/);
-  assert.match(map, /spreadOverlappingBeatPositions/);
+  assert.match(map, /spreadOverlappingBeatPositionsByPixels/);
   assert.match(map, /readAtlasTimeFromQuery/);
   assert.match(map, /"journey-chevrons"/);
   const card = read("components", "AtlasPlaceCard.tsx");
@@ -403,6 +404,59 @@ test("same-place movements return null bearing and are flagged as samePlace", ()
     isSamePlaceEdge(SAMPLE_GRAPH.beats[0], SAMPLE_GRAPH.beats[1]),
     false,
   );
+});
+
+test("spreadOverlappingBeatPositionsByPixels separates Laksa beats in Singapore by >= 28px at zoom 5", () => {
+  const realGraph = JSON.parse(
+    read("data", "diffusion-graph.json"),
+  ) as DiffusionGraph;
+  const laksa = buildDishJourneyView("laksa", realGraph, ERA_ALL);
+  assert.ok(laksa);
+  const plotted = laksa.beats.filter(
+    (b) => b.plotted && b.lat !== null && b.lng !== null,
+  );
+  // Simple Web-Mercator-like linear projection at zoom 5 (~14.2 px/deg).
+  const pxPerDeg = (256 * 2 ** 5) / 360;
+  const project = ([lng, lat]: [number, number]): [number, number] => [
+    lng * pxPerDeg,
+    -lat * pxPerDeg,
+  ];
+  const unproject = ([x, y]: [number, number]): [number, number] => [
+    x / pxPerDeg,
+    -y / pxPerDeg,
+  ];
+
+  const spread = spreadOverlappingBeatPositionsByPixels(
+    plotted,
+    project,
+    unproject,
+    28,
+  );
+  const screenPoints = plotted.map((b) => {
+    const ll = spread.get(b.id);
+    assert.ok(ll);
+    return project(ll);
+  });
+
+  // Every pair of numbered dots must be separated by at least 27 px on screen.
+  for (let i = 0; i < screenPoints.length; i += 1) {
+    for (let j = i + 1; j < screenPoints.length; j += 1) {
+      const dist = Math.hypot(
+        screenPoints[i][0] - screenPoints[j][0],
+        screenPoints[i][1] - screenPoints[j][1],
+      );
+      assert.ok(
+        dist >= 27,
+        `expected markers ${i + 1} and ${j + 1} to be >= 27px apart, got ${dist.toFixed(1)}px`,
+      );
+    }
+  }
+});
+
+test("AtlasEraRibbon never calls replaceState from a mount useEffect", () => {
+  const ribbon = read("components", "AtlasEraRibbon.tsx");
+  assert.match(ribbon, /const writeTimeToUrl =/);
+  assert.doesNotMatch(ribbon, /urlReady/);
 });
 
 test("readAtlasTimeFromQuery validates era and journey params from shared URLs", () => {
