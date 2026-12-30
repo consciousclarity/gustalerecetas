@@ -652,6 +652,7 @@ MIGRATION_GUS261=db/migrations/gus-261-unsourced-pilots-to-draft.sql
 MIGRATION_GUS276=db/migrations/gus-276-places-with-a-source.sql
 MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
+MIGRATION_GUS283=db/migrations/gus-283-places-with-a-source.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
@@ -2107,6 +2108,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS262" >/tmp/mgus262.log 2>&1 \
   || { echo "FAILED: gus-262"; grep -E 'ERROR|NOTICE' /tmp/mgus262.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS262_WRONG_DISH_NAMES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus262.log \
   || { echo "FAILED: gus-262 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-283 -- the last seventeen dishes with a sourced place. Guarded on seventeen
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-283 the last seventeen dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS283" >/tmp/mgus283.log 2>&1 \
+  || { echo "FAILED: gus-283"; grep -E 'ERROR|NOTICE' /tmp/mgus283.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS283_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus283.log \
+  || { echo "FAILED: gus-283 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-264 -- the wrong live texts. Guarded on the seven LIVE dish ids,
