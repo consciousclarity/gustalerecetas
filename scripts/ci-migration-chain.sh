@@ -637,6 +637,7 @@ MIGRATION_0077=db/migrations/0077_dish_divergence_taxonomy.sql
 MIGRATION_0078=db/migrations/0078_dish_divergence_vanguard_rollout.sql
 MIGRATION_0079=db/migrations/0079_vanguard_spectrum_backfill.sql
 MIGRATION_GUS278=db/migrations/gus-278-bakso-notes-adopted.sql
+MIGRATION_GUS270=db/migrations/gus-270-soto-family-draft.sql
 MIGRATION_GUS260=db/migrations/gus-260-falafel-shakshuka-places.sql
 MIGRATION_GUS269=db/migrations/gus-269-pizza-family-draft.sql
 MIGRATION_0080=db/migrations/0080_editorial_scope_and_locale.sql
@@ -1973,6 +1974,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS278" >/tmp/mgus278.log 2>&1 \
   || { echo "FAILED: gus-278"; grep -E 'ERROR|NOTICE' /tmp/mgus278.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus278.log \
   || { echo "FAILED: gus-278 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-270 -- the soto family, a draft. Guarded on the LIVE row of soto-ayam, so on
+# this database it must report that it skipped, or prove itself.
+echo "--- gus-270 the soto family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS270" >/tmp/mgus270.log 2>&1 \
+  || { echo "FAILED: gus-270"; grep -E 'ERROR|NOTICE' /tmp/mgus270.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS270_SOTO_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus270.log \
+  || { echo "FAILED: gus-270 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-260 -- falafel and shakshuka places. Guarded on two live dish ids, so

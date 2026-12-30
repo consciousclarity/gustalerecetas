@@ -282,6 +282,19 @@ else
   fi
 fi
 
+# gus-270 is guarded on the LIVE row of soto-ayam. Here it must skip
+# cleanly or prove itself.
+require_file "db/migrations/gus-270-soto-family-draft.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-270-soto-family-draft.sql (the soto family, a draft)"
+else
+  run_psql -f db/migrations/gus-270-soto-family-draft.sql 2>&1 | tee "$LOG_DIR/mgus270.log"
+  if ! grep -qE 'skipped cleanly|GUS270_SOTO_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus270.log"; then
+    echo "::error::the gus-270 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-260 is guarded on two LIVE dish ids. CI's falafel is a different row
 # (the atlas tests' legacy example), so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-260-falafel-shakshuka-places.sql"
