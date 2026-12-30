@@ -981,6 +981,139 @@
       "sha256": "b1a84f2234f27db6a398e8164187eb6a4f1cd2291ac85fea217e800a29b90a9b",
       "bytes": 10469
     },
+    "kurume-ramen-captures/kr-01-welcome-kurume.txt": {
+      "url": "https://welcome-kurume.com/enjoys/gourmet/foods_01.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "17f4a14aad14bbcb21d7842f32db382c6c44216127ae097b599f1dc5738e666a",
+      "bytes": 4725
+    },
+    "kurume-ramen-captures/kr-02-crossroad-fukuoka.txt": {
+      "url": "https://www.crossroadfukuoka.jp/feature/noodles",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "19e775128d37abb068b3ba22127cd858f8614c9821d6734252de622982743de9",
+      "bytes": 16502
+    },
+    "kurume-ramen-captures/kr-04-kbc-kurume.txt": {
+      "url": "https://kbc.co.jp/wish/article/1403/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "5adf0c9440beaa113c0825c16bd10f8a80d954f7fd9903f75ed7ee193f9cc71d",
+      "bytes": 13889
+    },
+    "kurume-ramen-captures/kr-05-ndl-reference.txt": {
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000363344&page=ref_view",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "2849de480a38b725d237034527f7aed58148c7bd42c329fe6643de900b49acd4",
+      "bytes": 5033
+    },
+    "kurume-ramen-captures/kr-07-kurume-kouiki.txt": {
+      "url": "https://kurume-kouiki.jp/gourmet/g_article/909/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "fa77d457efe732a606a4b4864cfc3b9fd726c82702c70083418274e0f0058f2c",
+      "bytes": 2299
+    },
+    "kurume-ramen-captures/kr-08-crossroad-en.txt": {
+      "url": "https://crossroadfukuoka.jp/en/articles/noodles",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "516235dffde5febeb533621df612da37a4c2e425a6d8c57135d9204fb2f3e716",
+      "bytes": 11623
+    },
+    "kurume-ramen-captures/kr-12-bunka-list-06.txt": {
+      "url": "https://www.bunka.go.jp/seisaku/shokubunka/foodculture/hyakunenfood/jirei/list_area06.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "d22744684b85cc7acd5eb6050f8ddc8bcfd9205bf3e80eed07b6d267d9cb1b06",
+      "bytes": 66876
+    },
+    "kurume-ramen-captures/kr-13-ijyu2018.txt": {
+      "url": "https://fukuoka-ijyu.jp/2018/07/03/tsure41",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "64372102881bb87668e13e759bfd7992864f069629d440d406e285a73163e6ee",
+      "bytes": 10000
+    },
+    "kurume-ramen-captures/kr-14-nisshoku.txt": {
+      "url": "https://news.nissyoku.co.jp/restaurant/grs-177-0006",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "3ca710b696ea88de17e3f44e9fc349a9f7e2e05dc8ee5a8be8c0fa1775872186",
+      "bytes": 10866
+    },
+    "kurume-ramen-captures/kr-15-nishinippon2014.txt": {
+      "url": "https://www.nishinippon.co.jp/item/157070",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "5e0bf5ec648ffc75f4ebe3cdc0800311e48f934ea3589f0dad473e4fde619367",
+      "bytes": 4772
+    },
+    "kurume-ramen-captures/kr-16-jstage-nskkk-2026.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/nskkk/73/6/73_NSKKK-D-25-00049/_article",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "6bcc2125abaa1d92a00a5f151cce0f265fbf18f7d861b041ce78e0ca210159a0",
+      "bytes": 4508
+    },
+    "kurume-ramen-captures/kr-17-akashi-okuyama2003.txt": {
+      "url": "https://www.akashi.co.jp/book/b64779.html",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "753ecb2c81fa6b9d6f76f933ecb5d3bc5f05e80e3104fa13b3d9e8edea3a9183",
+      "bytes": 4608
+    },
+    "kurume-ramen-captures/kr-19-saga-ramen-history.txt": {
+      "url": "https://saga-ramen.jp/history/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "f934bb7d25cb696990046d0654aeaae0fb148b34d95d5cb5cf8c2230c04c7784",
+      "bytes": 11174
+    },
+    "kurume-ramen-captures/kr-24-tamana-city-ramen.txt": {
+      "url": "https://www.city.tamana.lg.jp/q/aview/418/3562.html",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "0c5f1822094a0658411c9b2609c5047b3a657688db8c9d7b6a66f2892822bcd2",
+      "bytes": 3965
+    },
+    "kurume-ramen-captures/kr-25-jst-news-archaeon.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/nskkk/advpub/0/advpub_NSKKK-D-25-00049/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "76b2d65bccc07484ffc1a1d93c19a2116ff22f66d3b7d1d5306650778e30d1a8",
+      "bytes": 6316
+    },
+    "kurume-ramen-captures/kr-27-ndl-hara-page.txt": {
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000141177&page=ref_view",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "e247705690ee3571e6c72bd15dbd06a93e87a92f5ab2a109cfcfcfb56eabcd95",
+      "bytes": 4205
+    },
+    "kurume-ramen-captures/kr-28-jstage-aamjsfst-2025.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/aamjsfst/72/0/72_291/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "733dc7ecf0740a22025142b4e01441b564209632ffaf38a2125e10c70f998ec0",
+      "bytes": 7529
+    },
+    "kurume-ramen-captures/kr-28b-jstage-2025.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/aamjsfst/72/0/72_292/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "928883b8a6451f096587bfc3210d91d49e964c2bc70ff0dd228a1cbad0e5dc82",
+      "bytes": 7749
+    },
+    "kurume-ramen-captures/kr-29-kotobank-shinasoba.txt": {
+      "url": "https://kotobank.jp/word/%E6%94%AF%E9%82%A3%E3%81%9D%E3%81%B0-1332403",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "668a600de8ac39872f0e08dfaa9ce9f2a032bfac2e4a865311ddca2ef3806f3a",
+      "bytes": 2510
+    },
     "laksa-captures/s01-jkkn-laksa-penang.txt": {
       "url": "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910",
       "retrieved": "2026-12-03",

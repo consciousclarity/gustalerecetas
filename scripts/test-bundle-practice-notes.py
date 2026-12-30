@@ -151,6 +151,8 @@ def sha256_of(path: str) -> str:
 # its first apply, and nothing else.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
+        # ── Kurume ramen: bound before its apply, published after it ─────
+        "kurume-ramen.depth.yaml",
         # ── Batch 13: bound before its apply, published after it ────────
         "ayam-pansuh.depth.yaml",
         "baba-ganoush.depth.yaml",
