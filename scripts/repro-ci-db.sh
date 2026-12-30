@@ -1222,16 +1222,6 @@ if ! grep -qE 'DISH_DIVERGENCE_0078_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/r
 fi
 grep -E 'DISH_DIVERGENCE_0078_PROOFS' /tmp/repro_0078.log | tail -1 || true
 
-# gus-271 -- the paella family, a draft. Guarded on the LIVE row of paella-valenciana, so on
-# this database it must report that it skipped, or prove itself.
-step "gus-271 the paella family, a draft"
-run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-271-paella-family-draft.sql" > /tmp/repro_gus271.log 2>&1 \
-  || { echo "  FAILED: gus-271"; grep -E 'ERROR' /tmp/repro_gus271.log | head -8; fail=1; }
-if ! grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus271.log; then
-  echo "  FAILED: the gus-271 migration reported nothing -- it did not run."
-  fail=1
-fi
-
 step "0079 Vanguard spectrum backfill"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0079_vanguard_spectrum_backfill.sql" > /tmp/repro_0079.log 2>&1 \
   || { echo "  FAILED: 0079_vanguard_spectrum_backfill"; grep -E 'ERROR' /tmp/repro_0079.log | head -8; fail=1; }
@@ -1259,6 +1249,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-270-soto-
   || { echo "  FAILED: gus-270"; grep -E 'ERROR' /tmp/repro_gus270.log | head -8; fail=1; }
 if ! grep -qE 'skipped cleanly|GUS270_SOTO_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus270.log; then
   echo "  FAILED: the gus-270 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-271 -- the paella family, a draft. Guarded on the LIVE row of paella-valenciana, so on
+# this database it must report that it skipped, or prove itself.
+step "gus-271 the paella family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-271-paella-family-draft.sql" > /tmp/repro_gus271.log 2>&1 \
+  || { echo "  FAILED: gus-271"; grep -E 'ERROR' /tmp/repro_gus271.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus271.log; then
+  echo "  FAILED: the gus-271 migration reported nothing -- it did not run."
   fail=1
 fi
 
