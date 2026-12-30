@@ -152,6 +152,56 @@ export function atlasQueryString(state: AtlasLiveState): string {
  * So a reader who arrives with a link gets that link's view, and the
  * island starts where the link pointed.
  */
+export interface AtlasLayerCheckboxState {
+  layer: AtlasQuery["layers"][number];
+  checked: boolean;
+  defaultChecked: boolean;
+}
+
+/**
+ * Resolve the map's starting layers when the `client:visible` map island
+ * mounts.
+ *
+ * The layer switches sit above the map (e.g. above the fold on mobile),
+ * so a reader can toggle a switch BEFORE `AtlasMapIsland` hydrates.
+ *
+ * - If any checkbox already differs from its server-rendered
+ *   `defaultChecked`, the reader changed it before the map mounted:
+ *   keep the DOM checkboxes intact and adopt them as the map's layers.
+ * - Otherwise, if the URL explicitly specifies `layers`, apply the URL
+ *   layers and sync the checkboxes to match.
+ * - Otherwise, keep the DOM checkboxes as-is.
+ */
+export function resolveInitialAtlasLayers(
+  search: string,
+  checkboxes: AtlasLayerCheckboxState[],
+): {
+  layers: AtlasQuery["layers"];
+  shouldSyncCheckboxes: boolean;
+} {
+  const domLayers = checkboxes.filter((cb) => cb.checked).map((cb) => cb.layer);
+  const userToggledBeforeMount = checkboxes.some(
+    (cb) => cb.checked !== cb.defaultChecked,
+  );
+  if (userToggledBeforeMount) {
+    return { layers: domLayers, shouldSyncCheckboxes: false };
+  }
+  const sp = new URLSearchParams(search);
+  if (sp.has("layers")) {
+    return {
+      layers: atlasStateFromQuery(search).layers,
+      shouldSyncCheckboxes: true,
+    };
+  }
+  return {
+    layers:
+      checkboxes.length > 0
+        ? domLayers
+        : ([...ALL_ATLAS_LAYERS] as AtlasQuery["layers"]),
+    shouldSyncCheckboxes: false,
+  };
+}
+
 export function atlasStateFromQuery(search: string): AtlasLiveState {
   const sp = new URLSearchParams(search);
   const rawLayers = sp.getAll("layers");

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   atlasStateFromQuery,
   evidenceValueFromChecked,
+  resolveInitialAtlasLayers,
 } from "./atlasLiveFilter.ts";
 import {
   ATLAS_KEY,
@@ -890,4 +891,32 @@ test("AtlasLiveFilter intercepts Apply submit and syncs evidence checkboxes", ()
   assert.match(island, /event\.preventDefault\(\)/);
   assert.match(island, /input\[name="evidence"\]/);
   assert.match(island, /evidenceValueFromChecked/);
+});
+
+test("layer switches changed before the map loads keep their state on mount", () => {
+  // User unchecked movements and variations before scrolling down to the
+  // `client:visible` map island (URL has no ?layers= yet).
+  const earlyToggle = resolveInitialAtlasLayers("", [
+    { layer: "associated", checked: true, defaultChecked: true },
+    { layer: "venues", checked: true, defaultChecked: true },
+    { layer: "movements", checked: false, defaultChecked: true },
+    { layer: "variations", checked: false, defaultChecked: true },
+  ]);
+  assert.deepEqual(earlyToggle.layers, ["associated", "venues"]);
+  assert.equal(earlyToggle.shouldSyncCheckboxes, false);
+
+  // User arrived via a shared ?layers= URL without toggling any switch yet.
+  const fromUrl = resolveInitialAtlasLayers("?layers=associated,venues", [
+    { layer: "associated", checked: true, defaultChecked: true },
+    { layer: "venues", checked: true, defaultChecked: true },
+    { layer: "movements", checked: true, defaultChecked: true },
+    { layer: "variations", checked: true, defaultChecked: true },
+  ]);
+  assert.deepEqual(fromUrl.layers, ["associated", "venues"]);
+  assert.equal(fromUrl.shouldSyncCheckboxes, true);
+
+  // AtlasMapIsland uses resolveInitialAtlasLayers and layersRef.current on load.
+  const map = codeOf(read("components", "AtlasMapIsland.tsx"));
+  assert.match(map, /resolveInitialAtlasLayers\(/);
+  assert.match(map, /layersRef\.current/);
 });
