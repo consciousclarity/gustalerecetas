@@ -126,7 +126,8 @@
  *   goulash     -> goulash-hungarian
  *   hamburger   -> hamburger-american
  *   moussaka    -> moussaka-greek
- *   paella      -> paella-valenciana
+ *   paella      -> paella-valenciana (ended: `paella` is the page of the
+ *                  whole family since gus-271)
  *   ramen       -> ramen-japanese
  *   tagine      -> tagine-moroccan
  *   nasi-campur -> nasi-campur-bali
@@ -163,7 +164,6 @@ export const DISH_REDIRECTS: Record<string, string> = {
   "goulash": "goulash-hungarian",
   "hamburger": "hamburger-american",
   "moussaka": "moussaka-greek",
-  "paella": "paella-valenciana",
   // 0077: folded national-suffixed slug into the canonical ramen hub.
   "ramen-japanese": "ramen",
   "tagine": "tagine-moroccan",
