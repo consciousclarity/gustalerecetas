@@ -1,0 +1,26 @@
+---
+import { AdminDishPage } from "../../../components/admin/AdminDishPage";
+/**
+ * /admin/dish/?slug=<slug> — the editor for any dish, published or not.
+ *
+ * A static build cannot make a page for a dish it does not know: a draft,
+ * or one published since the build. This one page serves them all: the
+ * slug is read, and the dish fetched, in the browser with the
+ * administrator's session. See `lib/adminDishHref.ts`.
+ */
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout
+  title="Admin · Edit dish — Gustale"
+  pageTitle="Edit dish"
+  active="dishes"
+  crumbs={[
+    { href: '/admin', label: 'Admin' },
+    { href: '/admin/dishes', label: 'Dishes' },
+    { label: 'Edit' },
+  ]}
+  description="Edit a dish"
+>
+  <AdminDishPage client:load />
+</AdminLayout>

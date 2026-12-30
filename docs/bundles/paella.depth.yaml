@@ -1,0 +1,508 @@
+# ── paella ──────────────────────────────────────────────────────────────
+# The page of the whole paella family: eight dated history beats, twelve
+# culture items and nine forms with their places. The text waits for
+# Alejandro's yes to the approval page of 2026-12-29.
+#
+# THE ORDER. The dish row comes from
+# db/migrations/gus-271-paella-family-draft.sql as a DRAFT. This bundle is
+# applied after it, while the page is still invisible. Publishing comes last.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names
+# (gustale-state, captures/paella-captures/ and
+# paella-valenciana-captures/), and scripts/check-bundle-locators.py proves
+# it.
+#
+# WHERE THE ACCOUNTS DISAGREE, each account is its own item with
+# `confidence: disputed`. No winner is named, here or on the page.
+
+format_version: 1
+bundle_key: paella.depth
+dish:
+  slug: paella
+  name: Paella
+
+sources:
+  - key: pa-01-baretti-1770
+    id: 2bc75a15-4c38-5b87-9665-a35b2fc85d83
+    source_type: web
+    title: "Joseph Baretti, A Journey from London to Genoa"
+    url: "https://archive.org/details/journeyfromlondo02bare"
+    year: 1770
+    language: en
+    citation_text: "Baretti, Joseph. A Journey from London to Genoa. Vol. 2. London, 1770. Letter LV, pp. 299–300."
+    source_class: S1
+  - key: pa-02-mexico-1845
+    id: 01bb71a9-fd03-59c5-8720-e8503d162d12
+    source_type: web
+    title: "Nuevo cocinero mexicano, a cookery dictionary"
+    url: "https://archive.org/details/bub_gb_NdQqAAAAYAAJ"
+    year: 1845
+    language: es
+    citation_text: "Galván Rivera, Mariano, ed. Diccionario de cocina, ó El nuevo cocinero mexicano. Mexico City, 1845."
+    source_class: S1
+  - key: pa-03-nunez-1857
+    id: fd898bba-1983-5b7f-be89-81f47772337a
+    source_type: web
+    title: "Gaspar Núñez de Arce, Inauguración del Canal del Ebro"
+    url: "https://archive.org/details/inauguraciondel00arcegoog"
+    year: 1857
+    language: es
+    citation_text: "Núñez de Arce, Gaspar. Inauguración del Canal del Ebro. Madrid, 1857."
+    source_class: S1
+  - key: pa-04-perez-1859
+    id: 213584a9-83bc-5909-a6ee-d30769150159
+    source_type: web
+    title: "Pascual Pérez, El paellero"
+    url: "https://archive.org/details/losvalencianospi00vale"
+    year: 1859
+    language: es
+    citation_text: "Pérez y Rodríguez, Pascual. “El paellero.” In Los valencianos pintados por sí mismos. Valencia, 1859, pp. 348–358."
+    source_class: S1
+  - key: pa-31-dubois-1872-fr
+    id: a56964f5-cf40-59ab-ad31-5d2f07f3d802
+    source_type: web
+    title: "Urbain Dubois, Cuisine de tous les pays"
+    url: "https://archive.org/details/cuisinedetousle00dubogoog"
+    year: 1872
+    language: fr
+    citation_text: "Dubois, Urbain. Cuisine de tous les pays. Paris: Dentu, 1872. No. 391."
+    source_class: S1
+  - key: pa-29-duhart-medina-2023-zenodo
+    id: 194fe659-0ee4-56dc-aede-58d8ab5cb95e
+    source_type: web
+    title: "Duhart and Medina, Notes on Rice in Western European Food Cultures"
+    url: "https://zenodo.org/records/10594113"
+    year: 2023
+    language: en
+    citation_text: "Duhart, Frédéric, and F. Xavier Medina. “Notes on Rice in Western European Food Cultures in General and Paella in Particular.” 2023. DOI 10.5281/zenodo.10594114."
+    source_class: S2
+  - key: pa-32-hubbell-2013-portal
+    id: d9b60a2b-eaee-51f9-951e-c36967f33722
+    source_type: web
+    title: "Amy Hubbell, (In)Edible Algeria"
+    url: "https://epress.lib.uts.edu.au/journals/index.php/portal/article/download/2991/3674"
+    year: 2013
+    language: en
+    citation_text: "Hubbell, Amy L. “(In)Edible Algeria: Transmitting Pied-Noir Nostalgia Through Food.” PORTAL 10, no. 2, 2013."
+    source_class: S2
+  - key: boe-decreto-176-2021
+    id: 2eba0486-65e8-5425-8535-8e80abc21940
+    source_type: web
+    title: "Decreto 176/2021, de declaración de bien de interés cultural inmaterial de la paella valenciana — Boletín Oficial del Estado"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4133"
+    year: 2022
+    language: es
+    citation_text: "Decreto 176/2021, de 29 de octubre, del Consell, de declaración de bien de interés cultural, con categoría de bien inmaterial, de la paella valenciana, «el arte de unir y compartir». BOE núm. 63, 15 de marzo de 2022 (BOE-A-2022-4133)."
+    source_class: S1
+  - key: pa-06-muro-1894
+    id: 88a17259-f6bc-53e2-bbf2-ca5c8836db12
+    source_type: web
+    title: "Ángel Muro, El practicón"
+    url: "https://archive.org/details/elpracticntrat00muro"
+    year: 1894
+    language: es
+    citation_text: "Muro, Ángel. El practicón. 3rd ed. Madrid, 1894."
+    source_class: S1
+  - key: pa-30-duhart-medina-2008-zenodo-ca
+    id: 9f646c1f-5aac-5e66-9866-f8530c308ddd
+    source_type: web
+    title: "Duhart and Medina, Els espais socials de la paella"
+    url: "https://zenodo.org/records/2547402"
+    year: 2008
+    language: ca
+    citation_text: "Duhart, Frédéric, and F. Xavier Medina. “Els espais socials de la paella.” Revista d'Etnologia de Catalunya 32, 2008, pp. 88–111."
+    source_class: S2
+  - key: pa-14-rae-dle-paella
+    id: f8f7e57d-922b-55cb-9716-d7db23d793d1
+    source_type: web
+    title: "Diccionario de la lengua española — paella"
+    url: "https://dle.rae.es/paella"
+    language: es
+    citation_text: "Real Academia Española. Diccionario de la lengua española: “paella”."
+    source_class: S5
+  - key: pa-08-blasco-1919
+    id: cccb8ff2-9ce9-5215-b285-0622830e12fd
+    source_type: web
+    title: "Vicente Blasco Ibáñez, Cañas y barro"
+    url: "https://archive.org/details/canasybarronovel00blas"
+    year: 1919
+    language: es
+    citation_text: "Blasco Ibáñez, Vicente. Cañas y barro. 1902. Valencia: Prometeo, 1919."
+    source_class: S1
+  - key: pa-24-rosello-gimenez-2017
+    id: c82bb5f9-dc44-5d99-8e2a-2093b6bca8f3
+    source_type: web
+    title: "Roselló Verdeguer and Giménez Folqués, El español hablado en Valencia"
+    url: "https://roderic.uv.es/handle/10550/64758"
+    year: 2017
+    language: es
+    citation_text: "Roselló Verdeguer, Jorge, and David Giménez Folqués. “El español hablado en Valencia.” Foro de Profesores de E/LE 13, 2017."
+    source_class: S2
+  - key: pa-22-aniorte-costra-2022
+    id: a2c7fec0-4404-5cd6-95c1-a92f58e62fe2
+    source_type: web
+    title: "Aniorte Pérez et al., on the food heritage of Elche"
+    url: "https://riunet.upv.es/handle/10251/184759"
+    year: 2022
+    language: es
+    citation_text: "Aniorte Pérez, José, et al. “La cultura de la alimentación.” Actas III Congreso Patrimonio Alimentario y Museos. Editorial UPV, 2022."
+    source_class: S2
+  - key: pa-15-avl-dnv-paella
+    id: 48bcfd8c-bff5-58ff-9091-ad57efe5bd33
+    source_type: web
+    title: "Diccionari normatiu valencià — paella, arròs al forn"
+    url: "https://www.avl.gva.es/lexicval/xhtml/dnv.xhtml?paraula=paella"
+    language: ca
+    citation_text: "Acadèmia Valenciana de la Llengua. Diccionari normatiu valencià: “paella”, “arròs al forn”."
+    source_class: S5
+
+journey_beats:
+  - key: b-1770-baretti
+    place_name: "Madrid"
+    lat: 40.4168
+    lng: -3.7038
+    year_approx: 1770
+    date_label: "1770"
+    date_precision: exact
+    title: "Rice the Valencian way"
+    label: "Joseph Baretti, back from Madrid, prints a recipe in London: pigs' feet, sheep's trotters, bacon, sausages, blood pudding and saffron, with the fire above the pot."
+    scope_note: "He does not use the word paella."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: pa-01-baretti-1770
+    locator: "(London, 1770), Letter LV … A Receipt to dress Arróz a la Valenciana; that is, Rice after the manner of Valencia. … Take pigs-feet, mutton-trotters, bacon, new sausages and hogs-blood-puddings. … not over, but under a brisk charcoal-fire."
+  - key: b-1845-mexico
+    place_name: "Mexico City"
+    lat: 19.4326
+    lng: -99.1332
+    year_approx: 1845
+    date_label: "1845"
+    date_precision: exact
+    title: "Mexico makes its own"
+    label: "A Mexican cookery dictionary gives the Valencian rice chicken, roasted chillies, chorizo and hard-boiled eggs."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: adaptation
+    source: pa-02-mexico-1845
+    locator: "y que queden encima; luego que es- té cocido el arroz se le mezclan racio- nes de pollo … se adorna con rebanadas de chorizon y de huevos duros."
+  - key: b-1857-nunez
+    place_name: "Valencia"
+    lat: 39.4699
+    lng: -0.3763
+    year_approx: 1857
+    date_label: "1857"
+    date_precision: exact
+    title: "“Una paella valenciana”"
+    label: "Friends of the politician Emilio Castelar invite the writer Gaspar Núñez de Arce to one in Valencia."
+    scope_note: "The oldest use of the name found for this page. Others report a Valencian newspaper of 1840."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: pa-03-nunez-1857
+    locator: "amigos y correligionarios del señor Gastelar, que estaban esperándole y que nos convidaron á comer una paella valen- ciana."
+  - key: b-1859-perez
+    place_name: "Valencia"
+    lat: 39.4699
+    lng: -0.3763
+    year_approx: 1859
+    date_label: "1859"
+    date_precision: exact
+    title: "The strict list"
+    label: "Pascual Pérez sets down what belongs in a paella: duck or chicken, pork, chorizo, eel, tomato and rice, with snails. The rest he calls corruptions “of proud people”."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: pa-04-perez-1859
+    locator: "patos, pollos ó gallinas, mas bien los primeros; lomo de cerdo, costillas, chorizos, anguilas, tomates y arroz. … Todo lo demás son corruptelas é intrusiones de gente orgullosa"
+  - key: b-1868-dubois
+    place_name: "Paris"
+    lat: 48.8566
+    lng: 2.3522
+    year_approx: 1868
+    date_label: "1868"
+    date_precision: exact
+    title: "Paris, with a warning"
+    label: "Urbain Dubois prints a Spanish paella and advises cooks to serve it only to Spaniards."
+    scope_note: "Quoted from the printing of 1872."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: circulation
+    source: pa-31-dubois-1872-fr
+    locator: "J'engage les cuisiniers à ne servir ce mets qu'à des Espagnols."
+  - key: b-1889-sagunto
+    place_name: "Sagunto"
+    lat: 39.68
+    lng: -0.278
+    year_approx: 1889
+    date_label: "1889"
+    date_precision: exact
+    title: "Mussels in Sagunto"
+    label: "The traveller Alfred Crouzat eats a paella with chicken, sausage, black pudding, mussels, clams and tomatoes."
+    scope_note: "Reported by Frédéric Duhart and Xavier Medina."
+    confidence: likely
+    evidence_kind: scholarly_interpretation
+    place_role: attestation
+    source: pa-29-duhart-medina-2023-zenodo
+    locator: "In 1889, Alfred Crouzat ate at the Parador of San Joaquín, in Sagunto (Valencia), a paella that contained chicken, sausage, black pudding, mussels, carpet shells and tomatoes."
+  - key: b-1962-oran
+    place_name: "Oran"
+    lat: 35.6971
+    lng: -0.6308
+    year_approx: 1962
+    date_label: "1962"
+    date_precision: exact
+    title: "From Oran to France"
+    label: "Families leaving Algeria bring their paella. When they arrived, hardly anyone around them had ever eaten it, says one study."
+    confidence: likely
+    evidence_kind: scholarly_interpretation
+    place_role: circulation
+    source: pa-32-hubbell-2013-portal
+    locator: "en 1962 quand arrivent les Pieds-Noirs, personne ici, ou presque, n'a consommé de paella"
+  - key: b-2021-protected
+    place_name: "Valencia"
+    lat: 39.4699
+    lng: -0.3763
+    year_approx: 2021
+    date_label: "2021"
+    date_precision: exact
+    title: "Protected"
+    label: "The Valencian government declares paella valenciana part of the region's intangible heritage."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: regional_identity
+    source: boe-decreto-176-2021
+    locator: "Se declara Bien de Interés Cultural Inmaterial, la paella valenciana … València, 29 de octubre de 2021."
+
+culture_items:
+  - key: c-chorizo-decree
+    kind: making
+    place_label: "Valencia"
+    label: "Does chorizo belong in a paella? The Valencian decree of 2021 finds it strange that one meets paella with chorizo in other countries."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: boe-decreto-176-2021
+    locator: "Resulta singular viajar a otros países y encontrar la polémica «paella con chorizo o salchichas»"
+    source_language: es
+  - key: c-chorizo-perez
+    kind: making
+    place_label: "Valencia"
+    label: "In 1859 Pascual Pérez put chorizo on his strict list of what belongs in a paella valenciana."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: pa-04-perez-1859
+    locator: "lomo de cerdo, costillas, chorizos, anguilas, tomates y arroz."
+    source_language: es
+  - key: c-seafood-perez
+    kind: making
+    place_label: "Valencia"
+    label: "Was there never seafood in it? Pérez's list has eel and no shellfish, and he called everything else a corruption."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: pa-04-perez-1859
+    locator: "Todo lo demás son corruptelas é intrusiones de gente orgullosa"
+    source_language: es
+  - key: c-seafood-muro
+    kind: making
+    place_label: "Madrid"
+    label: "In 1894 Ángel Muro puts clams in a rice “a la valenciana”."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: pa-06-muro-1894
+    locator: "se incorporan con almejas en un arroz á la valenciana"
+    source_language: es
+  - key: c-name-legend
+    kind: naming
+    place_label: "Valencia"
+    label: "That the name is Arabic for leftovers is a pretty legend, say two historians: six centuries lie between the end of Muslim Valencia and the written name of the dish."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: pa-30-duhart-medina-2008-zenodo-ca
+    locator: "Aquesta llegenda és una història bonica, però la teoria se sosté difícilment, perquè els primers esments a l'arròs guisat anomenat paella a la regió de València no van aparèixer fins sis segles més tard"
+    source_language: ca
+  - key: c-name-patella
+    kind: naming
+    place_label: "Valencia"
+    label: "The dictionary of the Spanish academy leads to the Latin word for a small pan, patella."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: pa-14-rae-dle-paella
+    locator: "Del valenciano paella , este del fr. ant. paele , hoy poêle 'sartén', y este del lat. patella"
+    source_language: es
+  - key: c-rat-decree
+    kind: making
+    place_label: "Albufera, Valencia"
+    label: "Was it made with marsh rat? The decree of 2021 says so and takes it from the novel Cañas y barro."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: boe-decreto-176-2021
+    locator: "narrando que en la zona de l’Albufera se elaboraba con rata de marjal"
+    source_language: es
+  - key: c-rat-novel
+    kind: making
+    place_label: "Albufera, Valencia"
+    label: "In the novel, the people of the lake praise the rat with a visible wish to astonish the strangers."
+    evidence_kind: primary_record
+    confidence: disputed
+    source: pa-08-blasco-1919
+    locator: "con el visible deseo de asombrar á los forasteros ensalzando la valentía de sus estómagos, Las mujeres enumeraban las excelencias de la rata en el arroz de la paella"
+    source_language: es
+  - key: c-truce
+    kind: eating
+    place_label: "Valencia"
+    period_label: "1859"
+    label: "The diners sit around the pan. The cook plants a crust of bread in the middle like a white flag, and nobody goes on until all have drunk."
+    evidence_kind: primary_record
+    confidence: documented
+    source: pa-04-perez-1859
+    locator: "un mojón ó mendrugo de pan , como una especie de bandera parlamentaria, el cual anuncia la suspensión"
+    source_language: es
+  - key: c-paellero
+    kind: making
+    place_label: "Valencia"
+    period_label: "1859"
+    label: "On holidays a silk weaver or a shoemaker is also the paellero, the paella cook."
+    evidence_kind: primary_record
+    confidence: documented
+    source: pa-04-perez-1859
+    locator: "El oficio de paellero es un agregado ordinario al de villutero ó zapatero."
+    source_language: es
+  - key: c-leaf
+    kind: serving
+    place_label: "Valencia"
+    period_label: "1859"
+    label: "When the paella comes off the fire it is set on a cabbage leaf. Pérez guesses that this keeps the bottom from burning."
+    evidence_kind: primary_record
+    confidence: documented
+    source: pa-04-perez-1859
+    locator: "la coloca en el suelo sobre una hoja de col ó berza, sin duda para impedir"
+    source_language: es
+  - key: c-oran-record
+    kind: occasion
+    place_label: "Oran, Algeria"
+    period_label: "2015"
+    label: "Oran tries for a record paella with chicken, lamb, squid and prawns. The pan catches fire."
+    evidence_kind: scholarly_interpretation
+    confidence: likely
+    source: pa-29-duhart-medina-2023-zenodo
+    locator: "In June 2015, Tourism and Craft Industry Direction of the Wilaya of Oran organised … Made with chicken, lamb, squids, and prawns … The operation failed because the contain of the frying-pan caught on fire."
+    source_language: en
+
+practice_notes:
+  - key: f-valenciana
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Paella valenciana"
+    what_changes: "Chicken, rabbit, two kinds of beans and rosemary."
+    country: "Spain"
+    region: "Valencia"
+    target_dish_id: "8c143316-666b-4c9a-99ee-3cc9864a80d3"
+    source: pa-24-rosello-gimenez-2017
+    locator: "arroz rendondo, pollo, conejo, garrofó, judías y romero fresco."
+    divergence_axes:
+      geographic_granularity: "region"
+      protein_grain_nut: "chicken, rabbit, green beans and garrofó"
+  - key: f-mixta
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Seafood and mixed paella"
+    what_changes: "A traveller was served chicken with mussels and clams in 1889."
+    country: "Spain"
+    region: "Sagunto (Valencia)"
+    source: pa-29-duhart-medina-2023-zenodo
+    locator: "In 1889, Alfred Crouzat ate at the Parador of San Joaquín, in Sagunto (Valencia), a paella that contained chicken, sausage, black pudding, mussels, carpet shells and tomatoes."
+    divergence_axes:
+      geographic_granularity: "region"
+      protein_grain_nut: "shellfish, with or without meat"
+  - key: f-alicantina
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Arroz a la alicantina"
+    what_changes: "In 1894 with small dried peppers, garlic, tomato and fresh fish."
+    country: "Spain"
+    region: "Alicante"
+    source: pa-06-muro-1894
+    locator: "Se fríen en aceite tres ó matro pimientos secos de figura redonda y muy chicos … dos ó tres dientes de ajo, tomate, alcachofas ó guisan- tes, … ios pescados frescos"
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "fresh fish"
+  - key: f-banda
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Arròs a banda"
+    what_changes: "Rice of the fishing boats; a book of 1894 compares it to bouillabaisse."
+    country: "Spain"
+    region: "Valencian coast"
+    source: pa-06-muro-1894
+    locator: "el arroz-avanda de la valenciana gente, y en una pa- labra, la comida completa de la gente de mar, en el mar."
+    divergence_axes:
+      geographic_granularity: "region"
+      protein_grain_nut: "fish of the day"
+  - key: f-costra
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Arròs amb crosta"
+    what_changes: "Baked in clay under a crust of beaten egg."
+    country: "Spain"
+    region: "Elche, Aspe and Orihuela"
+    source: pa-22-aniorte-costra-2022
+    locator: "como plato emblemático en localidades como Aspe, Elche y Orihuela, entre otras poblaciones, se lleva a cabo en un perol de barro. … se completa cubriendo este con huevo batido."
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "baked in clay under a crust of egg"
+  - key: f-forn
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "Arròs al forn"
+    what_changes: "A sister dish from the oven, with pork, sausages and potatoes, and no paella pan."
+    country: "Spain"
+    region: "Valencia"
+    source: pa-15-avl-dnv-paella
+    locator: "Plat fet amb arròs, carn de porc, botifarra, llonganissa, creïlles i altres ingredients, que es cou al forn."
+    divergence_axes:
+      geographic_granularity: "region"
+      cooking_method: "baked in the oven"
+  - key: f-fideua
+    kind: preparation
+    sequence: 7
+    dimension: regional_style
+    label: "Fideuà"
+    what_changes: "The same idea with short noodles instead of rice."
+    country: "Spain"
+    region: "Gandia and the Valencian coast"
+    source: pa-24-rosello-gimenez-2017
+    locator: "La Fideuà se elabora como la Paella, pero sus ingredientes son los fideos, el pescado y el marisco fresco"
+    divergence_axes:
+      geographic_granularity: "region"
+      protein_grain_nut: "noodles instead of rice"
+  - key: f-oran
+    kind: preparation
+    sequence: 8
+    dimension: regional_style
+    label: "Paella of Oran"
+    what_changes: "Brought by settlers from Valencia and Alicante; made without pork after independence."
+    country: "Algeria"
+    region: "Oran"
+    source: pa-29-duhart-medina-2023-zenodo
+    locator: "a true transplant of Valencian culture occurred in Oran region, French Algeria. … the cultural context created by the victory of FLN excluded pork products of the local paella ingredient list."
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "no pork"
+  - key: f-valenciana-mexico
+    kind: preparation
+    sequence: 9
+    dimension: regional_style
+    label: "Arroz a la valenciana"
+    what_changes: "An older label. The Mexican dish of 1845 has chicken and roasted chillies."
+    country: "Mexico"
+    source: pa-02-mexico-1845
+    locator: "se echan unos chiles poblanos 6 toma- chiles asados y pelados … luego que es- té cocido el arroz se le mezclan racio- nes de pollo"
+    divergence_axes:
+      geographic_granularity: "country"
+      protein_grain_nut: "chicken, with roasted chillies"

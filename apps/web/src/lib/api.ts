@@ -1503,6 +1503,19 @@ export function getAdminDish(
   );
 }
 
+/** Publish a draft. Moderators and administrators only; the API records it. */
+export function publishDish(
+  slug: string,
+  comment: string,
+): Promise<{ dish: { id: string; slug: string; status: string } }> {
+  return request(`/api/dishes/${encodeURIComponent(slug)}/publish`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ comment }),
+    credentials: "include",
+  });
+}
+
 // ─── Admin dish media (Phase 5 — admin editor expansion) ──────────────────
 //
 // Wraps the existing public media endpoints (POST /api/media/upload,
