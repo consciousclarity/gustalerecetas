@@ -28,6 +28,7 @@ import {
   LATE_PAGE_FAMILY_SLUG,
   resolveGustaleDomain,
 } from "./collect-dish-families.mjs";
+import { internalLeakIn } from "./internal-leaks.mjs";
 import {
   addDishHref,
   isPrimaryNavActive,
@@ -1593,15 +1594,8 @@ check(
 // this check would fire on every page. The check therefore only
 // fires on a tag-shaped token that is NOT a known HTML tag -- which
 // is what a placeholder is.
-const FORBIDDEN_INTERNAL_TERMS = [
-  "origin_geo_id",
-  "historical_emergence",
-  "legacy_value",
-  "dish_cuisines",
-  "DISCOVERY DATA",
-  "legacy_origin_geo_id",
-  "legacy_dish_cuisines",
-];
+// The words, and the one place where one of them is allowed, are in
+// internal-leaks.mjs, so that they can be tested without a build.
 
 // The tags a real page is allowed to contain. Anything else in
 // <angle-brackets> is a placeholder that was never filled in.
@@ -1806,12 +1800,8 @@ const CJK_STYLE_RE = new RegExp(
 const FULL_CJK_LINK_RE = /<link\b[^>]*href=["']\/fonts\/noto-cjk\.css["']/i;
 for (const page of allPages) {
   const relPath = page.path.replace(DIST, "dist/");
-  for (const term of FORBIDDEN_INTERNAL_TERMS) {
-    if (page.html.includes(term)) {
-      internalLeaks.push(`${relPath} contains "${term}"`);
-      break;
-    }
-  }
+  const leak = internalLeakIn(page.html);
+  if (leak) internalLeaks.push(`${relPath} contains "${leak}"`);
   const placeholders = placeholdersIn(page.html);
   if (placeholders.length > 0) {
     placeholderLeaks.push(
