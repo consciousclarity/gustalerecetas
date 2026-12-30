@@ -602,6 +602,18 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-286-texts-about-the-source.sql ────────────────────────────────
+#
+# Four Indonesian pages stop talking about "the cited source": eight sentence
+# rows and four columns, all UPDATE, one source and six citations; "19
+# change(s)". It needs gus-282 on live before. Measured on a throwaway database
+# that holds these rows as the public API shows them on 2026-12-30. NOT measured
+# on a copy of live: that is the dry run of the apply procedure.
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  sources +1
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  citations +6
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  description_sentences +0
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  dishes +0
+
 # ── gus-285-history-with-a-source.sql ─────────────────────────────────
 #
 # Three pages say how sure their history is: six sentence rows and four
