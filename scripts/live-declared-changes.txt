@@ -691,6 +691,18 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-287-pages-with-more-to-say.sql ────────────────────────────────
+#
+# Eight pages get a text of their own: two sentence rows and ten columns, all
+# UPDATE, seven sources and sixteen citations; "35 change(s)". It needs gus-282
+# and gus-283, which are on live. Measured on a throwaway database that holds
+# these rows as the public API shows them on 2026-12-30. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+6790379bfe7d1ff084cd4bcc9cab8d7a484b50f45ee39cf292e1ad483d7b82d5  sources +7
+6790379bfe7d1ff084cd4bcc9cab8d7a484b50f45ee39cf292e1ad483d7b82d5  citations +16
+6790379bfe7d1ff084cd4bcc9cab8d7a484b50f45ee39cf292e1ad483d7b82d5  description_sentences +0
+6790379bfe7d1ff084cd4bcc9cab8d7a484b50f45ee39cf292e1ad483d7b82d5  dishes +0
+
 # ── gus-286-texts-about-the-source.sql ────────────────────────────────
 #
 # Four Indonesian pages stop talking about "the cited source": eight sentence
