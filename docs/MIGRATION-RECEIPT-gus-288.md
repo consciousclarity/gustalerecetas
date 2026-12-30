@@ -67,22 +67,35 @@ same day.
 - `scripts/check-live-ledger.py` against live (loopback transport):
   **PASSED**.
 
-## Production check
+## Production check (two parts: the API now, the public page after the rebuild)
 
-- The eight pages carry the new texts, read back over public HTTPS:
-  butter-chicken ("Butter chicken is also called murgh makhani…"),
-  bouillabaisse ("The name comes from Provençal…"), american-fried-rice
-  ("…the novelist Sureepan Maneewat…"), fried-rice ("The best-known kind
-  carries the name of a city, Yangzhou…"), ikan-bakar ("…the state
-  cookbook Mustikarasa of 1967…"), bubur-ayam ("Bubur ayam is rice
-  porridge with shredded chicken…"), sogan-dolma ("…A Croatian news site
-  says that the dish comes from Turkey…") and es-doger ("…The website
-  Good News From Indonesia…"). Each payload lists its sources.
-- The reader-text leak gate on live (loopback, read-only): clean,
-  `GUS_READER_TEXT_LEAK_PROOFS: 1 passed, 0 failed`.
+1. The API, right after the apply. `GET https://api.gustale.com/api/dishes/<slug>`
+   reads live and already showed the new texts: butter-chicken ("Butter
+   chicken is also called murgh makhani…"), bouillabaisse ("The name comes
+   from Provençal…"), american-fried-rice ("…the novelist Sureepan
+   Manewat…"), fried-rice ("The best-known kind carries the name of a city,
+   Yangzhou…"), ikan-bakar ("…the state cookbook Mustikarasa of 1967…"),
+   bubur-ayam ("Bubur ayam is rice porridge with shredded chicken…"),
+   sogan-dolma ("Sogan is the Turkish word for onion…") and es-doger ("…The
+   website Good News From Indonesia…"). Each payload lists its sources.
+   The reader-text leak gate on live (loopback, read-only): clean,
+   `GUS_READER_TEXT_LEAK_PROOFS: 1 passed, 0 failed`.
+2. The public pages, after the rebuild tick. The rebuild timer
+   (`gustale-rebuild-web.timer`) fired at 2026-12-30 19:57:10 WITA and the
+   unit ended `Result=success`, `ExecMainStatus=0`; the state file moved to
+   `lastRunAt=2026-12-30T11:59:54Z` with `buildSha=6b521f2b`. The served
+   pages were re-read AFTER that tick and now carry the new text:
+   `https://gustale.com/dishes/sogan-dolma` contains "Turkish word for
+   onion" and `https://gustale.com/dishes/butter-chicken` contains "no
+   onion paste"; their `Last-Modified` is 2026-12-30 11:58:37 GMT. Before
+   the tick the same pages still served the build of 11:36:54 GMT — the
+   deploy of the merge commit, with the old text — which is why this
+   section is written after the tick and not before.
 
 ## Housekeeping
 
-- The job's own disposable database on 127.0.0.1:5544 (`gus-288_dry`) is
-  left in place and is waiting for the owner's go to be dropped: the
-  standing rule of 2026-12-30 is that nothing is deleted without it.
+- The job's own disposable database on 127.0.0.1:5544 (`gus-288_dry`) was
+  dropped by its exact name once the job was applied and checked on live
+  (2026-12-30 19:57 WITA): the name was confirmed and the port asserted on
+  the SAME connection as the drop, and the instance was left holding only
+  `postgres`, `template0` and `template1`. Nothing else was dropped.
