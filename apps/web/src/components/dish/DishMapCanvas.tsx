@@ -25,8 +25,7 @@
  *     circle: a circle is the origin's mark, and the shape carries
  *     the difference without a legend.
  *
- *   * The ORIGIN PIN, only when the record documents the origin. One
- *     pin, one place, and only when `originPin` is not null.
+ *   * The PINS, only for a town or a region that a source names.
  *
  * THE FALLBACK COPY IS EXACT
  * ---------------------------
@@ -84,7 +83,7 @@ const MAP_LOAD_TIMEOUT_MS = 12_000;
 export interface DishMapCanvasProps {
   places: MapPlace[];
   venues: MapVenue[];
-  originPin: { name: string; lat: number; lng: number } | null;
+  pins: { name: string; lat: number; lng: number }[];
   loadingText: string;
   fallbackText: string;
 }
@@ -99,7 +98,7 @@ interface Bounds {
 function boundsOf(
   places: MapPlace[],
   venues: MapVenue[],
-  originPin: { lat: number; lng: number } | null,
+  pins: { lat: number; lng: number }[],
 ): Bounds | null {
   const lats: number[] = [];
   const lngs: number[] = [];
@@ -111,9 +110,9 @@ function boundsOf(
     if (typeof venue.lat === "number") lats.push(venue.lat);
     if (typeof venue.lng === "number") lngs.push(venue.lng);
   }
-  if (originPin) {
-    lats.push(originPin.lat);
-    lngs.push(originPin.lng);
+  for (const pin of pins) {
+    lats.push(pin.lat);
+    lngs.push(pin.lng);
   }
   if (lats.length === 0) return null;
   return {
@@ -168,7 +167,7 @@ const OSM_RASTER_STYLE = {
 export default function DishMapCanvas({
   places,
   venues,
-  originPin,
+  pins,
   loadingText,
   fallbackText,
 }: DishMapCanvasProps) {
@@ -258,7 +257,7 @@ export default function DishMapCanvas({
         );
         const shapeBox = shapesBounds(countryShapes);
 
-        const pointBounds = boundsOf(places, venues, originPin);
+        const pointBounds = boundsOf(places, venues, pins);
         const bounds =
           shapeBox && pointBounds
             ? {
@@ -502,29 +501,26 @@ export default function DishMapCanvas({
           }
 
           /*
-             THE ORIGIN PIN, ONLY WHEN THE RECORD DOCUMENTS IT.
+             THE PIN, ONLY FOR A TOWN OR A REGION A SOURCE NAMES.
 
              The legacy origin value is DISCOVERY data -- a Wikidata
-             lookup, not a checked historical claim -- so it gets no
-             pin unless the page passes one. The pin is a TEAL RING
-             with an ink centre, so it reads as the one mark on the
-             map that is a point rather than an area.
+             lookup, not a checked historical claim -- so it never gets
+             a pin. The pin is a TEAL RING with an ink centre, so it
+             reads as a point rather than an area.
           */
-          if (originPin) {
+          if (pins.length > 0) {
             instance.addSource("origin", {
               type: "geojson",
               data: {
                 type: "FeatureCollection",
-                features: [
-                  {
-                    type: "Feature",
-                    geometry: {
-                      type: "Point",
-                      coordinates: [originPin.lng, originPin.lat],
-                    },
-                    properties: { name: originPin.name },
+                features: pins.map((pin) => ({
+                  type: "Feature" as const,
+                  geometry: {
+                    type: "Point" as const,
+                    coordinates: [pin.lng, pin.lat],
                   },
-                ],
+                  properties: { name: pin.name },
+                })),
               },
             });
             instance.addLayer({

@@ -11,8 +11,8 @@
  * -------------------------
  *
  *   "**Map:** associated places teal (an area at the source's
- *   precision), venues small ink squares, one origin pin only when the
- *   origin is Documented, `cooperativeGestures`, "Skip the map" link,
+ *   precision), venues small ink squares, a pin only for a town or region
+ *   a source names, `cooperativeGestures`, "Skip the map" link,
  *   OSM credit; on WebGL failure the text "The map couldn't load.
  *   Every place is listed beside it.""
  *
@@ -100,12 +100,14 @@ export interface DishMapProps {
   /** The venues, drawn as ink squares. */
   venues: MapVenue[];
   /**
-   * The origin pin — rendered ONLY when this is true.
+   * The pins: a town or a region that a source names, and nothing else.
    *
-   * The origin's own value in the legacy data is DISCOVERY data, so
-   * it does not get a pin unless the record documents it.
+   * The dish's stored origin point is DISCOVERY data, so it never gets
+   * a pin. `mapMarksFor` (lib/placePins.ts) decides.
    */
-  originPin: { name: string; lat: number; lng: number } | null;
+  pins: { name: string; lat: number; lng: number }[];
+  /** The line under the map: what the pin rests on, or "Country only". */
+  note?: string | null;
   /** The dish's name, for the region's accessible name. */
   dishName: string;
   /** The "Skip the map" link's target — the place list. */
@@ -156,7 +158,8 @@ export function isAreaPlace(entityType: string | null | undefined): boolean {
 export default function DishMap({
   places,
   venues,
-  originPin,
+  pins,
+  note,
   dishName,
   listId,
   fallbackText,
@@ -171,9 +174,7 @@ export default function DishMap({
     (venue) => typeof venue.lat === "number" && typeof venue.lng === "number",
   );
   const hasAnything =
-    drawablePlaces.length > 0 ||
-    drawableVenues.length > 0 ||
-    originPin !== null;
+    drawablePlaces.length > 0 || drawableVenues.length > 0 || pins.length > 0;
 
   if (!hasAnything) {
     return (
@@ -183,7 +184,7 @@ export default function DishMap({
     );
   }
 
-  return (
+  const frame = (
     <div className="dp-map__frame">
       {/*
         THE "SKIP THE MAP" LINK COMES FIRST.
@@ -205,7 +206,7 @@ export default function DishMap({
         <DishMapCanvas
           places={drawablePlaces}
           venues={drawableVenues}
-          originPin={originPin}
+          pins={pins}
           loadingText={loadingText}
           fallbackText={fallbackText}
         />
@@ -227,5 +228,12 @@ export default function DishMap({
         </div>
       ) : null}
     </div>
+  );
+
+  return (
+    <>
+      {frame}
+      {note ? <p className="dp-map__precision">{note}</p> : null}
+    </>
   );
 }

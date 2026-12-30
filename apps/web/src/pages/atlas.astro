@@ -1,4 +1,6 @@
 ---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import AtlasEraRibbon from "../components/AtlasEraRibbon";
 import AtlasLiveFilter from "../components/AtlasLiveFilter";
 import AtlasMapIsland from "../components/AtlasMapIsland";
@@ -58,6 +60,7 @@ import {
 import { buildAbort } from "../lib/buildFailure";
 import type { DiffusionGraph } from "../lib/diffusion-graph";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
+import { countryOfPoint, pinPoint } from "../lib/placePins";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/atlas.css";
@@ -103,12 +106,44 @@ try {
 }
 
 let variationPins: MapVariationPin[] = [];
+/** The ISO code of each mapped dish's country, by dish slug. */
+const countryByDish = new Map<string, string>();
 try {
   const mapResponse = await getMapDishes({ limit: 200 });
   variationPins = mapResponse.variationPins ?? [];
+  for (const dish of mapResponse.dishes ?? []) {
+    if (dish.region?.isoCode) countryByDish.set(dish.slug, dish.region.isoCode);
+  }
 } catch {
   variationPins = [];
 }
+
+/*
+   WHERE EACH PLACE'S MARK STANDS (lib/placePins.ts).
+
+   A country at its label point, a region at its own centre -- never at
+   the point of one of its dishes.
+*/
+places = places.map((place) => {
+  const point = pinPoint(place);
+  return { ...place, lat: point?.lat ?? null, lng: point?.lng ?? null };
+});
+
+// THE COUNTRY OF EACH DATED RECORD, so a country's card names the
+// journeys inside its borders and not those near its middle.
+const countryShapes = JSON.parse(
+  readFileSync(join(process.cwd(), "public/data/countries.json"), "utf-8"),
+);
+const placedGraph: DiffusionGraph = {
+  ...diffusionGraph,
+  beats: diffusionGraph.beats.map((beat) => ({
+    ...beat,
+    countryIso:
+      beat.lat !== null && beat.lng !== null
+        ? countryOfPoint(beat.lat, beat.lng, countryShapes.features)
+        : null,
+  })),
+};
 
 /*
    THE MOVEMENTS THE MAP CAN DRAW.
@@ -136,12 +171,14 @@ const movements = connections
       name: connection.from.name,
       lat: connection.from.lat as number,
       lng: connection.from.lng as number,
+      countryIso: countryByDish.get(connection.from.slug) ?? null,
     },
     to: {
       slug: connection.to.slug,
       name: connection.to.name,
       lat: connection.to.lat as number,
       lng: connection.to.lng as number,
+      countryIso: countryByDish.get(connection.to.slug) ?? null,
     },
   }));
 
@@ -416,7 +453,7 @@ const layerCounts: Record<string, number> = {
             places={mappable}
             movements={movements}
             variationPins={variationPins}
-            diffusionGraph={diffusionGraph}
+            diffusionGraph={placedGraph}
             layers={["associated", "venues", "movements", "variations"]}
             loadingText={ATLAS_MAP_LOADING}
             fallbackText={ATLAS_MAP_FALLBACK}
@@ -446,7 +483,7 @@ const layerCounts: Record<string, number> = {
               places={places}
               variationPins={variationPins}
               movements={movements}
-              diffusionGraph={diffusionGraph}
+              diffusionGraph={placedGraph}
               heading={ATLAS_CARD_HEADING}
               emptyText={ATLAS_CARD_EMPTY}
             />

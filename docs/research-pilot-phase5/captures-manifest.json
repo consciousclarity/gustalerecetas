@@ -981,6 +981,139 @@
       "sha256": "b1a84f2234f27db6a398e8164187eb6a4f1cd2291ac85fea217e800a29b90a9b",
       "bytes": 10469
     },
+    "kurume-ramen-captures/kr-01-welcome-kurume.txt": {
+      "url": "https://welcome-kurume.com/enjoys/gourmet/foods_01.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "17f4a14aad14bbcb21d7842f32db382c6c44216127ae097b599f1dc5738e666a",
+      "bytes": 4725
+    },
+    "kurume-ramen-captures/kr-02-crossroad-fukuoka.txt": {
+      "url": "https://www.crossroadfukuoka.jp/feature/noodles",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "19e775128d37abb068b3ba22127cd858f8614c9821d6734252de622982743de9",
+      "bytes": 16502
+    },
+    "kurume-ramen-captures/kr-04-kbc-kurume.txt": {
+      "url": "https://kbc.co.jp/wish/article/1403/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "5adf0c9440beaa113c0825c16bd10f8a80d954f7fd9903f75ed7ee193f9cc71d",
+      "bytes": 13889
+    },
+    "kurume-ramen-captures/kr-05-ndl-reference.txt": {
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000363344&page=ref_view",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "2849de480a38b725d237034527f7aed58148c7bd42c329fe6643de900b49acd4",
+      "bytes": 5033
+    },
+    "kurume-ramen-captures/kr-07-kurume-kouiki.txt": {
+      "url": "https://kurume-kouiki.jp/gourmet/g_article/909/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "fa77d457efe732a606a4b4864cfc3b9fd726c82702c70083418274e0f0058f2c",
+      "bytes": 2299
+    },
+    "kurume-ramen-captures/kr-08-crossroad-en.txt": {
+      "url": "https://crossroadfukuoka.jp/en/articles/noodles",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "516235dffde5febeb533621df612da37a4c2e425a6d8c57135d9204fb2f3e716",
+      "bytes": 11623
+    },
+    "kurume-ramen-captures/kr-12-bunka-list-06.txt": {
+      "url": "https://www.bunka.go.jp/seisaku/shokubunka/foodculture/hyakunenfood/jirei/list_area06.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "d22744684b85cc7acd5eb6050f8ddc8bcfd9205bf3e80eed07b6d267d9cb1b06",
+      "bytes": 66876
+    },
+    "kurume-ramen-captures/kr-13-ijyu2018.txt": {
+      "url": "https://fukuoka-ijyu.jp/2018/07/03/tsure41",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "64372102881bb87668e13e759bfd7992864f069629d440d406e285a73163e6ee",
+      "bytes": 10000
+    },
+    "kurume-ramen-captures/kr-14-nisshoku.txt": {
+      "url": "https://news.nissyoku.co.jp/restaurant/grs-177-0006",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "3ca710b696ea88de17e3f44e9fc349a9f7e2e05dc8ee5a8be8c0fa1775872186",
+      "bytes": 10866
+    },
+    "kurume-ramen-captures/kr-15-nishinippon2014.txt": {
+      "url": "https://www.nishinippon.co.jp/item/157070",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "5e0bf5ec648ffc75f4ebe3cdc0800311e48f934ea3589f0dad473e4fde619367",
+      "bytes": 4772
+    },
+    "kurume-ramen-captures/kr-16-jstage-nskkk-2026.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/nskkk/73/6/73_NSKKK-D-25-00049/_article",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "6bcc2125abaa1d92a00a5f151cce0f265fbf18f7d861b041ce78e0ca210159a0",
+      "bytes": 4508
+    },
+    "kurume-ramen-captures/kr-17-akashi-okuyama2003.txt": {
+      "url": "https://www.akashi.co.jp/book/b64779.html",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "753ecb2c81fa6b9d6f76f933ecb5d3bc5f05e80e3104fa13b3d9e8edea3a9183",
+      "bytes": 4608
+    },
+    "kurume-ramen-captures/kr-19-saga-ramen-history.txt": {
+      "url": "https://saga-ramen.jp/history/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "f934bb7d25cb696990046d0654aeaae0fb148b34d95d5cb5cf8c2230c04c7784",
+      "bytes": 11174
+    },
+    "kurume-ramen-captures/kr-24-tamana-city-ramen.txt": {
+      "url": "https://www.city.tamana.lg.jp/q/aview/418/3562.html",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "0c5f1822094a0658411c9b2609c5047b3a657688db8c9d7b6a66f2892822bcd2",
+      "bytes": 3965
+    },
+    "kurume-ramen-captures/kr-25-jst-news-archaeon.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/nskkk/advpub/0/advpub_NSKKK-D-25-00049/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "76b2d65bccc07484ffc1a1d93c19a2116ff22f66d3b7d1d5306650778e30d1a8",
+      "bytes": 6316
+    },
+    "kurume-ramen-captures/kr-27-ndl-hara-page.txt": {
+      "url": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000141177&page=ref_view",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "e247705690ee3571e6c72bd15dbd06a93e87a92f5ab2a109cfcfcfb56eabcd95",
+      "bytes": 4205
+    },
+    "kurume-ramen-captures/kr-28-jstage-aamjsfst-2025.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/aamjsfst/72/0/72_291/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "733dc7ecf0740a22025142b4e01441b564209632ffaf38a2125e10c70f998ec0",
+      "bytes": 7529
+    },
+    "kurume-ramen-captures/kr-28b-jstage-2025.txt": {
+      "url": "https://www.jstage.jst.go.jp/article/aamjsfst/72/0/72_292/_article/-char/ja/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "928883b8a6451f096587bfc3210d91d49e964c2bc70ff0dd228a1cbad0e5dc82",
+      "bytes": 7749
+    },
+    "kurume-ramen-captures/kr-29-kotobank-shinasoba.txt": {
+      "url": "https://kotobank.jp/word/%E6%94%AF%E9%82%A3%E3%81%9D%E3%81%B0-1332403",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "668a600de8ac39872f0e08dfaa9ce9f2a032bfac2e4a865311ddca2ef3806f3a",
+      "bytes": 2510
+    },
     "laksa-captures/s01-jkkn-laksa-penang.txt": {
       "url": "https://pemetaanbudaya.jkkn.gov.my/en/senibudaya/detail/910",
       "retrieved": "2026-12-03",
@@ -1275,6 +1408,230 @@
       "sha256": "e24b0f522de4bf1b05ba74fa96a00e8d6224473241809c1c9d1a1b2fae05e5c1",
       "bytes": 1917
     },
+    "paella-captures/pa-01-baretti-1770.txt": {
+      "url": "https://archive.org/details/journeyfromlondo02bare",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3f5b53e07f361f3cc5a5410c402283c4878d496e1bce48a61d6e1c584afd766d",
+      "bytes": 1154
+    },
+    "paella-captures/pa-02-mexico-1845.txt": {
+      "url": "https://archive.org/details/bub_gb_NdQqAAAAYAAJ",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "bd78f98c8662091d660bbf70cdd1697591656bdc77593b24b8a6b93d166cadae",
+      "bytes": 2602
+    },
+    "paella-captures/pa-03-nunez-1857.txt": {
+      "url": "https://archive.org/details/inauguraciondel00arcegoog",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "ac7764ff849426feb767ef098df3c566ed6a4dcd8f09fac3552089ff0ac965a5",
+      "bytes": 1353
+    },
+    "paella-captures/pa-04-perez-1859.txt": {
+      "url": "https://archive.org/details/losvalencianospi00vale",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a78a043943f4e0743a989791b9c08cbbc8a6d3a09908d19edf185fbffeff7856",
+      "bytes": 6494
+    },
+    "paella-captures/pa-05-thebussem-1888.txt": {
+      "url": "https://archive.org/details/lamesamodernacar00theb",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3fe9e7c9bad429995ee0cb759f8abb9e48adbaaa1a4b05cebd15ecb15c34f1b8",
+      "bytes": 1907
+    },
+    "paella-captures/pa-06-muro-1894.txt": {
+      "url": "https://archive.org/details/elpracticntrat00muro",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "231c691bea6072d56ac8eb0b3daf771d7a620f3989652c11989abb4a301d8753",
+      "bytes": 5401
+    },
+    "paella-captures/pa-07-chile-1896.txt": {
+      "url": "https://archive.org/details/novsimomanuald00sant",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c26dacea384a4313eb114124e6bcaf9125c58d0c15d282f524ec2448ab75c8ba",
+      "bytes": 1703
+    },
+    "paella-captures/pa-08-blasco-1919.txt": {
+      "url": "https://archive.org/details/canasybarronovel00blas",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "6fa3843d0e5630527cefb8dcaa81cc91309100693261051860ce1a0c4d12a62c",
+      "bytes": 1590
+    },
+    "paella-captures/pa-09-escoffier-1903-fr.txt": {
+      "url": "https://archive.org/details/b21525912",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c5c987c0b7d58a31fdec5900ad6b48291fe0386cb923d78dc7d33ae7e117423a",
+      "bytes": 1196
+    },
+    "paella-captures/pa-10-guatemala-1922.txt": {
+      "url": "https://archive.org/details/consejosprcti00lpezguate",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "aedb3d0ad87f6d1fa62dfa36c42bc644ef3678a41d1a5ac2c741a0196eb611a4",
+      "bytes": 2961
+    },
+    "paella-captures/pa-11-cuba-1980.txt": {
+      "url": "https://archive.org/details/cocina-al-minuto-nitza-villapol",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8c565c8f260452ccce3ed05db6ae9619cd2de689a1db8ec79fb887708257b647",
+      "bytes": 814
+    },
+    "paella-captures/pa-12-dogv-176-2021.txt": {
+      "url": "https://dogv.gva.es/datos/2021/11/09/pdf/2021_11298.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "340e281c51f65ac18380a495e621b419566987a7c679717a9072ca8db7548c6f",
+      "bytes": 4333
+    },
+    "paella-captures/pa-13-boe-2022-4133.txt": {
+      "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2022-4133",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3b862683d6e44bd87bec3217dae64de956d143f2a49e56a388a825a652e551ab",
+      "bytes": 1712
+    },
+    "paella-captures/pa-14-rae-dle-paella.txt": {
+      "url": "https://dle.rae.es/paella",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "59d9c9449efcc1b3ea6a4cc62fecf90c706f045db2053d2c210953c12468205b",
+      "bytes": 1456
+    },
+    "paella-captures/pa-15-avl-dnv-paella.txt": {
+      "url": "https://www.avl.gva.es/lexicval/xhtml/dnv.xhtml?paraula=paella",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "1fd31d4ba41b4f8235d0faf73ac1227d2a7e7bc58c669c5af3ed247533ae81b6",
+      "bytes": 1425
+    },
+    "paella-captures/pa-16-asale-damer-neg.txt": {
+      "url": "https://www.asale.org/damer/paella",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "73f630948317f4e51dbc6a019dc22e9f744a1fa3a0927fb27e24aed0ceaf019c",
+      "bytes": 573
+    },
+    "paella-captures/pa-17-ijwt-2017.txt": {
+      "url": "https://institucional.us.es/revistas/IJWT/Vol.4N.7/3.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "638a36e289eb05cc13c9d3d71168f2c979a3434117a73c2e1711ea86316254ca",
+      "bytes": 2487
+    },
+    "paella-captures/pa-18-duhart-2005.txt": {
+      "url": "https://www.lemangeur-ocha.com/texte/la-paella-domestiquee-reflexions-sur-lentree-en-cuisine-dun-plat-venu-des-champs/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8b8933c79d9ebc7c93868a271d191f7f9a579074c54e86efa85f7a9f5c3768f5",
+      "bytes": 1209
+    },
+    "paella-captures/pa-19-revista-ph-2023.txt": {
+      "url": "https://www.iaph.es/revistaph/index.php/revistaph/article/view/5320",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "62bdf291e62952d9d0088861e256ba0af6410bad8ac022d93c37100ec8d8c45a",
+      "bytes": 2104
+    },
+    "paella-captures/pa-20-vilanova-1906-ca.txt": {
+      "url": "https://archive.org/details/pobretsyalegrets00vilauoft",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "2f369d1a1503c4cdd01605562773ef5b433eabbe67972f9f96d08cf8a24db084",
+      "bytes": 1102
+    },
+    "paella-captures/pa-21-pla-fuster-2014-ca.txt": {
+      "url": "https://roderic.uv.es/handle/10550/90324",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "51c04d98892440a9e07e919103203a4c0bdc818ae983a2f7f1506ceff68fa198",
+      "bytes": 1322
+    },
+    "paella-captures/pa-22-aniorte-costra-2022.txt": {
+      "url": "https://riunet.upv.es/handle/10251/184759",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "127d2c463886515e69db5ee5bd9d6fca84ee31a0ba95c6a4656382b9771f6417",
+      "bytes": 1865
+    },
+    "paella-captures/pa-23-ramon-bic-2020.txt": {
+      "url": "https://riunet.upv.es/handle/10251/160798",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "bc43a270e995db74f5b84c2128fd6083aa4803b14854b8b68dd301e7428c7c7e",
+      "bytes": 1158
+    },
+    "paella-captures/pa-24-rosello-gimenez-2017.txt": {
+      "url": "https://roderic.uv.es/handle/10550/64758",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "2221091a339b36cbf71f938b241157423ea5de2da0a4fe69adabd8e07b632139",
+      "bytes": 1394
+    },
+    "paella-captures/pa-25-piqueras-herrera-2015.txt": {
+      "url": "https://roderic.uv.es/handle/10550/69256",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1ad20c92da0eab1e81c0bce5848190267b97a9569b1a691f23ebe524edb42c5a",
+      "bytes": 880
+    },
+    "paella-captures/pa-26-gorriti-1890-neg.txt": {
+      "url": "https://archive.org/details/cocina-eclectica-juana-manuela-gorriti",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "8fd060a24fa4ab248678eb699e3fdee474d2c0ba38c53e6a957089d3d09ae343",
+      "bytes": 727
+    },
+    "paella-captures/pa-27-delpher-nl-1938-1941.txt": {
+      "url": "http://resolver.kb.nl/resolve?urn=MMKB12:000164091:mpeg21:a00073:ocr",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "7198b6f4fcc37db1f7b4d38ef0159e12fcb2e9e373aeac49ff31ecd6321d839b",
+      "bytes": 1097
+    },
+    "paella-captures/pa-28-asturias-pmc11587236.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11587236/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "89eef0a53104849620272b29736dda58c3dba40c44b5a009bd24ff9bd5e6f449",
+      "bytes": 575
+    },
+    "paella-captures/pa-29-duhart-medina-2023-zenodo.txt": {
+      "url": "https://zenodo.org/records/10594113",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1ce944670f1a042eef717ebe57d4f5d5297456e65e9fab5f392495a2b9b13849",
+      "bytes": 11860
+    },
+    "paella-captures/pa-30-duhart-medina-2008-zenodo-ca.txt": {
+      "url": "https://zenodo.org/records/2547402",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1bdeb123ce68ea6be012f4b4231a3584146814ad76e30fd4694ff0ce10795add",
+      "bytes": 5684
+    },
+    "paella-captures/pa-31-dubois-1872-fr.txt": {
+      "url": "https://archive.org/details/cuisinedetousle00dubogoog",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "72a1e7bb0ecae677021e33646b2e877380ec31e42d1c510ffc7096534d048eb2",
+      "bytes": 2692
+    },
+    "paella-captures/pa-32-hubbell-2013-portal.txt": {
+      "url": "https://epress.lib.uts.edu.au/journals/index.php/portal/article/download/2991/3674",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1c3798f1c09f450e0b3a91f4edf4e128d78818df58e5dd1b08f432de7c71133f",
+      "bytes": 1576
+    },
     "paella-valenciana-captures/boe-decreto-176-2021.txt": {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-4133",
       "retrieved": "2026-12-16",
@@ -1288,6 +1645,27 @@
       "first_committed": "2026-12-16",
       "sha256": "617c89ca8a244470a14cae28e549f8189573bcc4a8cc74123bdc0a56fc889f22",
       "bytes": 8184
+    },
+    "paella-valenciana-captures/pv-01.txt": {
+      "url": "https://archive.org/details/losvalencianospi00vale",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "c29cede895b9394cb379d4f22368900d0bcc4265244d0591f6dd5d4f0289dc30",
+      "bytes": 1486
+    },
+    "paella-valenciana-captures/pv-02.txt": {
+      "url": "https://archive.org/details/inauguraciondel00arcegoog",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "d2db6de6698c167083546da834a4e8da012d9fa593ca28ac2f82e0f0098e5e67",
+      "bytes": 1196
+    },
+    "paella-valenciana-captures/pv-03.txt": {
+      "url": "https://archive.org/details/elpracticntrat00muro",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "e663ec9ebd1b5a543e4bf1e6958f5396dd1fe899c3a2258938d6409536fb5fc4",
+      "bytes": 1629
     },
     "paella-valenciana-captures/spaininfo-paella.txt": {
       "url": "https://www.spain.info/en/recipe/paella/",
@@ -1513,6 +1891,342 @@
       "sha256": "36415a6f09d17acc612237a82b2f23b96035e370b6aea6a3810c81dc5a142c33",
       "bytes": 6487
     },
+    "pizza-captures/pz-01-cajetanus-997.txt": {
+      "url": "https://archive.org/details/00073451bsb",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "56c77012b88381484b67772b322b410fecc3f8b3dbbb75a3f9368a485bfc8719",
+      "bytes": 2568
+    },
+    "pizza-captures/pz-02-cavalcanti-1847.txt": {
+      "url": "https://archive.org/details/b29295397",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "6b49680cb684af00bd872d76fa3f3b4d9f9e72e8ae9ef08d2a0e2b6ffda8425b",
+      "bytes": 2779
+    },
+    "pizza-captures/pz-03-rocco-1858.txt": {
+      "url": "https://archive.org/details/rcin.org.pl.WA248_143354_F-24166-2_neapol2_o_116709",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "2720f087bcb3d664358e7b697e060bf4e9bc6355e5101b42bf6067b8439da4c7",
+      "bytes": 9504
+    },
+    "pizza-captures/pz-04-serao-1884.txt": {
+      "url": "https://archive.org/details/ilventredinapoli00serauoft",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "2acc56e7bd7fc55131c026de22363f179d822aab2e592d61f0b0f835e500d063",
+      "bytes": 2510
+    },
+    "pizza-captures/pz-05-artusi-1891.txt": {
+      "url": "https://archive.org/details/artusi-1891",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "74c779a0b36c2f6df014aad225c19468e205f48cf8745ef55912bf9dd157e444",
+      "bytes": 1711
+    },
+    "pizza-captures/pz-06-tci-1931.txt": {
+      "url": "https://archive.org/details/guida-tci-1931",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "82511b11ae9b7012293cc9618b25aef73f87ca83184d004d78372b3467831e56",
+      "bytes": 4225
+    },
+    "pizza-captures/pz-07-radiocorriere-1955.txt": {
+      "url": "https://archive.org/details/Radiocorriere-1955-16",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "ae1f8fe0a0975e6d14168c4c9d2131a3ad9b236199a3478aafd0222c9e80c27b",
+      "bytes": 584
+    },
+    "pizza-captures/pz-08-delpher-1953.txt": {
+      "url": "http://resolver.kb.nl/resolve?urn=MMSAK01:164712008:mpeg21:a00077:ocr",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "106e538bd621515ec77d9d60a2084a1be7445dcc9d7f8f1fed02b4c7b8fc3db8",
+      "bytes": 7420
+    },
+    "pizza-captures/pz-09-scappi-1570-neg.txt": {
+      "url": "https://archive.org/details/operavenetiascap00scap",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "913ca1e1682472af64cc14afd4a9054418235dc6ec6d5a32b2dc9051fb62ad9e",
+      "bytes": 1042
+    },
+    "pizza-captures/pz-10-corrado-1786-neg.txt": {
+      "url": "https://archive.org/details/b21532497",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a2052c8a9e269abc41368a31275b58e28f2c7e6ca01e0615041db5e166f36cf2",
+      "bytes": 556
+    },
+    "pizza-captures/pz-11-unesco-ich-2017.txt": {
+      "url": "https://ich.unesco.org/en/RL/art-of-neapolitan-pizzaiuolo-00722",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "1e70d51849147a9420df83dd607fe5a5f5c74478f4a8d20b6860d2ad35683aa8",
+      "bytes": 3261
+    },
+    "pizza-captures/pz-12-avpn-2024.txt": {
+      "url": "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf",
+      "retrieved": "2026-12-16",
+      "first_committed": null,
+      "sha256": "a4523bf3e65435b5db6c76c126c740b0825e5e8c7ce7f005af90f4ad89dc363c",
+      "bytes": 38160
+    },
+    "pizza-captures/pz-13-apr-2023.txt": {
+      "url": "https://associazionepizzaromana.com/disciplinare/",
+      "retrieved": "2026-12-16",
+      "first_committed": null,
+      "sha256": "bfcb8386cbfe4626d51ed62dc5c478c4eeae1511becc4525e9ba863d52eadd78",
+      "bytes": 9585
+    },
+    "pizza-captures/pz-14-treccani.txt": {
+      "url": "https://www.treccani.it/vocabolario/pizza/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c195f31f3d0547f6de7b83eb2c9978bf8bb4fe8b66bcd84b4087ea4b5ec748dc",
+      "bytes": 6302
+    },
+    "pizza-captures/pz-15-cnrtl-pizza.txt": {
+      "url": "https://www.cnrtl.fr/definition/pizza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "311240d25f8a3a20d68460eea4633df5a9385695d47b7088a0624f65582cc54b",
+      "bytes": 2460
+    },
+    "pizza-captures/pz-16-rae-asale.txt": {
+      "url": "https://dle.rae.es/pizza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "bd7e751525cdd556ea8987b11d3e545a95923bec22556940d9b1fa9f59a69a32",
+      "bytes": 1581
+    },
+    "pizza-captures/pz-17-dwds-pizza.txt": {
+      "url": "https://www.dwds.de/wb/etymwb/Pizza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "51667730dbde3db5129b44fb9e6d40c76a7788852f53240dd0480d85fc2621df",
+      "bytes": 774
+    },
+    "pizza-captures/pz-18-priberam-pizza.txt": {
+      "url": "https://dicionario.priberam.org/pizza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "04bd2011ef98e4bfbc063db75e94015eef548b43e429d717cf96bae72e2705b0",
+      "bytes": 854
+    },
+    "pizza-captures/pz-19-tdk-pizza.txt": {
+      "url": "https://sozluk.gov.tr/gts?ara=pizza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "b31ce853862089267af12953ad316da14d3ab93dc812e6de88dbb8819bbe6df7",
+      "bytes": 1451
+    },
+    "pizza-captures/pz-20-dexonline-pizza.txt": {
+      "url": "https://dexonline.ro/definitie/pizza/json",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "0d51799afba38876b53e5dea35d247c1822883039c065786a5682733c969e557",
+      "bytes": 1018
+    },
+    "pizza-captures/pz-21-fran-pica.txt": {
+      "url": "https://fran.si/iskanje?Query=pica",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "5320b90e8877bae9c7e86df23f1ac93ddbddccaffe4f9d61435808e62a277a64",
+      "bytes": 922
+    },
+    "pizza-captures/pz-22-kbbi-piza.txt": {
+      "url": "https://kbbi.kemendikdasmen.go.id/entri/piza",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "7fbe584bb78657dc79bc5008391b466e21023694b8e8cb2dbac00537b8444665",
+      "bytes": 590
+    },
+    "pizza-captures/pz-23-falciano-2023.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9957212/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "21b24a763fe1b25ce103d1d2c3480b77e8dffc0f5e41a1cac1dcaf5b92d4e81d",
+      "bytes": 3836
+    },
+    "pizza-captures/pz-24-piscopo-2024.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10814738/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "66cf07abfe76cd9230d8fc4df5e639d4b18d777aa874b7b53c0c4068998b0f6b",
+      "bytes": 3455
+    },
+    "pizza-captures/pz-25-dini-2021.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8004925/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "5ce82cfe6f4d714faf20f1ce374b433080a48471bf108efeb8aa832bbae37d5b",
+      "bytes": 3043
+    },
+    "pizza-captures/pz-26-colliers-1953.txt": {
+      "url": "https://archive.org/details/1-colliers-v-131-n-10-1953-03-07-0065",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1ba74dd0e6d76394e7989f9337956a0ae7f9d84ea993d13e79c8a71255ba24cf",
+      "bytes": 7816
+    },
+    "pizza-captures/pz-27-ceccarini-2011.txt": {
+      "url": "https://www.educationaboutasia.org/article/id/1033/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "eb1120ca9d7df06d971d501c0b7c719d84f08da2f29132cde53bd8cc40a780d0",
+      "bytes": 14710
+    },
+    "pizza-captures/pz-28-sakamoto-epstein-2011.txt": {
+      "url": "https://apjjf.org/2011/9/44/rumi-sakamoto/3629/article",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a7d548cade8d15b0b5f660bb3d5a7eadb1edb00f434e908d6d38895434fbb557",
+      "bytes": 12257
+    },
+    "pizza-captures/pz-29-doha-pizza.txt": {
+      "url": "https://www.dohadictionary.org/dictionary/%D8%A8%D9%90%D9%8A%D8%AA%D9%92%D8%B2%D9%8E%D8%A7",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "f20bcfaacf7dc2f0cb0c5380c8d60a4c790d95bcc902de7cc3b958aa8588123e",
+      "bytes": 1739
+    },
+    "pizza-captures/pz-30-pizzakyogikai-timeline.txt": {
+      "url": "https://pizzakyogikai.gr.jp/pizza-timeline",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "f38cb7be269b7fc51dce98055df67dbb442f1b256bbf40f9aacc244efaf8efb7",
+      "bytes": 4047
+    },
+    "pizza-captures/pz-31-manhas-india-2024.txt": {
+      "url": "https://www.mdpi.com/2673-5768/5/3/34",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "23632d11ba01e5cf86979bac11f710f43ddef9567a61d6b41f98c1dfba94f17f",
+      "bytes": 3019
+    },
+    "pizza-captures/pz-32-regas-2021-53-spring.txt": {
+      "url": "https://pizzahistorybook.com/2021/09/30/who-owned-the-pizzeria-at-53-spring-street/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "da7038a4236b87953084ca54c6ed68eebd74c554b15d6e42d2ab4765bdaf607a",
+      "bytes": 8270
+    },
+    "pizza-captures/pz-33-regas-2019-gennaro.txt": {
+      "url": "https://pizzahistorybook.com/2019/02/05/who-was-gennaro-lombardi/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "7612fa0b053b4c4ebbe22d14408c48eedfda33fa3180ee8cc16c67c26dab8fa8",
+      "bytes": 2440
+    },
+    "pizza-captures/pz-34-smithsonian-2019.txt": {
+      "url": "https://www.smithsonianmag.com/smart-news/father-american-pizza-not-who-we-thought-it-was-180971454/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "57afd09f95e544ec7a86495fbf5af606ec7b0934befad424356cabcd3e283878",
+      "bytes": 6030
+    },
+    "pizza-captures/pz-35-culhist-2021.txt": {
+      "url": "https://culinaryhistorians.org/thoughts-on-the-origins-of-pizzerias-in-america-and-chicago/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "60bbc22f08151fabeba805a6562becc0fd7fdfec12c18efacc4b1772b03ac2b7",
+      "bytes": 4077
+    },
+    "pizza-captures/pz-36-mattozzi-2020-lavoce.txt": {
+      "url": "https://lavocedinewyork.com/food/cucina-italiana/2020/04/23/effetto-cornavirus-a-napoli-e-il-divieto-di-pizza-storia-medica-di-un-cibo-sicuro/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "3c9bd77bb67b511259dc40e57e6d4a2b64c925984adf2dd0f02fac34bdd44a2f",
+      "bytes": 7754
+    },
+    "pizza-captures/pz-37-spence-2018.txt": {
+      "url": "https://ora.ox.ac.uk/objects/uuid:a7902946-1e7a-4035-9898-5db2bf5ae6c0/files/m3126e575b7c7546b4522ecb6c81a121e",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "7dad943a39013eb582ca09e122669e38e8843d817932d77e0a804288a9d884b4",
+      "bytes": 1792
+    },
+    "pizza-captures/pz-38-guardian-2017-panopoulos.txt": {
+      "url": "https://www.theguardian.com/lifeandstyle/2017/jun/10/sam-panapoulos-inventor-of-hawaiian-pizza-dies-aged-83",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a92c7c9c2913f165ca001a318449a928ff30d85a3c68deafc8bab076b478ee27",
+      "bytes": 6023
+    },
+    "pizza-captures/pz-39-riksdagen-2016-kebabpizza.txt": {
+      "url": "https://www.riksdagen.se/sv/dokument-lagar/dokument/motion/kebabpizzans-dag-som-arlig-temadag_H402339/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "0f08767f8734f771a8b6288c136fe778467898e70199c1427377a7eae1166cc6",
+      "bytes": 5455
+    },
+    "pizza-captures/pz-40-guardian-2018-boizot.txt": {
+      "url": "https://www.theguardian.com/business/2018/dec/06/peter-boizot-obituary",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "dc556980e4e4526f8447412b5524b7c781a38a5916e490dd45bdfc6a0b097b63",
+      "bytes": 8847
+    },
+    "pizza-captures/pz-41-de-iacovo-hajek-2025.txt": {
+      "url": "https://riviste.unimi.it/index.php/promoitals/article/download/30472/25407",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "5319306f98e6a6592b1d6e62636410d2eaf17841dab7af830f49b6d8874d6a93",
+      "bytes": 2246
+    },
+    "pizza-captures/pz-42-triantafyllidis-greek.txt": {
+      "url": "https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CF%80%CE%AF%CF%84%CF%83%CE%B1&dq=",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "821b0c2236760c4348995e5b113b9400d9371ba88d51ee15b6325dbaa2ee64e2",
+      "bytes": 1604
+    },
+    "pizza-captures/pz-43-fjalorthi-albanian.txt": {
+      "url": "https://fjalorthi.com/pic%C3%AB",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "1d0d97e2dff0a8e15c1ef9b18483662e9ef1ed0c6f26eda102572026988ca19c",
+      "bytes": 732
+    },
+    "pizza-captures/pz-44-gramota-russian.txt": {
+      "url": "https://gramota.ru/poisk?query=%D0%BF%D0%B8%D1%86%D1%86%D0%B0&mode=slovari",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "c2e7f5828caf349fd85104e2f50ed1c958b061a6a2e5ad8ecd6e740cdab8e484",
+      "bytes": 3792
+    },
+    "pizza-captures/pz-45-grigoryeva-ni-2022.txt": {
+      "url": "https://journal.asu.ru/pm/article/download/9897/9083",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "d83fc0c8b4cd319aea20b4d3e999f4cffae04e60b16ce3e40364c9ce2235d5e8",
+      "bytes": 3742
+    },
+    "pizza-captures/pz-46-ironside-2023-extract.txt": {
+      "url": "https://doi.org/10.30965/18763316-12340049",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "0c26cf65b20d88c6bdf31fc58867fb1e8c3e95e9e6ae7d0c4ac70148f0f6f765",
+      "bytes": 1948
+    },
+    "pizza-captures/pz-47-nowak-2014-extract.txt": {
+      "url": "https://doi.org/10.2752/175174414X13828682779249",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "984d9b97fda8707adeb2ee93ac92c76330a494ebbad151a09cf7468266d30ef4",
+      "bytes": 942
+    },
+    "pizza-captures/pz-48-lucias-1957.txt": {
+      "url": "https://lucias.com.au/",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "fa3d191d586350b9b6f867927f9d122ff7d56dc5aa6ce7ecedeb65864abdd37e",
+      "bytes": 735
+    },
     "pizza-margherita-captures/associazione-pizza-romana-disciplinare.txt": {
       "url": "https://associazionepizzaromana.com/disciplinare/",
       "retrieved": "2026-12-16",
@@ -1533,6 +2247,55 @@
       "first_committed": "2026-12-16",
       "sha256": "d71a722b5a416586a90e75d4992720ee9504c5efdca8ee52155dd99b11e76ddd",
       "bytes": 2787
+    },
+    "pizza-margherita-captures/pz-01.txt": {
+      "url": "https://archive.org/details/rcin.org.pl.WA248_143354_F-24166-2_neapol2_o_116709",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "2720f087bcb3d664358e7b697e060bf4e9bc6355e5101b42bf6067b8439da4c7",
+      "bytes": 9504
+    },
+    "pizza-margherita-captures/pz-02.txt": {
+      "url": "https://archive.org/details/ilventredinapoli00serauoft",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "020a5398413b87c167d6118cdc1c2bb1a124a9a1407895e65cec6eb75ba87081",
+      "bytes": 2952
+    },
+    "pizza-margherita-captures/pz-03.txt": {
+      "url": "https://listserv.linguistlist.org/pipermail/ads-l/2004-July/039644.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "79e3f986962e18bd0e8819f0e9d6e52ec13181b7053173b272fad1d59da94610",
+      "bytes": 850
+    },
+    "pizza-margherita-captures/pz-04.txt": {
+      "url": "https://www.scottspizzatours.com/blog/the-real-story-of-pizza-margherita/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "7a8469b292b38117afd177b4006ac47a0d2ea5f632bf3864430a83adf56a1357",
+      "bytes": 984
+    },
+    "pizza-margherita-captures/pz-05.txt": {
+      "url": "https://www.nationalgeographic.com/history/history-magazine/article/pizza-margherita-may-be-fit-for-a-queen-but-was-it-named-after-one",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "0fa606296e9cb8051824910420d781a12a30b56be78dfad9181590e936b41f8c",
+      "bytes": 756
+    },
+    "pizza-margherita-captures/pz-06.txt": {
+      "url": "https://en.pizzadixit.com/the-real-history-of-margherita-pizza/",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "3ec72ee6d412ce49125cc286c9607fbeac672ce1256aa05047c43f10c1c013c9",
+      "bytes": 807
+    },
+    "pizza-margherita-captures/pz-07.txt": {
+      "url": "https://listserv.linguistlist.org/pipermail/ads-l/2000-June/007292.html",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "434c88a3a42b51480330d2c18cb05f42a8ab3b82f527cd81b047878d03e210b6",
+      "bytes": 504
     },
     "pizza-margherita-captures/smithsonian-naples-pizza-culture.txt": {
       "url": "https://www.smithsonianmag.com/travel/naples-pizza-original-fast-food-180976992/",
@@ -1876,6 +2639,272 @@
       "first_committed": "2026-12-19",
       "sha256": "bb35921eae8b058f8d6adc101caa2744eaeba8b4b9ebf7213abd497cad8ecce9",
       "bytes": 2712
+    },
+    "soto-captures/so-01-batavia-1884-07-26.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:110614702:mpeg21:a0036",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "501093ca31fa9785e93c56c3a0b6f36aa7de07698a6e39388cb0589473871130",
+      "bytes": 1217
+    },
+    "soto-captures/so-02-javabode-1893-03-29.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010506766:mpeg21:a0037",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "034be3cbfd6bcf00f10d6f4680a3624a95bfc3c66bb217b96830e0371f241d46",
+      "bytes": 1844
+    },
+    "soto-captures/so-03-sumatra-1899-02-25.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011188603:mpeg21:a0005",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "bc440f55eda476872d31ea91797084509602f2b785875505b8bf9b25dd98cc2f",
+      "bytes": 1917
+    },
+    "soto-captures/so-04-batavia-1902-08-21.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011033381:mpeg21:a0001",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "67f37fbbd471216a53b4341c90cd949d8e8f9dfd1c9701b7620c54c6b3f95b58",
+      "bytes": 738
+    },
+    "soto-captures/so-05-batavia-1903-02-12.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011034327:mpeg21:a0059",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "331aa11686aed71e93ec2abcef1a9d51723309aceae33700cfedf54ae85c62f6",
+      "bytes": 1854
+    },
+    "soto-captures/so-06-de-expres-1914-04-16.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB19:000555083:mpeg21:a00001",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "224b1686e9ce8eed86982198b2ef38a4477b8db9bb21200da08308f17d09c359",
+      "bytes": 479
+    },
+    "soto-captures/so-07-soto-madoera-1928-1929.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011072461:mpeg21:a0071",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "3b2f39ff00f36668462c75b7fef40e171dcaebdb250030041056d8b472faad81",
+      "bytes": 2379
+    },
+    "soto-captures/so-08-locomotief-1930-10-14.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB23:001729079:mpeg21:a00026",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "385706e15f3cc4b0bd4d31fd0d76928283e667e6355c90300407f8c1af5d1d1f",
+      "bytes": 1628
+    },
+    "soto-captures/so-09-soto-mie-1933-1934.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011073335:mpeg21:a0111",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "382f9a755eaa591796cf01d23b1db626f220be28c6a92922e3e3ccf110dd08ed",
+      "bytes": 5410
+    },
+    "soto-captures/so-10-indische-courant-1934-06-13.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010993567:mpeg21:a0074",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "344cdf4c001c7bdf2a6d6cd9b4afc40c7bb7887376c70b392a4848d3323c8f6e",
+      "bytes": 1900
+    },
+    "soto-captures/so-11-de-koerier-1935-05-18.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=MMKB19:000401114:mpeg21:a00062",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "1380bc625b137e05f753c91b05fbe0644e4b1dc1161d6e37cae5a0e1676a87d9",
+      "bytes": 911
+    },
+    "soto-captures/so-12-vrije-pers-1952-04-23.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:011208746:mpeg21:a0084",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c87c162e26dcb836fbb0f10bbb90811ff6acf5690f73c8e70067ae4363fe9fe0",
+      "bytes": 1528
+    },
+    "soto-captures/so-13-suriname-curacao-saoto-1963-1987.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:010502201:mpeg21:a0015",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "4cf1097d30de67f0253bc32190d3abc444e589c90bc2058adefa49b223bb7ac9",
+      "bytes": 3294
+    },
+    "soto-captures/so-14-mustikarasa-1967.txt": {
+      "url": "https://archive.org/details/Mustikarasa/page/n360",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "e5420dbc50688ad4897256d9a7bfefa937c90c7a1f631ba535f247ee321bc535",
+      "bytes": 5566
+    },
+    "soto-captures/so-15-budiyanto-wardhani-2013.txt": {
+      "url": "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "558f4bb26d227bef2b59599d14abfc62949b1440f089bccc168d93a7a606c0f9",
+      "bytes": 3803
+    },
+    "soto-captures/so-16-bromokusumo-2013.txt": {
+      "url": "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "93ed581e004e0157c400154e71d70199fae97f4f701a13289fb6b05091c009ad",
+      "bytes": 1446
+    },
+    "soto-captures/so-17-canrea-2023.txt": {
+      "url": "https://doi.org/10.20956/canrea.v6i1.680",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "938af7ed859af10affc71628f0c529d1eb8e68218468f80b2045c00880792cba",
+      "bytes": 5017
+    },
+    "soto-captures/so-18-pariwisata-coto-2023.txt": {
+      "url": "https://doi.org/10.36441/pariwisata.v5i2.1421",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8edff721c2c232083f6458c24ef7c5638930cf80570c4edee09126c791b81aa7",
+      "bytes": 1926
+    },
+    "soto-captures/so-19-suriname-snds-2022.txt": {
+      "url": "https://ojs.uph.edu/index.php/SNDS/article/view/6028",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "5f4268c77badacfdff59eb7e65286bfa5b0e680434e99e5559f40b2e04a94feb",
+      "bytes": 1400
+    },
+    "soto-captures/so-20-sonobudoyo-yogyakarta.txt": {
+      "url": "https://sonobudoyo.jogjaprov.go.id/en/tulisan/read/semangkuk-soto--sepiring-pecel--dan-jejak-dunia-di-meja-jawa",
+      "retrieved": "2026-12-24",
+      "first_committed": null,
+      "sha256": "f1fbddd97640ae08dee3bbdf28e2d123f830c0ab030c052b439edba190de3c65",
+      "bytes": 3599
+    },
+    "soto-captures/so-21-kbbi-vi-soto.txt": {
+      "url": "https://kbbi.kemendikdasmen.go.id/entri/soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a70a0f42b0b4d6277b356c45be064835f33387351b7b843252e79e82401fe32e",
+      "bytes": 1214
+    },
+    "soto-captures/so-22-prpm-dbp-soto.txt": {
+      "url": "https://prpm.dbp.gov.my/cari1?keyword=soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "f3c944aa0b7289acc8a84e3d1072cc72ad16e6a3d0696784a3a702284601413f",
+      "bytes": 894
+    },
+    "soto-captures/so-23-etymologiebank-neg.txt": {
+      "url": "https://etymologiebank.nl/trefwoord/soto",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "c0b73fd5470ac700787099cae0d36c9f60a99f4534283e3a623d83318e902e20",
+      "bytes": 413
+    },
+    "soto-captures/so-24-netherlands-1948-1954.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ABCDDD:010870441:mpeg21:a0066",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "9348c6f259374240abaa284403733af28b7e8ee8f8a7cbb043f17a1b822d31ae",
+      "bytes": 1572
+    },
+    "soto-captures/so-25-suriname-de-west-1949-08-31.txt": {
+      "url": "https://resolver.kb.nl/resolve?urn=ddd:110637275:mpeg21:a0013",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "ee7dcd497b870c2f1c419c87ed0914c1d630f767d3561ea4e0eaa017fe9a5d08",
+      "bytes": 1555
+    },
+    "soto-captures/so-26-banjar-kembara-2023.txt": {
+      "url": "https://doi.org/10.22219/kembara.v9i1.23157",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "a5b5cb88a14372f4cfb8a39bd60e0c60d9589bc623848f9a43e7c71e27f6ffbf",
+      "bytes": 2206
+    },
+    "soto-captures/so-27-medan-apsmi-2022.txt": {
+      "url": "https://doi.org/10.36279/apsmi.v6i2.110",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "2fb35ae19a90a2dfd20318a472fe3627df417301916103d8cf1522191d36ee2b",
+      "bytes": 2178
+    },
+    "soto-captures/so-28-betawi-tangkar-jkip-2025.txt": {
+      "url": "https://doi.org/10.25157/j-kip.v6i3.20076",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "8a402939e9f4771fef526475d2ef8e692bf4796ab677cc05bc6be97a81ae22f8",
+      "bytes": 1549
+    },
+    "soto-captures/so-29-sroto-agrointek-2023.txt": {
+      "url": "https://doi.org/10.21107/agrointek.v17i4.14178",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "79db6004a0d0d5effa58883b312c79e0676d9c182cd8a5b01eb40a1ec292cac0",
+      "bytes": 1882
+    },
+    "soto-captures/so-30-singapore-foods-2021.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8304763/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "94e09329d27639480405e63280a6ddc9ea0a555027017c011fd87a6f25b7e996",
+      "bytes": 1547
+    },
+    "soto-captures/so-31-singapore-fsn-2016.txt": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4867766/",
+      "retrieved": "2026-12-26",
+      "first_committed": null,
+      "sha256": "7f79d70d60a5f4b8964e778254b7e2ea15cc382b547da118439aa8f437772522",
+      "bytes": 1992
+    },
+    "soto-captures/so-32-centhini-kamajaya-1985-1991.txt": {
+      "url": "https://www.sastra.org/kisah-cerita-dan-kronikal/serat-centhini/957-centhini-kamajaya-1985-91-761-jilid-02-pupuh-143-158",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "585f643f626e46cd5c2f4df7cfe0dd09e891c23318bde3e1695c8a2a3586708f",
+      "bytes": 4144
+    },
+    "soto-captures/so-33-sunjata-2014-centhini.txt": {
+      "url": "https://pustaka.taratsa.id/download/2896/pdf/2896.pdf",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "ad71e428d4cda22e0cf92f18f3803c378faa6acce136cb4a64437071004be91e",
+      "bytes": 2433
+    },
+    "soto-captures/so-34-gericke-roorda-1847-1875.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/1209-javaansch-nederduitsch-woordenboek-gericke-en-roorda-1847-16-bagian-08-sa",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "486e6d695808ca1acdb0ad3a5cc81adff50e89dc239928659b9cb04dba43fd3d",
+      "bytes": 2557
+    },
+    "soto-captures/so-35-gericke-roorda-1901.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/3101-javaansch-nederlandsch-handwoordenboek-gericke-en-roorda-1901-918-bagian-16-sa-saka",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a1f9ae557d7231d8c169fdf872b851dbe64607ad2ae18674cc860acc44c92f3d",
+      "bytes": 1830
+    },
+    "soto-captures/so-36-poerwadarminta-1939.txt": {
+      "url": "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/803-bausastra-jawa-poerwadarminta-1939-75-bagian-23-s",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "a9882171a7fa12ab29831e586b5b0e4608254af3d2e2b3cee1d8aff13b2d0177",
+      "bytes": 996
+    },
+    "soto-captures/so-37-kompas-2018-national-food.txt": {
+      "url": "https://travel.kompas.com/read/2018/04/10/171000627/kemenpar-tetapkan-5-makanan-nasional-indonesia-ini-daftarnya",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "16cdcf3860ec422b3ad2a6bc53ad0bbc4122fbd2bad68f9b7a64afddde8ab7c6",
+      "bytes": 2278
+    },
+    "soto-captures/so-38-yudhistira-fatmawati-2020-abstract.txt": {
+      "url": "https://doi.org/10.1186/s42779-020-00067-z",
+      "retrieved": "2026-12-27",
+      "first_committed": null,
+      "sha256": "58418602ea5d7365abba460934983c5588ab360a2d0acc8230c6abb90aae21b8",
+      "bytes": 1687
     },
     "tacos-al-pastor-captures/cdmx-benito-juarez-pastor.txt": {
       "url": "https://mexicocity.cdmx.gob.mx/e/delicias-chilangas/benito-juarez-consentida-del-taco-de-pastor-los-mariscos-y-un-deleite-yucateco/?lang=en",

@@ -133,6 +133,11 @@ def sha256_of(path: str) -> str:
 # arroz-con-pollo -- were here from PR #540 until their applies on
 # 2026-12-19, for the same reason.
 #
+# THE TURKISH MUSAKKA AND THE BATCHES 13 AND 14 -- musakka-turkish,
+# ayam-pansuh, baba-ganoush, babi-guling, bakso, banh-mi and
+# boeuf-bourguignon -- were here until their applies on 2026-12-29 and
+# 2026-12-30, for the same reason.
+#
 # THE LIST IS NOT EMPTY WHILE A BATCH IS IN FLIGHT. Thirty-six bundle
 # files have been applied to live -- thirty-six bundle files, forty
 # ledger rows -- and the 0-delta guarantee -- "a published bundle gained
@@ -151,16 +156,11 @@ def sha256_of(path: str) -> str:
 # its first apply, and nothing else.
 NOT_PUBLISHED_BUNDLES = frozenset(
     {
-        # ── Batch 13: bound before its apply, published after it ────────
-        "ayam-pansuh.depth.yaml",
-        "baba-ganoush.depth.yaml",
-        "babi-guling.depth.yaml",
-        # ── Turkish musakka: bound before its apply, published after it ─────
-        "musakka-turkish.depth.yaml",
-        # ── Batch 14: bound before its apply, published after it ────────
-        "bakso.depth.yaml",
-        "banh-mi.depth.yaml",
-        "boeuf-bourguignon.depth.yaml",
+        # ── Four approved pages (#699): bound before their applies ─────
+        "kurume-ramen.depth.yaml",
+        "pizza.depth.yaml",
+        "soto.depth.yaml",
+        "paella.depth.yaml",
     }
 )
 
