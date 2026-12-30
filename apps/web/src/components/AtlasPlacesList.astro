@@ -78,23 +78,31 @@ const { places, heading, emptyText } = Astro.props;
         const labelText = EVIDENCE_LABELS[label];
         return (
           <li class="atlas-place" data-atlas-place={place.id}>
-            <span class="atlas-place__name">
-              {place.name}
-              {place.localName && (
-                <span class="atlas-place__local" lang={place.isoCode ?? undefined}>
-                  {place.localName}
-                </span>
-              )}
-            </span>
-            <span class="atlas-place__kind">{place.entityType}</span>
-            <span
-              class={`atlas-place__evidence evidence-label--${label}`}
+            <button
+              type="button"
+              class="atlas-place__button"
+              data-atlas-select-place={place.id}
+              aria-pressed="false"
             >
-              {labelText}
-            </span>
-            <span class="atlas-place__count">
-              {place.dishes === 1 ? "1 dish" : `${place.dishes} dishes`}
-            </span>
+              <span class="atlas-place__name">
+                {place.name}
+                {place.localName && (
+                  <span
+                    class="atlas-place__local"
+                    lang={place.isoCode ?? undefined}
+                  >
+                    {place.localName}
+                  </span>
+                )}
+              </span>
+              <span class="atlas-place__kind">{place.entityType}</span>
+              <span class={`atlas-place__evidence evidence-label--${label}`}>
+                {labelText}
+              </span>
+              <span class="atlas-place__count">
+                {place.dishes === 1 ? "1 dish" : `${place.dishes} dishes`}
+              </span>
+            </button>
           </li>
         );
       })

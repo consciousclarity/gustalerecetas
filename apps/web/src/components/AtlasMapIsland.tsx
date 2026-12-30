@@ -61,6 +61,10 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
+import {
+  atlasStateFromQuery,
+  resolveInitialAtlasLayers,
+} from "../lib/atlasLiveFilter";
 import type {
   AtlasLayer,
   AtlasPlace,
@@ -287,7 +291,13 @@ export default function AtlasMapIsland({
      MAP draws. The `layers` PROP is the starting set -- the server's
      -- and the switches change it from then on.
   */
-  const [layers, setLayers] = useState<AtlasLayer[]>(initialLayers);
+  const [layers, setLayers] = useState<AtlasLayer[]>(() =>
+    typeof location === "undefined"
+      ? initialLayers
+      : atlasStateFromQuery(location.search).layers,
+  );
+  const layersRef = useRef<AtlasLayer[]>(layers);
+  layersRef.current = layers;
   /*
      THE PLACES THE READER IS LOOKING AT.
 
@@ -722,10 +732,11 @@ export default function AtlasMapIsland({
             }
           };
 
-          visibility("associated", initialLayers.includes("associated"));
-          visibility("venues", initialLayers.includes("venues"));
-          visibility("movements", initialLayers.includes("movements"));
-          visibility("variations", initialLayers.includes("variations"));
+          const activeLayersAtLoad = layersRef.current;
+          visibility("associated", activeLayersAtLoad.includes("associated"));
+          visibility("venues", activeLayersAtLoad.includes("venues"));
+          visibility("movements", activeLayersAtLoad.includes("movements"));
+          visibility("variations", activeLayersAtLoad.includes("variations"));
 
           /*
              THE SELECTION.
@@ -968,21 +979,60 @@ export default function AtlasMapIsland({
     );
     if (switches.length === 0) return;
 
-    const onChange = () => {
-      const next: AtlasLayer[] = [];
+    const readSwitches = () =>
+      switches
+        .map((box) => {
+          const value = box.getAttribute("data-atlas-layer");
+          if (
+            value !== "associated" &&
+            value !== "venues" &&
+            value !== "movements" &&
+            value !== "variations"
+          ) {
+            return null;
+          }
+          return {
+            layer: value as AtlasLayer,
+            checked: box.checked,
+            defaultChecked: box.defaultChecked,
+          };
+        })
+        .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    // Preserve any layer switches the reader toggled before this
+    // `client:visible` island mounted; only sync checkboxes from the
+    // URL when the reader has not touched them yet.
+    const resolved = resolveInitialAtlasLayers(
+      typeof location === "undefined" ? "" : location.search,
+      readSwitches(),
+    );
+    if (resolved.shouldSyncCheckboxes) {
+      const wanted = new Set(resolved.layers);
       for (const box of switches) {
-        if (!box.checked) continue;
-        const value = box.getAttribute("data-atlas-layer");
-        if (
-          value === "associated" ||
-          value === "venues" ||
-          value === "movements" ||
-          value === "variations"
-        ) {
-          next.push(value);
+        const value = box.getAttribute("data-atlas-layer") as AtlasLayer | null;
+        if (value) {
+          const wantChecked = wanted.has(value);
+          if (box.checked !== wantChecked) box.checked = wantChecked;
         }
       }
+    }
+    setLayers(resolved.layers);
+    document.dispatchEvent(
+      new CustomEvent("atlas:layers-changed", {
+        detail: { layers: resolved.layers },
+      }),
+    );
+
+    const onChange = () => {
+      const next = readSwitches()
+        .filter((entry) => entry.checked)
+        .map((entry) => entry.layer);
       setLayers(next);
+      document.dispatchEvent(
+        new CustomEvent("atlas:layers-changed", {
+          detail: { layers: next },
+        }),
+      );
     };
 
     for (const box of switches) box.addEventListener("change", onChange);
