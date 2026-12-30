@@ -518,6 +518,19 @@ else
   fi
 fi
 
+# gus-289 is guarded on eight LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-289-eight-more-about-texts.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-289-eight-more-about-texts.sql (eight more texts with a source)"
+else
+  run_psql -f db/migrations/gus-289-eight-more-about-texts.sql 2>&1 | tee "$LOG_DIR/mgus289.log"
+  if ! grep -qE 'skipped cleanly|GUS289_EIGHT_MORE_ABOUT_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus289.log"; then
+    echo "::error::the gus-289 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-288 is guarded on eight LIVE row ids. CI's ephemeral database holds
 # none of them, so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-288-about-texts-with-a-source.sql"

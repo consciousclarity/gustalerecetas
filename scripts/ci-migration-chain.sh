@@ -658,6 +658,7 @@ MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS283=db/migrations/gus-283-places-with-a-source.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
+MIGRATION_GUS289=db/migrations/gus-289-eight-more-about-texts.sql
 MIGRATION_GUS288=db/migrations/gus-288-about-texts-with-a-source.sql
 MIGRATION_GUS287=db/migrations/gus-287-pages-with-more-to-say.sql
 MIGRATION_GUS286=db/migrations/gus-286-texts-about-the-source.sql
@@ -2172,6 +2173,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS264" >/tmp/mgus264.log 2>&1 \
   || { echo "FAILED: gus-264"; grep -E 'ERROR|NOTICE' /tmp/mgus264.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus264.log \
   || { echo "FAILED: gus-264 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-289 -- eight more texts with a source. Guarded on eight
+# LIVE row ids, so on this fixture database it must report that it skipped.
+echo "--- gus-289 eight more texts with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS289" >/tmp/mgus289.log 2>&1 \
+  || { echo "FAILED: gus-289"; grep -E 'ERROR|NOTICE' /tmp/mgus289.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS289_EIGHT_MORE_ABOUT_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus289.log \
+  || { echo "FAILED: gus-289 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-288 -- eight texts with a source. Guarded on eight
