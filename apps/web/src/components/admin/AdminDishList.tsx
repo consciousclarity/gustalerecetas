@@ -444,7 +444,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
             return (
               <a
                 key={d.id}
-                href={adminDishHref(d.slug, d.status)}
+                href={adminDishHref(d.slug)}
                 className="a-dishes-row"
               >
                 <div className="a-dishes-main">

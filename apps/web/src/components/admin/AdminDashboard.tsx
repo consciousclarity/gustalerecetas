@@ -524,7 +524,7 @@ export function AdminDashboard() {
                 <a
                   key={d.slug}
                   className="a-recent__row"
-                  href={adminDishHref(d.slug, d.status)}
+                  href={adminDishHref(d.slug)}
                 >
                   <span className="a-recent__name">{d.canonicalName}</span>
                   <span className="a-recent__origin">

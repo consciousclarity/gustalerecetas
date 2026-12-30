@@ -885,8 +885,8 @@ a.adm-health__card:hover {
   border-color: var(--ink);
 }
 
-/* ── the draft page: editor, picture, publish ── */
-.a-draft {
+/* ── one page for every dish: editor, picture, publish ── */
+.a-dishpage {
   display: grid;
   gap: 2rem;
   max-width: 880px;

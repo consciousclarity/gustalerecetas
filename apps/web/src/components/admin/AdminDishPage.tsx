@@ -5,13 +5,13 @@ import { AdminDishEditorLoader } from "./AdminDishEditorLoader";
 import { AdminIllustrationEditor } from "./AdminIllustrationEditor";
 
 /**
- * The editor for a dish that has no page of its own: a draft, an archived
- * dish, or one whose slug was just changed. See `lib/adminDishHref.ts`.
+ * The editor for any dish, by the slug in the address. See
+ * `lib/adminDishHref.ts`.
  *
  * The order on the page is the order of the work: the text, then the
- * picture, then "Publish".
+ * picture, then "Publish" for a dish that is still a draft.
  */
-export function AdminDraftPage() {
+export function AdminDishPage() {
   // null: not read yet. The server render has no address to read.
   const [slug, setSlug] = useState<string | null>(null);
   const [read, setRead] = useState(false);
@@ -33,7 +33,7 @@ export function AdminDraftPage() {
     return (
       <div className="a-empty a-empty--error">
         <h3>No dish was named</h3>
-        <p>Open a draft from the dish list.</p>
+        <p>Open a dish from the dish list.</p>
         <a className="a-btn a-btn--accent" href="/admin/dishes">
           Go to the dish list
         </a>
@@ -42,7 +42,7 @@ export function AdminDraftPage() {
   }
 
   return (
-    <div className="a-draft">
+    <div className="a-dishpage">
       <AdminDishEditorLoader slug={slug} apiBase="" />
       <AdminIllustrationEditor slug={slug} />
       <PublishPanel slug={slug} />
@@ -77,7 +77,7 @@ function PublishPanel({ slug }: { slug: string }) {
 
   if (!dish) return null;
 
-  if (step === "done" || dish.status === "published") {
+  if (step === "done") {
     return (
       <section className="a-publish" aria-labelledby="a-publish-title">
         <h2 id="a-publish-title">Published</h2>
@@ -96,7 +96,7 @@ function PublishPanel({ slug }: { slug: string }) {
     setStep("sending");
     setError("");
     try {
-      await publishDish(slug, "Published from the admin draft page");
+      await publishDish(slug, "Published from the admin dish page");
       setStep("done");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

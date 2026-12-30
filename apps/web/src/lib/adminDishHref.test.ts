@@ -1,32 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  adminDishHref,
-  adminDraftHref,
-  slugFromSearch,
-} from "./adminDishHref.ts";
+import { adminDishHref, slugFromSearch } from "./adminDishHref.ts";
 
 describe("adminDishHref", () => {
-  it("sends a published dish to its own page", () => {
+  it("is one page for every dish, whatever its state", () => {
+    // No status in the signature: a link that depends on it breaks the
+    // moment a draft is published, until the next build.
     assert.equal(
-      adminDishHref("pizza-margherita", "published"),
-      "/admin/dishes/pizza-margherita",
+      adminDishHref("kurume-ramen"),
+      "/admin/dish/?slug=kurume-ramen",
     );
-  });
-
-  it("sends a draft and an archived dish to the page that exists", () => {
-    for (const status of ["draft", "archived"]) {
-      assert.equal(
-        adminDishHref("kurume-ramen", status),
-        "/admin/draft/?slug=kurume-ramen",
-      );
-    }
+    assert.equal(adminDishHref.length, 1);
   });
 });
 
 describe("slugFromSearch", () => {
-  it("reads back what adminDraftHref wrote", () => {
-    const href = adminDraftHref("kurume-ramen");
+  it("reads back what adminDishHref wrote", () => {
+    const href = adminDishHref("kurume-ramen");
     assert.equal(slugFromSearch(href.slice(href.indexOf("?"))), "kurume-ramen");
   });
 
