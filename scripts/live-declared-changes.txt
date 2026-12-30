@@ -592,6 +592,16 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  dish_dish_techniques -1
 75d3920f86ef6af741659742eaaa31d80150b3c69045d171d1ff39bf2f611d2e  description_sentence_translations +0
 
+# ── gus-273-names-from-page-titles.sql ────────────────────────────────
+#
+# 14 names corrected in place, 28 names out, 16 marks "main name" moved,
+# five guessed ranges of years out; 24 dishes get a new updated_at.
+# Measured on a throwaway database that holds all names of the 100 live
+# dishes as the public API shows them on 2026-12-29. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
+962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
+
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #
 # The wrong first lines of the 2026-12-25 work order (job 2): seven
@@ -612,6 +622,15 @@ def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_se
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dishes +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  dish_dish_techniques +0
 def44c440bed6d8c039f3259d466ea508b0b80cf9d30fffad269db07545b6354  description_sentence_translations +0
+
+# ── gus-274-techniques-from-own-text.sql ──────────────────────────────
+#
+# 24 dishes: 32 techniques out, 17 in ("49 change(s)").
+# Measured on a throwaway database that holds the techniques of the 100 live
+# dishes as the public API shows them on 2026-12-29. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dish_dish_techniques -15
+e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dishes +0
 
 # ── gus-272-table-and-taste-sources.sql ───────────────────────────────
 #

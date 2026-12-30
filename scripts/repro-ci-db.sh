@@ -1336,11 +1336,31 @@ if ! grep -qE 'skipped cleanly|GUS263_WRONG_FIRST_LINES_PROOFS: [1-9][0-9]* pass
   fail=1
 fi
 
+# gus-273 -- the names from page titles. Every row is found by dish, language and name, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+step "gus-273 the names from page titles"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-273-names-from-page-titles.sql" > /tmp/repro_gus273.log 2>&1 \
+  || { echo "  FAILED: gus-273"; grep -E 'ERROR' /tmp/repro_gus273.log | head -8; fail=1; }
+if ! grep -qE 'GUS273_NAMES_FROM_PAGE_TITLES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus273.log; then
+  echo "  FAILED: the gus-273 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "0083 the search demand table"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0083_search_demand.sql" > /tmp/repro_0083.log 2>&1 \
   || { echo "  FAILED: 0083_search_demand"; grep -E 'ERROR' /tmp/repro_0083.log | head -8; fail=1; }
 if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0083.log; then
   echo "  FAILED: the 0083 proofs did not run."
+  fail=1
+fi
+
+# gus-274 -- the techniques from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+step "gus-274 the techniques from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-274-techniques-from-own-text.sql" > /tmp/repro_gus274.log 2>&1 \
+  || { echo "  FAILED: gus-274"; grep -E 'ERROR' /tmp/repro_gus274.log | head -8; fail=1; }
+if ! grep -qE 'GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus274.log; then
+  echo "  FAILED: the gus-274 migration reported nothing -- it did not run."
   fail=1
 fi
 

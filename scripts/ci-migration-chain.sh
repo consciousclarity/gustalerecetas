@@ -647,7 +647,9 @@ MIGRATION_GUS266=db/migrations/gus-266-arroz-places-ramen-note.sql
 MIGRATION_GUS262=db/migrations/gus-262-wrong-dish-names.sql
 MIGRATION_GUS264=db/migrations/gus-264-wrong-live-texts.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
+MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
 
 # In CI mode the Postgres client must be FOUND, not assumed. On a
@@ -2055,6 +2057,15 @@ grep -qE 'skipped cleanly|GUS263_WRONG_FIRST_LINES_PROOFS: [1-9][0-9]* passed, 0
   || { echo "FAILED: gus-263 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
+# gus-273 -- the names from page titles. Every row is found by dish, language and name, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+echo "--- gus-273 the names from page titles"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS273" >/tmp/mgus273.log 2>&1 \
+  || { echo "FAILED: gus-273"; grep -E 'ERROR|NOTICE' /tmp/mgus273.log | tail -12; fail=1; }
+grep -qE 'GUS273_NAMES_FROM_PAGE_TITLES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus273.log \
+  || { echo "FAILED: gus-273 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
 # 0083 -- the counted search words.
 echo "--- 0083 the search demand table"
 run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
@@ -2062,6 +2073,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# gus-274 -- the techniques from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+echo "--- gus-274 the techniques from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS274" >/tmp/mgus274.log 2>&1 \
+  || { echo "FAILED: gus-274"; grep -E 'ERROR|NOTICE' /tmp/mgus274.log | tail -12; fail=1; }
+grep -qE 'GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus274.log \
+  || { echo "FAILED: gus-274 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-272 -- the sources of side dishes and tastes. On this database it corrects the rows

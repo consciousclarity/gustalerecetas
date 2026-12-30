@@ -100,8 +100,6 @@ export const DISHES: SeedDish[] = [
     cuisineSlug: "french-cuisine",
     dishTypes: ["dessert"],
     wikipediaSlug: "Tarte_Tatin",
-    originDateEarliest: 1880,
-    originDateLatest: 1900,
   },
   {
     slug: "boeuf-bourguignon",
@@ -195,8 +193,6 @@ export const DISHES: SeedDish[] = [
     cuisineSlug: "thai-cuisine",
     dishTypes: ["stir-fry", "noodle-soup", "main-course"],
     wikipediaSlug: "Pad_Thai",
-    originDateEarliest: 1930,
-    originDateLatest: 1940,
   },
   {
     slug: "tom-yum",
@@ -223,8 +219,6 @@ export const DISHES: SeedDish[] = [
     cuisineSlug: "vietnamese-cuisine",
     dishTypes: ["noodle-soup", "main-course"],
     wikipediaSlug: "Ph%E1%BB%9F",
-    originDateEarliest: 1900,
-    originDateLatest: 1920,
   },
   {
     slug: "banh-mi",
@@ -238,8 +232,6 @@ export const DISHES: SeedDish[] = [
     cuisineSlug: "vietnamese-cuisine",
     dishTypes: ["sandwich", "main-course"],
     wikipediaSlug: "B%C3%A1nh_m%C3%AC",
-    originDateEarliest: 1890,
-    originDateLatest: 1910,
   },
   {
     slug: "hainanese-chicken-rice",
@@ -359,8 +351,6 @@ export const DISHES: SeedDish[] = [
     cuisineSlug: "british-cuisine",
     dishTypes: ["curry", "main-course"],
     wikipediaSlug: "Chicken_tikka_masala",
-    originDateEarliest: 1960,
-    originDateLatest: 1970,
   },
 
   // ─── Americas ──────────────────────────────────────────────────────────
