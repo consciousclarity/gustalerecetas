@@ -252,6 +252,10 @@ export function registerLineageRoutes(app: FastifyInstance): void {
         relationCount: sql<number>`COUNT(*)::int`.as("relationCount"),
       })
       .from(dishLineages)
+      // ONLY PUBLISHED DISHES COUNT, here and in every figure below. The
+      // route's page lists published dishes, and the two must agree.
+      .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
+      .where(eq(dishes.status, "published"))
       .groupBy(dishLineages.lineageId)
       .as("counts");
 
@@ -341,19 +345,27 @@ export function registerLineageRoutes(app: FastifyInstance): void {
     // ─── Aggregate stats for the hero ─────────────────────────────────
     const totalDishes = await db
       .select({ c: sql<number>`COUNT(DISTINCT ${dishLineages.dishId})::int` })
-      .from(dishLineages);
+      .from(dishLineages)
+      .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
+      .where(eq(dishes.status, "published"));
     const totalRelations = await db
       .select({ c: sql<number>`COUNT(*)::int` })
-      .from(dishLineages);
+      .from(dishLineages)
+      .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
+      .where(eq(dishes.status, "published"));
     const uncertainOrParallelCount = await db
       .select({ c: sql<number>`COUNT(*)::int` })
       .from(dishLineages)
+      .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
       .where(
-        inArray(dishLineages.confidenceLevel, [
-          "uncertain",
-          "parallel_evolution",
-          "possible",
-        ]),
+        and(
+          eq(dishes.status, "published"),
+          inArray(dishLineages.confidenceLevel, [
+            "uncertain",
+            "parallel_evolution",
+            "possible",
+          ]),
+        ),
       );
 
     // Collect unique values across all lineages for filter chips.
@@ -438,7 +450,16 @@ export function registerLineageRoutes(app: FastifyInstance): void {
         .from(dishLineages)
         .innerJoin(dishes, eq(dishes.id, dishLineages.dishId))
         .leftJoin(geoEntities, eq(geoEntities.id, dishes.originGeoId))
-        .where(eq(dishLineages.lineageId, lineage.id))
+        // ONLY PUBLISHED DISHES ARE STEPS. This route is public. Without
+        // the status it gave out the name and the text of drafts, and the
+        // route pages linked seven of them (jiaozi, momo, dolma, hummus...)
+        // to pages that do not exist.
+        .where(
+          and(
+            eq(dishLineages.lineageId, lineage.id),
+            eq(dishes.status, "published"),
+          ),
+        )
         .orderBy(sql`${dishLineages.sortOrder} DESC`, dishes.canonicalName);
 
       // Group edges by role so the UI can render "Early forms" /

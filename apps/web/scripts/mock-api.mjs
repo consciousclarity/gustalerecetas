@@ -909,17 +909,14 @@ function deriveCounts() {
        them (the same ranking the route's CASE expression uses).
      * Its FAMILIES come from the `atlas` block's family dimension,
        for the dishes associated with it.
-     * Its CENTROID comes from the `map` block: the dish's own
-       coordinates, for a dish in that place. That is the same thing
-       the route reads -- `geo_entities.centroid` -- because the
-       site's geography has a centroid per place and no territory
-       polygon, so the map draws an area at the place's centre either
-       way.
+     * Its CENTROID is NULL. The capture does not carry one, and the
+       route returns null for nearly every place too.
 
-   A place with no dish on the map has NO CENTROID, and the route
-   returns null lat/lng for it too. The list still carries it -- the
-   list is the record, and a place with no coordinates is still a
-   place with a name.
+   NEVER BORROW A DISH'S POINT HERE. This function did: the first mapped
+   dish of a place gave it its coordinates. The production build reads
+   this mock, so the live atlas pinned Spain, Cuba and Venezuela on Lima
+   and the United States on Hong Kong. The page puts each mark in its
+   place itself (`src/lib/placePins.ts`).
 */
 function deriveAtlasPlaces() {
   const placeList = PLACES?.places;
@@ -928,14 +925,6 @@ function deriveAtlasPlaces() {
   const atlasBlock = DATA.atlas ?? {};
   // THE NORMALISED `MAP` -- the same list, in either shape's data.
   const mapList = MAP;
-
-  // The dish coordinates, by dish slug.
-  const coordsByDish = new Map();
-  for (const dish of mapList) {
-    if (typeof dish?.lat === "number" && typeof dish?.lng === "number") {
-      coordsByDish.set(dish.slug, { lat: dish.lat, lng: dish.lng });
-    }
-  }
 
   // The evidence and families, per place, from the visible
   // associations.
@@ -1020,26 +1009,15 @@ function deriveAtlasPlaces() {
   const places = [];
   for (const place of placeList) {
     const row = byPlace.get(place.name);
-    // The centroid: the first mapped dish's coordinates for a dish
-    // associated with this place.
-    let lat = null;
-    let lng = null;
-    for (const dishSlug of row?.dishes ?? []) {
-      const coords = coordsByDish.get(dishSlug);
-      if (coords) {
-        lat = coords.lat;
-        lng = coords.lng;
-        break;
-      }
-    }
     places.push({
       id: place.slug,
       name: place.name,
       localName: place.localName ?? null,
       isoCode: place.isoCode ?? null,
       entityType: place.entityType ?? "country",
-      lat,
-      lng,
+      // No centroid in the capture, and never a dish's point instead.
+      lat: null,
+      lng: null,
       dishes: place.dishes ?? row?.dishes.size ?? 0,
       relationshipTypes: place.relationshipTypes ?? 0,
       evidence: EVIDENCE_BY_RANK[row?.rank ?? 1] ?? "unevidenced",
@@ -2204,10 +2182,7 @@ const server = http.createServer((req, res) => {
   // and their families (from the captured dishes' family dimension).
   //
   // The CENTROID is the one thing the capture does not carry per
-  // place, so it comes from the map's dishes: the place's dish
-  // coordinates are the place's approximate centre. That is what the
-  // live route reads too -- `geo_entities.centroid` -- and the map
-  // draws an area at it either way.
+  // place, so it is null here. See `deriveAtlasPlaces`.
   if (url.pathname === "/api/atlas/places" && req.method === "GET") {
     const derived = deriveAtlasPlaces();
     if (!derived) {

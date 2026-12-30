@@ -1,6 +1,7 @@
 /** /admin/wanted — the most wanted search words, from /api/admin/search-demand. */
 
 import { useCallback, useEffect, useState } from "react";
+import { adminDishHref } from "../../lib/adminDishHref";
 import {
   type DemandRow,
   demandAsText,
@@ -148,7 +149,7 @@ export function AdminSearchDemand() {
                   <td className="a-wanted__num">{row.searches}</td>
                   <td>
                     {row.dishSlug ? (
-                      <a href={`/admin/dishes/${row.dishSlug}`}>
+                      <a href={adminDishHref(row.dishSlug)}>
                         {outcomeText(row)}
                       </a>
                     ) : (

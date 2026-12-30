@@ -24,6 +24,7 @@ import {
   mappablePlaces,
   NO_EVIDENCE,
   originPinPlaces,
+  pinKind,
   placeCountText,
   placeMatchesDivergence,
   placeMatchesEvidence,
@@ -312,6 +313,20 @@ test("the origin pin goes only to a place whose evidence is Documented", () => {
   );
 });
 
+test("a pin is solid for a region and hollow for a country", () => {
+  // Owner's decision, 2026-12-30.
+  const kind = (entityType: string, evidence = "evidenced") =>
+    pinKind({ entityType, evidence });
+  assert.equal(kind("region"), "solid");
+  assert.equal(kind("city"), "solid");
+  assert.equal(kind("country"), "hollow");
+  // No source, no pin of either kind.
+  assert.equal(kind("region", "unevidenced"), null);
+  assert.equal(kind("country", "provisional"), null);
+  // A continent is not a place a dish can be pinned to.
+  assert.equal(kind("continent"), null);
+});
+
 test("a Documented place with no coordinates gets no pin", () => {
   // The pin needs somewhere to be.
   const documentedButNoPoint: AtlasPlace = {
@@ -380,7 +395,8 @@ test("the key has a mark for every layer the map draws", () => {
   assert.deepEqual(labels, [
     "Associated area",
     "Venue",
-    "Documented origin",
+    "Town or region",
+    "Country only",
     "Recorded movement",
     "Regional variation",
   ]);

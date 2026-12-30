@@ -66,6 +66,7 @@ import {
   resolveInitialAtlasLayers,
 } from "../lib/atlasLiveFilter";
 import {
+  type AtlasConnectionEnd,
   arcMidpointAndBearing,
   buildDishJourneyView,
   connectionsTouchingPlace,
@@ -76,10 +77,12 @@ import {
   readAtlasTimeFromQuery,
   spreadOverlappingBeatPositionsByPixels,
 } from "../lib/atlasMovements";
-import type {
-  AtlasLayer,
-  AtlasPlace,
-  AtlasVariationPin,
+import {
+  type AtlasLayer,
+  type AtlasPlace,
+  type AtlasVariationPin,
+  originPinPlaces,
+  pinKind,
 } from "../lib/atlasPageModel";
 import {
   basemapTransformRequest,
@@ -213,8 +216,8 @@ export interface AtlasMovement {
   id: string;
   /** The relationship's name — "Family", "Similar form". */
   relationshipName: string;
-  from: { slug: string; name: string; lat: number; lng: number };
-  to: { slug: string; name: string; lat: number; lng: number };
+  from: AtlasConnectionEnd;
+  to: AtlasConnectionEnd;
 }
 
 export interface AtlasMapIslandProps {
@@ -624,23 +627,27 @@ export default function AtlasMapIsland({
             });
           }
 
-          /* THE ORIGIN PIN — only where a source states it. */
-          const pinFeatures = places
-            .filter(
-              (place) =>
-                place.evidence === "evidenced" &&
-                typeof place.lat === "number" &&
-                typeof place.lng === "number",
-            )
-            .map((place) => ({
-              type: "Feature" as const,
-              geometry: {
-                type: "Point" as const,
-                coordinates: [place.lng as number, place.lat as number],
-              },
-              // The place's ID, so a click can be reported to the page.
-              properties: { name: place.name, placeId: place.id },
-            }));
+          /*
+             THE PINS, IN TWO KINDS — only where a source states the place.
+
+             SOLID when the source names a town or a region, HOLLOW when
+             the sources name only the country. A hollow ring stands in
+             the country and claims no spot in it. `pinKind` decides, and
+             the key says what each means.
+          */
+          const pinFeatures = originPinPlaces(places).map((place) => ({
+            type: "Feature" as const,
+            geometry: {
+              type: "Point" as const,
+              coordinates: [place.lng as number, place.lat as number],
+            },
+            // The place's ID, so a click can be reported to the page.
+            properties: {
+              name: place.name,
+              placeId: place.id,
+              pin: pinKind(place),
+            },
+          }));
 
           FEATURES_BY_SOURCE.origin = pinFeatures;
 
@@ -651,9 +658,22 @@ export default function AtlasMapIsland({
             });
 
             instance.addLayer({
+              id: "country-only-pin",
+              type: "circle",
+              source: "origin",
+              filter: ["==", ["get", "pin"], "hollow"],
+              paint: {
+                "circle-color": ATLAS_MAP_BG,
+                "circle-radius": 5,
+                "circle-stroke-color": ATLAS_MAP_TEAL,
+                "circle-stroke-width": 2,
+              },
+            });
+            instance.addLayer({
               id: "origin-halo",
               type: "circle",
               source: "origin",
+              filter: ["==", ["get", "pin"], "solid"],
               paint: {
                 "circle-color": ATLAS_MAP_TEAL,
                 "circle-radius": 12,
@@ -664,6 +684,7 @@ export default function AtlasMapIsland({
               id: "origin-pin",
               type: "circle",
               source: "origin",
+              filter: ["==", ["get", "pin"], "solid"],
               paint: {
                 "circle-color": ATLAS_MAP_INK,
                 "circle-radius": 5,
@@ -966,6 +987,7 @@ export default function AtlasMapIsland({
               "places-area",
               "venues-squares",
               "origin-pin",
+              "country-only-pin",
               "movements-lines",
               "countries-area",
             ].filter((layerId) => Boolean(instance.getLayer(layerId)));
@@ -1035,6 +1057,7 @@ export default function AtlasMapIsland({
             "places-area",
             "venues-squares",
             "origin-pin",
+            "country-only-pin",
             "countries-area",
           ]) {
             if (!instance.getLayer(layerId)) continue;
