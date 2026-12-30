@@ -604,3 +604,31 @@ describe("GET /api/dishes — the list route", () => {
     expect(res.statusCode).toBe(404);
   });
 });
+
+describe("GET /api/dishes?technique= — the technique the dish page shows", () => {
+  it("filters on dish_techniques, active rows only, and not on the old bucket", async () => {
+    const [row] = (await db.execute(sql`
+      SELECT t.slug, count(DISTINCT d.id)::int AS n
+        FROM dish_dish_techniques x
+        JOIN dish_techniques t ON t.id = x.value_id
+        JOIN dishes d ON d.id = x.dish_id AND d.status = 'published'
+       WHERE x.status = 'active'
+       GROUP BY t.slug ORDER BY n DESC, t.slug LIMIT 1
+    `)) as unknown as { slug: string; n: number }[];
+    expect(row).toBeDefined();
+
+    const body = (
+      await app.inject({
+        method: "GET",
+        url: `/api/dishes?status=published&limit=100&technique=${row?.slug}`,
+      })
+    ).json();
+    expect(body.total).toBe(row?.n);
+
+    // "salad" is a preparation bucket ("Small plates & preserves").
+    const bucket = (
+      await app.inject({ method: "GET", url: "/api/dishes?technique=salad" })
+    ).json();
+    expect(bucket.total).toBe(0);
+  });
+});

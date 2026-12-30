@@ -86,6 +86,62 @@ export interface RedirectRule {
  */
 export const REDIRECT_RULES: readonly RedirectRule[] = [
   {
+    from: "/dishes/technique/stew",
+    to: "/families/stew",
+    reason:
+      "An old preparation bucket, not a technique. It has a page of its own as a family.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/curry",
+    to: "/families/curry",
+    reason:
+      "An old preparation bucket, not a technique. It has a page of its own as a family.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/noodle-soup",
+    to: "/families/noodle-soup",
+    reason:
+      "An old preparation bucket, not a technique. It has a page of its own as a family.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/fried-rice",
+    to: "/families/rice-dish",
+    reason:
+      "An old preparation bucket, not a technique. It was called Rice bowl; its dishes are in the family of rice dishes.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/salad",
+    to: "/dishes",
+    reason:
+      "An old preparation bucket, not a technique. It was called Small plates & preserves and has no page of its own.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/kebab",
+    to: "/dishes",
+    reason:
+      "An old preparation bucket, not a technique. It was called Grilled & skewered; the technique is now Grilling.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
+    from: "/dishes/technique/fried-and-topped",
+    to: "/dishes",
+    reason:
+      "An old preparation bucket, not a technique. It was called Fried & topped; the technique is now Frying.",
+    targetBuiltBy: "fix/technique-filter",
+    targetExists: true,
+  },
+  {
     // THE SECTION IS "ROUTES" (owner's decision, 2026-12-24): one name
     // for the menu, the title and the address. Every `/history/...`
     // page has a `/routes/...` page with the same slug.

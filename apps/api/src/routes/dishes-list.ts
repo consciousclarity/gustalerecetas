@@ -164,9 +164,11 @@ export function registerDishListRoute(app: FastifyInstance): void {
       );
     }
 
+    // The technique the dish page shows (dish_techniques), not the old
+    // preparation bucket: "Rice bowl" held chow mein and a porridge.
     if (params.technique) {
       whereClauses.push(
-        sql`EXISTS (SELECT 1 FROM dish_preparations dp2 JOIN preparation_methods pm2 ON pm2.id = dp2.method_id WHERE dp2.dish_id = dishes.id AND pm2.slug = ${params.technique})`,
+        sql`EXISTS (SELECT 1 FROM dish_dish_techniques dt2 JOIN dish_techniques t2 ON t2.id = dt2.value_id WHERE dt2.dish_id = dishes.id AND dt2.status = 'active' AND t2.slug = ${params.technique})`,
       );
     }
 
@@ -283,7 +285,7 @@ export function registerDishListRoute(app: FastifyInstance): void {
     }
     if (params.technique) {
       whereFragments.push(
-        sql`EXISTS (SELECT 1 FROM dish_preparations dp2 JOIN preparation_methods pm2 ON pm2.id = dp2.method_id WHERE dp2.dish_id = d.id AND pm2.slug = ${params.technique})`,
+        sql`EXISTS (SELECT 1 FROM dish_dish_techniques dt2 JOIN dish_techniques t2 ON t2.id = dt2.value_id WHERE dt2.dish_id = d.id AND dt2.status = 'active' AND t2.slug = ${params.technique})`,
       );
     }
     if (params.region) {

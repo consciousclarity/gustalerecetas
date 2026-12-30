@@ -32,7 +32,10 @@ import {
   type DishFactKey,
   type DishFactRow,
 } from "./dishSections.ts";
-import { displayTechnique } from "./editorial/technique.ts";
+import {
+  BUCKETS_THAT_ARE_NOT_A_METHOD,
+  displayTechnique,
+} from "./editorial/technique.ts";
 import { evidenceLabelText } from "./evidenceLabel.ts";
 import { mayCarrySentence } from "./publicAssociationSentence.ts";
 
@@ -743,10 +746,14 @@ export function buildDishFacts(input: {
         (d) => d.vocabulary === vocabulary && d.isPrimary,
       );
       // With no technique recorded at all, the preparation's own name still
-      // says how the dish is made.
+      // says how the dish is made -- when it is a way of cooking. "Small
+      // plates & preserves" is not (see BUCKETS_THAT_ARE_NOT_A_METHOD).
       const methods = hasDimension
         ? []
         : (input.preparations ?? [])
+            .filter(
+              (p) => !BUCKETS_THAT_ARE_NOT_A_METHOD.has(p.methodSlug ?? ""),
+            )
             .map((p) => p.methodName?.trim())
             .filter((n, i, all): n is string => !!n && all.indexOf(n) === i);
       rows.push({

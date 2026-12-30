@@ -80,3 +80,19 @@ describe("redirects — WP-C3's three rules are active", () => {
     assert.equal(redirectFor("/map?family=curry"), null);
   });
 });
+
+describe("redirects — the old preparation buckets", () => {
+  it("sends each old technique page to a page that exists", () => {
+    assert.equal(
+      redirectFor("/dishes/technique/fried-rice"),
+      "/families/rice-dish",
+    );
+    assert.equal(redirectFor("/dishes/technique/stew/"), "/families/stew/");
+    assert.equal(redirectFor("/dishes/technique/salad/"), "/dishes/");
+  });
+
+  it("leaves the real techniques alone", () => {
+    assert.equal(redirectFor("/dishes/technique/stewing/"), null);
+    assert.equal(redirectFor("/dishes/technique/simmering/"), null);
+  });
+});
