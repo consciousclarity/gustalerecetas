@@ -47,7 +47,8 @@ guard hold, not a claim about the intent.
 | Right: the map (MapLibre, etched-paper tint) | `AtlasMapIsland.tsx` — the paper tint, `--bg` under the canvas | `atlas.css` |
 | Teal `--association` areas | The `circle` layer in `--association`, 0.18 opacity | `atlasPageModel.test.ts` |
 | Ink square venues | A real SQUARE — an ink square added as an image, because a MapLibre `circle` layer cannot draw one. The catalogue carries **no** place of that kind yet, and the key says so | `atlasPageModel.test.ts` |
-| One origin pin, only when Documented | `originPinPlaces()` — `evidenced` and a centroid, nothing else | `atlasPageModel.test.ts` |
+| Two kinds of pin, only when Documented (owner's decision, 2026-12-30) | `pinKind()` — solid when a source names the town or region, a hollow ring when the sources name only the country | `atlasPageModel.test.ts` |
+| A place's mark stands in the place | `pinPoint()` in `lib/placePins.ts` — a country at its label point, a region at its centre (Natural Earth), never at the point of one of its dishes | `placePins.test.ts` |
 | "Skip the map" link | First in the map frame, pointing at the list | `atlasPageModel.test.ts` |
 | OSM credit | Bottom-right of the frame | `atlasPageModel.test.ts` |
 | A WebGL fallback | "The map couldn't load. Every place is listed below it." | `atlasPageModel.test.ts` |

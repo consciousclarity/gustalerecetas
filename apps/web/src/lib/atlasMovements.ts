@@ -29,8 +29,18 @@ export const ERA_UNDATED = "undated";
 export interface AtlasConnectionArc {
   id: string;
   relationshipName: string;
-  from: { slug: string; name: string; lat: number; lng: number };
-  to: { slug: string; name: string; lat: number; lng: number };
+  from: AtlasConnectionEnd;
+  to: AtlasConnectionEnd;
+}
+
+/** One end of a connection: a dish, its point, and its country. */
+export interface AtlasConnectionEnd {
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+  /** The ISO code of the dish's country, when the page knows it. */
+  countryIso?: string | null;
 }
 
 /** One pill in the Era Ribbon beneath the /atlas map. */
@@ -492,7 +502,8 @@ function isNearCoordinate(
 /**
  * Find every dish journey in `diffusion-graph.json` that passes through
  * the selected `AtlasPlace` (by place name / local name match on beats,
- * or coordinate proximity when both carry coordinates).
+ * by the beat's country for a country, or by coordinate proximity for a
+ * smaller place).
  */
 export function journeysForPlace(
   place: AtlasPlace,
@@ -501,7 +512,8 @@ export function journeysForPlace(
   const needles = [place.name, place.localName ?? ""]
     .map((s) => s.trim().toLowerCase())
     .filter((s) => s.length >= 3);
-  const threshold = place.entityType === "country" ? 3.5 : 1.5;
+  const isCountry = place.entityType === "country";
+  const threshold = 1.5;
 
   const nodesBySlug = new Map<string, DiffusionNode>(
     graph.nodes.map((node) => [node.slug, node]),
@@ -513,12 +525,16 @@ export function journeysForPlace(
     const nameHit =
       beatPlace.length > 0 &&
       needles.some((needle) => beatPlace.includes(needle));
-    const coordHit =
-      place.lat !== null &&
-      place.lng !== null &&
-      beat.lat !== null &&
-      beat.lng !== null &&
-      isNearCoordinate(place.lat, place.lng, beat.lat, beat.lng, threshold);
+    // A COUNTRY's mark stands in its middle, so a distance from it says
+    // nothing about what is inside its border. The page gives each beat
+    // the country it lies in, and that is compared instead.
+    const coordHit = isCountry
+      ? beat.countryIso != null && beat.countryIso === place.isoCode
+      : place.lat !== null &&
+        place.lng !== null &&
+        beat.lat !== null &&
+        beat.lng !== null &&
+        isNearCoordinate(place.lat, place.lng, beat.lat, beat.lng, threshold);
 
     if (nameHit || coordHit) {
       const list = matchedByDish.get(beat.dish) ?? [];
@@ -559,8 +575,18 @@ export function connectionsTouchingPlace(
   place: AtlasPlace,
   connections: AtlasConnectionArc[],
 ): AtlasConnectionArc[] {
+  // BY COUNTRY for a country: its mark stands in its middle, so a
+  // distance from it would miss the edges and reach over the border.
+  if (place.entityType === "country") {
+    if (!place.isoCode) return [];
+    return connections.filter(
+      (conn) =>
+        conn.from.countryIso === place.isoCode ||
+        conn.to.countryIso === place.isoCode,
+    );
+  }
   if (place.lat === null || place.lng === null) return [];
-  const threshold = place.entityType === "country" ? 4.5 : 1.8;
+  const threshold = 1.8;
   return connections.filter(
     (conn) =>
       isNearCoordinate(

@@ -1058,6 +1058,13 @@ a.dp-made__ingredient:hover {
   color: var(--ink);
 }
 
+/* The line under the map: how precise the sources are. */
+.dp-map__precision {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+}
+
 /*
    THE OSM CREDIT, BOTTOM-RIGHT.
 

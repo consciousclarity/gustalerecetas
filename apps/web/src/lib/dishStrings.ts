@@ -337,6 +337,12 @@ export const DISH_WHERE_STRINGS = {
   osmCredit: "Map data © OpenStreetMap contributors",
   /** What the map says when there is nothing to draw. */
   mapEmpty: "No place with coordinates is recorded for this dish yet.",
+  /** Under the map, when the sources name only the country. */
+  mapCountryOnly:
+    "Country only: no town or region is recorded for this dish yet.",
+  /** Under the map, when a source names a town or a region. */
+  mapPinNote: (names: string[]) =>
+    `${names.length === 1 ? "The pin" : "The pins"}: a source names ${names.join(" and ")}.`,
   /** The "Where it belongs" section's empty line. */
   placesEmpty: "No places are associated with this dish yet.",
   /** The heading of the places it was adapted in or introduced to. */

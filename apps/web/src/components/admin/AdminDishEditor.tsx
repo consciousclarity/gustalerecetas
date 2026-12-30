@@ -34,6 +34,7 @@
  *   - Click-photo-to-edit for source modal
  */
 import { useEffect, useRef, useState } from "react";
+import { adminDishHref } from "../../lib/adminDishHref";
 import type { AdminDishDetail } from "../../lib/api";
 import {
   type AdminDishSource,
@@ -172,7 +173,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
         // The admin detail endpoint already includes media[]. For each
         // media item, fetch the signed URL for the preview.
         const adminDetail = await fetch(
-          `${apiBase}/api/dishes/${encodeURIComponent(initialDish.slug)}`,
+          `${apiBase}/api/admin/dishes/${encodeURIComponent(initialDish.slug)}`,
           { credentials: "include" },
         );
         if (!adminDetail.ok)
@@ -315,8 +316,9 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
       }
       setIdentityState({ saving: false, saved: true, error: null });
       if (slug !== initialDish.slug) {
-        // Slug changed — redirect to new URL.
-        window.location.href = `/admin/dishes/${encodeURIComponent(slug)}`;
+        // The slug changed. The static page for the new slug does not exist
+        // before the next build, so this goes to the page that always does.
+        window.location.href = adminDishHref(slug);
       }
     } catch (err) {
       setIdentityState({
@@ -375,7 +377,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     setTimeout(async () => {
       try {
         const res = await fetch(
-          `${apiBase}/api/dishes/${encodeURIComponent(initialDish.slug)}`,
+          `${apiBase}/api/admin/dishes/${encodeURIComponent(initialDish.slug)}`,
           { credentials: "include" },
         );
         const data = (await res.json()) as { media?: typeof media };

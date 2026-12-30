@@ -143,7 +143,8 @@ const {
   wherePlaces,
   mapPlaces,
   mapVenues,
-  originPin,
+  mapPins,
+  mapNote,
   sectionLinks,
   firstScreenActionCounts,
 } = model;
@@ -436,7 +437,8 @@ const updatedOn = data?.dish.updatedAt
                 <DishMapFrame
                   places={mapPlaces}
                   venues={mapVenues}
-                  originPin={originPin}
+                  pins={mapPins}
+                  note={mapNote}
                   dishName={data.dish.name}
                   listId="where-places"
                   fallbackText={DISH_WHERE_STRINGS.mapFallback}

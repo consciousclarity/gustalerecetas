@@ -42,6 +42,8 @@ export interface DiffusionBeat {
   place: string | null;
   lat: number | null;
   lng: number | null;
+  /** The country the point lies in. The /atlas page adds it at build time. */
+  countryIso?: string | null;
   /** The anchor year. NOT always a fact about that year -- see `precision`. */
   year: number | null;
   /**
