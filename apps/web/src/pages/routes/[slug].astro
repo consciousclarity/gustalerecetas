@@ -43,14 +43,15 @@ import ThreadLocator from "../../components/ThreadLocator.astro";
 import ThreadMapIsland from "../../components/ThreadMapIsland";
 import ThreadStoryObserver from "../../components/ThreadStoryObserver";
 import Layout from "../../layouts/Layout.astro";
-import { type AtlasResponse, getDishAtlas, getLineage } from "../../lib/api";
+import { getLineage } from "../../lib/api";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
+import { getDishPlace } from "../../lib/dishPlace";
 import {
   beatEvidenceLabel,
   EVIDENCE_LABELS,
   evidenceLabel,
 } from "../../lib/evidenceLabel";
-import { spreadSharedPoints, stepPlace } from "../../lib/placePins";
+import { spreadSharedPoints } from "../../lib/placePins";
 import {
   threadConnectionAfter,
   threadConnectionBefore,
@@ -207,37 +208,14 @@ function labelFor(map: Record<string, string>, key: string): string {
 // point, and the lines are the RECORDED MOVEMENTS between them.
 //
 // WHERE A STEP STANDS is decided by the dish's own sourced places, the
-// same as on its page (lib/placePins.ts). The API's step carries the
+// same as on its page (lib/dishPlace.ts). The API's step carries the
 // dish's stored point, mostly a capital city that no source names.
 const steps = spreadSharedPoints(
   await Promise.all(
     (data.steps ?? []).map(async (step) => {
-      let atlas: AtlasResponse;
-      try {
-        atlas = await getDishAtlas(step.slug);
-      } catch (err: unknown) {
-        // A dish without an atlas record keeps the step as the API gave it.
-        if (isApiNotFound(err)) return step;
-        throw buildAbort(`GET /api/dishes/${step.slug}/atlas`, err);
-      }
-      const stored = atlas.legacy?.origin ?? null;
-      const origin = stored && {
-        name: stored.name,
-        isoCode: stored.isoCode,
-        entityType: stored.entityType ?? "country",
-      };
-      const place = stepPlace(
-        atlas.placesAndTraditions
-          .filter((a) => a.entityKind === "place" && a.name)
-          .map((a) => ({
-            name: a.name as string,
-            isoCode: a.isoCode ?? null,
-            entityType: a.placeEntityType ?? "country",
-            unverified: a.relationship === "legacy_unreviewed",
-            evidence: a.evidence?.status ?? null,
-          })),
-        origin,
-      );
+      const place = await getDishPlace(step.slug);
+      // A dish without an atlas record keeps the step as the API gave it.
+      if (place === undefined) return step;
       const originName = place?.name ?? step.originName;
       return {
         ...step,
