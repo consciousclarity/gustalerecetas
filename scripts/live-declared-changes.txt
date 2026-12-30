@@ -794,6 +794,18 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-288-about-texts-with-a-source.sql ────────────────────────────────
+#
+# Eight "About" texts from sources that were read: fifteen sentence rows and eight
+# columns, all UPDATE, seven sources and sixteen citations; "46 change(s)". Its
+# other nine sources are on live. Measured on a throwaway database that holds
+# these rows as the public API shows them on 2026-12-30. NOT measured on a copy
+# of live: that is the dry run of the apply procedure.
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  sources +7
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  citations +16
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  description_sentences +0
+2381e2c06b7f1c89874ed7b482b3aef5adf2dd2fdc15338359c98c5e22c015ca  dishes +0
+
 # ── gus-287-pages-with-more-to-say.sql ────────────────────────────────
 #
 # Eight pages get a text of their own: two sentence rows and ten columns, all
