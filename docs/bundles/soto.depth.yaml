@@ -1,0 +1,587 @@
+# ── soto ────────────────────────────────────────────────────────────────
+# The page of the whole soto family: eight dated history beats, twelve culture
+# items and twelve forms with their places. The text waits for Alejandro's yes
+# to the approval page of 2026-12-29.
+#
+# THE ORDER. The dish row comes from
+# db/migrations/gus-270-soto-family-draft.sql as a DRAFT. This bundle is
+# applied after it, while the page is still invisible. Publishing comes last.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names
+# (gustale-state, captures/soto-captures/), and
+# scripts/check-bundle-locators.py proves it.
+#
+# WHERE THE ACCOUNTS DISAGREE, each account is its own item with
+# `confidence: disputed`. No winner is named, here or on the page.
+
+format_version: 1
+bundle_key: soto.depth
+dish:
+  slug: soto
+  name: Soto
+
+sources:
+  - key: so-32-centhini-kamajaya-1985-1991
+    id: e310297a-28f5-5182-8066-5f71bfaecc1b
+    source_type: web
+    title: "Serat Centhini"
+    url: "https://www.sastra.org/kisah-cerita-dan-kronikal/serat-centhini/957-centhini-kamajaya-1985-91-761-jilid-02-pupuh-143-158"
+    language: jv
+    citation_text: "Sêrat Cênthini (Suluk Tambangraras), begun 1814, ed. Kamajaya, 1985–91. Vol. 2, canto 157, stanza 17. Sastra.org."
+    source_class: S1
+  - key: so-01-batavia-1884-07-26
+    id: 6c8a8880-4252-5740-8217-a4b718d22581
+    source_type: web
+    title: "Bataviaasch handelsblad, 26 July 1884"
+    url: "https://resolver.kb.nl/resolve?urn=ddd:110614702:mpeg21:a0036"
+    year: 1884
+    language: nl
+    citation_text: "Bataviaasch handelsblad, 26 July 1884, p. 6. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-35-gericke-roorda-1901
+    id: 95f2ed94-a8c3-5408-a027-cdf482ef6a5b
+    source_type: web
+    title: "Gericke and Roorda, Javanese and Dutch dictionary, 1901"
+    url: "https://www.sastra.org/bahasa-dan-budaya/kamus-dan-leksikon/3101-javaansch-nederlandsch-handwoordenboek-gericke-en-roorda-1901-918-bagian-16-sa-saka"
+    year: 1901
+    language: nl
+    citation_text: "Gericke, J. F. C., and T. Roorda. Javaansch-Nederlandsch Handwoordenboek. 4th ed., 1901, p. 739. Sastra.org."
+    source_class: S5
+  - key: so-06-de-expres-1914-04-16
+    id: bfa5e636-c425-51f2-8c33-9ac9c5333f66
+    source_type: web
+    title: "De Expres, 16 April 1914"
+    url: "https://resolver.kb.nl/resolve?urn=MMKB19:000555083:mpeg21:a00001"
+    year: 1914
+    language: nl
+    citation_text: "De Expres, 16 April 1914, p. 1. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-11-de-koerier-1935-05-18
+    id: be2da1d7-0a7e-53cd-b94a-a82fd0cb0399
+    source_type: web
+    title: "De Koerier, 18 May 1935"
+    url: "https://resolver.kb.nl/resolve?urn=MMKB19:000401114:mpeg21:a00062"
+    year: 1935
+    language: nl
+    citation_text: "“Madja.” De Koerier, 18 May 1935, p. 11. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-24-netherlands-1948-1954
+    id: 4e00fa0d-c068-524c-9c6e-320324edc35e
+    source_type: web
+    title: "Trouw, 16 July 1948"
+    url: "https://resolver.kb.nl/resolve?urn=ABCDDD:010870441:mpeg21:a0066"
+    year: 1948
+    language: nl
+    citation_text: "Trouw, 16 July 1948, p. 4. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-25-suriname-de-west-1949-08-31
+    id: 51c56428-f5f7-5463-8c76-319d95d475a1
+    source_type: web
+    title: "De West (Suriname), 31 August 1949"
+    url: "https://resolver.kb.nl/resolve?urn=ddd:110637275:mpeg21:a0013"
+    year: 1949
+    language: nl
+    citation_text: "De West, 31 August 1949, p. 2. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-14-mustikarasa-1967
+    id: 0e4b64d1-6cf7-5893-befc-b917c786bb0d
+    source_type: web
+    title: "Mustikarasa, the Indonesian state cookbook"
+    url: "https://archive.org/details/Mustikarasa/page/n360"
+    year: 1967
+    language: id
+    citation_text: "Mustikarasa. 1967. Pp. 137 and 353–357 of the reset edition."
+    source_class: S1
+  - key: so-16-bromokusumo-2013
+    id: dba19cc4-7c66-5771-9458-8840d88fc411
+    source_type: web
+    title: "Bromokusumo, The Influence of Peranakan Tionghoa in Indonesia Culinary"
+    url: "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf#page=142"
+    year: 2013
+    language: en
+    citation_text: "Bromokusumo, Aji K. “The Influence of Peranakan Tionghoa in Indonesia Culinary.” Petra Christian University, 2013, pp. 142–152."
+    source_class: S2
+  - key: so-20-sonobudoyo-yogyakarta
+    id: 24693de3-e724-5b65-9c73-ba6ef261ef65
+    source_type: web
+    title: "Museum Sonobudoyo — A bowl of soto, a plate of pecel"
+    url: "https://sonobudoyo.jogjaprov.go.id/en/tulisan/read/semangkuk-soto--sepiring-pecel--dan-jejak-dunia-di-meja-jawa"
+    language: en
+    citation_text: "Museum Sonobudoyo, Yogyakarta. “A Bowl of Soto, a Plate of Pecel, and the World on a Javanese Table.”"
+    source_class: S3
+  - key: so-15-budiyanto-wardhani-2013
+    id: d0e8eabd-b327-575f-b419-f0a411001e5d
+    source_type: web
+    title: "Budiyanto and Wardhani, Menyantap Soto Melacak Jao To"
+    url: "https://repository.petra.ac.id/id/eprint/16543/1/Publikasi1_82010_1209.pdf"
+    year: 2013
+    language: id
+    citation_text: "Budiyanto, Ary, and Intan Kusuma Wardhani. “Menyantap Soto Melacak Jao To.” Petra Christian University, 2013, pp. 153–166."
+    source_class: S2
+  - key: so-18-pariwisata-coto-2023
+    id: a688eccc-3326-5f3a-a8a2-103800f74afe
+    source_type: web
+    title: "Lestari et al., Coto Mangkasara"
+    url: "https://doi.org/10.36441/pariwisata.v5i2.1421"
+    year: 2023
+    language: id
+    citation_text: "Lestari, Nia Kurnia, et al. “Coto Mangkasara.” Jurnal Industri Pariwisata 5, no. 2, 2023, pp. 163–169."
+    source_class: S2
+  - key: so-08-locomotief-1930-10-14
+    id: f6869723-d0f4-5688-b7a7-7023e0d60981
+    source_type: web
+    title: "De Locomotief, 14 October 1930"
+    url: "https://resolver.kb.nl/resolve?urn=MMKB23:001729079:mpeg21:a00026"
+    year: 1930
+    language: nl
+    citation_text: "De Locomotief, 14 October 1930. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-26-banjar-kembara-2023
+    id: 14ec54c2-cbb5-5b49-a7c0-22a4ae3e184c
+    source_type: web
+    title: "Irawan et al., Sungai dan Soto Banjar"
+    url: "https://doi.org/10.22219/kembara.v9i1.23157"
+    year: 2023
+    language: id
+    citation_text: "Irawan, Firda Dewi, et al. “Sungai dan Soto Banjar.” KEMBARA 9, no. 1, 2023, pp. 112–123."
+    source_class: S2
+  - key: so-12-vrije-pers-1952-04-23
+    id: 19a05a18-a117-5f55-9bfe-c50018210ae6
+    source_type: web
+    title: "De Vrije Pers, 23 April 1952"
+    url: "https://resolver.kb.nl/resolve?urn=ddd:011208746:mpeg21:a0084"
+    year: 1952
+    language: nl
+    citation_text: "De Vrije Pers, 23 April 1952. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+  - key: so-17-canrea-2023
+    id: 2ad87981-577e-5b04-ab7f-1185cf9fa5e3
+    source_type: web
+    title: "Cempaka et al., Characteristics of Soto"
+    url: "https://doi.org/10.20956/canrea.v6i1.680"
+    year: 2023
+    language: en
+    citation_text: "Cempaka, Laras, et al. “Characteristics of Soto, an ethnic food that reflects Indonesian diversity.” Canrea Journal 6, no. 1, 2023."
+    source_class: S2
+  - key: so-27-medan-apsmi-2022
+    id: 926d264f-c381-54d3-85f7-d53a3282210a
+    source_type: web
+    title: "Sijabat and Rudiansyah, on the food of Medan"
+    url: "https://doi.org/10.36279/apsmi.v6i2.110"
+    year: 2022
+    language: id
+    citation_text: "Sijabat, Tuti Sartika, and Rudiansyah. “Pengaruh Budaya Tionghoa Terhadap Kuliner di Kota Medan.” Jurnal Cakrawala Mandarin 6, no. 2, 2022."
+    source_class: S2
+  - key: so-29-sroto-agrointek-2023
+    id: f1e90c77-0a4c-53db-bf31-b74a61988579
+    source_type: web
+    title: "Hidayat et al., on the soto of Sokaraja"
+    url: "https://doi.org/10.21107/agrointek.v17i4.14178"
+    year: 2023
+    language: id
+    citation_text: "Hidayat, Hety Handayani, et al. “Analisis titik kritis kehalalan soto Sokaraja.” Agrointek 17, no. 4, 2023, pp. 793–802."
+    source_class: S2
+  - key: so-31-singapore-fsn-2016
+    id: e83c006d-5b58-580c-812a-fa842bf18594
+    source_type: web
+    title: "Leong et al., a study with mee soto from Singapore"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4867766/"
+    year: 2016
+    language: en
+    citation_text: "Leong, Jasmine, et al. “A study on sensory properties of sodium reduction and replacement in Asian food.” Food Science & Nutrition 4, no. 3, 2016."
+    source_class: S2
+  - key: so-13-suriname-curacao-saoto-1963-1987
+    id: d7293c64-48ba-594b-9c7b-2bd80173247b
+    source_type: web
+    title: "Advertisements for saoto in Suriname and Curaçao, 1963 to 1987"
+    url: "https://resolver.kb.nl/resolve?urn=ddd:010502201:mpeg21:a0015"
+    year: 1963
+    language: nl
+    citation_text: "Newspaper advertisements, 1963, 1969, 1972 and 1987. Delpher, Koninklijke Bibliotheek."
+    source_class: S1
+
+journey_beats:
+  - key: b-1814-centhini
+    place_name: "Surakarta"
+    lat: -7.5666
+    lng: 110.8283
+    year_approx: 1814
+    date_label: "1814"
+    date_precision: exact
+    title: "Food for a night of shadow theatre"
+    label: "The Serat Centhini, a long Javanese poem begun in Surakarta, lists saoto kambangan beside chicken noodles. The second word probably means duck."
+    scope_note: "The oldest mention found, not the start of the dish. The story is set in the 1600s, but that does not date the soup."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: so-32-centhini-kamajaya-1985-1991
+    locator: "taun Jawi 1742 utawi taun Masèhi 1814. … bakmi ayam saoto kambangan | cokotên rondhe cêmoe"
+  - key: b-1884-pasar-baru
+    place_name: "Batavia (Jakarta)"
+    lat: -6.1751
+    lng: 106.8272
+    year_approx: 1884
+    date_label: "1884"
+    date_precision: exact
+    title: "An arrest at Pasar Baru"
+    label: "A Batavia newspaper takes the side of a poor Chinese seller of boeboer and soto, arrested for selling at the gate of his own yard."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: so-01-batavia-1884-07-26
+    locator: "de arrestatie, door hem persoonlijk, van een armen Chinees, verkooper van boeboer en soto, omdat hij voor de deur van zijn erf zijn waar aan den man trachtte te brengen."
+  - key: b-1901-dictionary
+    place_name: "Leiden"
+    lat: 52.1601
+    lng: 4.497
+    year_approx: 1901
+    date_label: "1901"
+    date_precision: exact
+    title: "A Chinese dish, says the dictionary"
+    label: "A Javanese and Dutch dictionary explains saoto or soto as a Chinese soup of pig's or buffalo's stomach, or of tripe."
+    confidence: documented
+    evidence_kind: reference_work
+    place_role: attestation
+    source: so-35-gericke-roorda-1901
+    locator: "saoto of soto , KN. naam van een Chineesche kost, een soort soep van een varkens-of buffelmaag Rh., van pens of ingewanden Wk."
+  - key: b-1914-expres
+    place_name: "Bandung"
+    lat: -6.9175
+    lng: 107.6191
+    year_approx: 1914
+    date_label: "1914"
+    date_precision: exact
+    title: "Praise for the chicken"
+    label: "A report on a political meeting ends with the food, above all the soto ajam."
+    scope_note: "The oldest record of soto ayam found so far."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: attestation
+    source: so-06-de-expres-1914-04-16
+    locator: "De kwaliteit was natuurlijk boven allen lof verheven … vooral van de soto ajam."
+  - key: b-1935-ciamis
+    place_name: "Ciamis, West Java"
+    lat: -7.3257
+    lng: 108.3534
+    year_approx: 1935
+    date_label: "1935"
+    date_precision: exact
+    title: "Two market days a week"
+    label: "A newspaper follows a seller named Madja to the market of Ciamis. He sells soto, goat meat and satay, and each time takes in 6.50 guilders and spends 5.50."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: so-11-de-koerier-1935-05-18
+    locator: "tweemaal in de week op de groote passardagen ging hij met zijn wandelende warong naar Tjiamis, waar hij soto of tewel rijst met soep van kip en verder geitenvleesch en satehstokjes verkocht. Bedrijfsonkosten f 5.50, bruto inkomsten f 6.50 per keer."
+  - key: b-1948-the-hague
+    place_name: "The Hague"
+    lat: 52.0705
+    lng: 4.3007
+    year_approx: 1948
+    date_label: "1948"
+    date_precision: exact
+    title: "In The Hague"
+    label: "A restaurant advertises soto ayam with rice for 1.75 guilders."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: circulation
+    source: so-24-netherlands-1948-1954
+    locator: "Soto-Ajam Nasi f 1.75"
+  - key: b-1949-paramaribo
+    place_name: "Paramaribo"
+    lat: 5.852
+    lng: -55.2038
+    year_approx: 1949
+    date_label: "1949"
+    date_precision: exact
+    title: "In Paramaribo"
+    label: "A fairground tent offers two kinds of saoto, from Madura and from Bandung."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: circulation
+    source: so-25-suriname-de-west-1949-08-31
+    locator: "(Saoto - Ind. Soep) t.w. Saoto Madoera, Saoto Bandoeng"
+  - key: b-1967-mustikarasa
+    place_name: "Jakarta"
+    lat: -6.2
+    lng: 106.8167
+    year_approx: 1967
+    date_label: "1967"
+    date_precision: exact
+    title: "Seven recipes"
+    label: "Indonesia's state cookbook prints soto ayam, Bandung, Banten, Kedu, Madura, Pamekasan and one with watercress."
+    confidence: documented
+    evidence_kind: primary_record
+    place_role: preparation_context
+    source: so-14-mustikarasa-1967
+    locator: "Soto. Hidangan berkuah dengan bahan baku daging. … SOTO AJAM … SOTO BANDUNG … SOTO BANTEN … SOTO KEDU … SOTO MADURA … SOTO PAMEKASAN … SOTO SELADA AIR"
+
+culture_items:
+  - key: c-name-lombard
+    kind: naming
+    place_label: "Java"
+    label: "The name comes from the Chinese cao du, herbs and tripe, in the reading of Denys Lombard."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-16-bromokusumo-2013
+    locator: "According Denys Lombard soto comes from 草 肚, cao du."
+    source_language: en
+  - key: c-name-jones
+    kind: naming
+    place_label: "Java"
+    label: "It comes from shao du, in Hokkien sio to, cooked tripe, says Russell Jones."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-16-bromokusumo-2013
+    locator: "soto comes from 烧 肚, shao du. In Hokkien sounds sio to."
+    source_language: en
+  - key: c-name-tacauto
+    kind: naming
+    place_label: "Java"
+    label: "A museum in Yogyakarta offers a third word, tacauto, from the seller's portable kitchen."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-20-sonobudoyo-yogyakarta
+    locator: "suggesting a word sounding like “tacauto,” loosely associated with carrying a portable kitchen table."
+    source_language: en
+  - key: c-semarang-lombard
+    kind: making
+    place_label: "Semarang"
+    label: "Soto first became popular in Semarang, in the nineteenth century, thought Denys Lombard."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-15-budiyanto-wardhani-2013
+    locator: "yang pertama kali populer di wilayah Semarang sekitar abad XIX"
+    source_language: id
+  - key: c-semarang-answer
+    kind: making
+    place_label: "Batavia and Surabaya"
+    label: "Two Indonesian authors answer that sellers were well known in Batavia and Surabaya too."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-15-budiyanto-wardhani-2013
+    locator: "Sotoverkooper juga sudah dikenal di Batavia, Jawa, dan Surabaya"
+    source_language: id
+  - key: c-kudus-saint
+    kind: making
+    place_label: "Kudus"
+    label: "Why Kudus puts buffalo in its soto: the legend points to the saint Sunan Kudus and his tolerance."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: so-15-budiyanto-wardhani-2013
+    locator: "Daging kerbau dipakai barangkali juga bukan karena sekadar mitologi toleransi Sunan Kudus"
+    source_language: id
+  - key: c-kudus-rice
+    kind: making
+    place_label: "Kudus"
+    label: "Two authors who studied soto find another reason more likely: in a district of rice fields, buffalo was the main meat."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: so-15-budiyanto-wardhani-2013
+    locator: "melainkan karena kerbau adalah sumber protein daging yang utama saat itu di Kudus yang merupakan daerah persawahan."
+    source_language: id
+  - key: c-coto-1538
+    kind: making
+    place_label: "Makassar"
+    label: "A study says that Coto Makassar comes from the kingdom of Gowa in 1538. Its only support is a news article of 2017."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: so-18-pariwisata-coto-2023
+    locator: "Awal sejarah Coto Mangkasara adalah disebuah kerajaan Gowa di kabupaten takalar pada tahun 1538 … Rais, R. (2017). Sejarah dan Rahasia di Balik Kenikmatan Coto Makassar"
+    source_language: id
+  - key: c-permit
+    kind: eating
+    place_label: "Cirebon"
+    period_label: "1930"
+    label: "Cirebon plans a permit for street sellers of satay, soto and rujak: one guilder a month, and the food covered against dust and insects."
+    evidence_kind: primary_record
+    confidence: documented
+    source: so-08-locomotief-1930-10-14
+    locator: "voor het rondventen met sateh, soto- gadogado, roedjak, f I.—. … Zij zqn verplicht hun waren te be schermen tegen stof en insecten."
+    source_language: nl
+  - key: c-banjar-guests
+    kind: serving
+    place_label: "Banjarmasin"
+    label: "At ceremonies in Banjarmasin the guests share the work of dressing the bowls of soto Banjar."
+    evidence_kind: reported_account
+    confidence: likely
+    source: so-26-banjar-kembara-2023
+    locator: "Selama presentasi, banyak orang berbagi tanggung jawab untuk menambahkan masing-masing bahan ini."
+    source_language: id
+  - key: c-coto-ramadan
+    kind: occasion
+    place_label: "Makassar"
+    label: "In Makassar, coto is a fixed part of the days before the fasting month."
+    evidence_kind: reported_account
+    confidence: likely
+    source: so-18-pariwisata-coto-2023
+    locator: "Coto Mangkasara memiliki tradisi menjelang ramadhan sudah menjadi menu wajib"
+    source_language: id
+  - key: c-contest
+    kind: occasion
+    place_label: "Pamekasan, Madura"
+    period_label: "1952"
+    label: "A newspaper's contest for housewives has two winning recipes: a Dutch haché and the soto Madura of Mrs Halil from Pamekasan. She is given a fine spoon to serve it."
+    evidence_kind: primary_record
+    confidence: documented
+    source: so-12-vrije-pers-1952-04-23
+    locator: "Haché en Soto Madura als coup de la Maison … Mevrouw Halil krijgt een fraaie lepel om de soto .mee op e scheppen."
+    source_language: nl
+
+practice_notes:
+  - key: f-ayam
+    kind: preparation
+    sequence: 1
+    dimension: regional_style
+    label: "Soto ayam"
+    what_changes: "With chicken, in a clear broth with turmeric, ginger, clove and cinnamon."
+    country: "Indonesia"
+    region: "Java"
+    target_dish_id: "ba0f4361-a550-5865-b954-974e77a9ba6f"
+    source: so-14-mustikarasa-1967
+    locator: "daging ajam 1 ekor … kunjit ½ rsd., djae 1 pt., kaju manis 1 pt."
+    divergence_axes:
+      geographic_granularity: "region"
+      protein_grain_nut: "shredded chicken"
+      base_thickener: "clear broth"
+  - key: f-madura
+    kind: preparation
+    sequence: 2
+    dimension: regional_style
+    label: "Soto Madura"
+    what_changes: "The recipe of 1967 has coconut milk and potato, with vinegar and an onion sambal at the table."
+    country: "Indonesia"
+    region: "Madura (East Java)"
+    source: so-14-mustikarasa-1967
+    locator: "Kelapa diparut dibuat santan 2 gelas, kemudian ditambahkan dalam air kaldu dan bumbu2. … irisan kentang … Biasanja dimakan dengan sambal bawang dan tjuka."
+    divergence_axes:
+      geographic_granularity: "region"
+      base_thickener: "coconut milk"
+  - key: f-bandung
+    kind: preparation
+    sequence: 3
+    dimension: regional_style
+    label: "Soto Bandung"
+    what_changes: "Beef or goat with radish and fried soybeans."
+    country: "Indonesia"
+    region: "Bandung (West Java)"
+    source: so-14-mustikarasa-1967
+    locator: "daging kambing/sapi jang berlemak ½ kg., lobak 2 ikat, kedele 2 ons. … Kedele direndam, lalu digoreng."
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "beef or goat, and fried soybeans"
+  - key: f-kudus
+    kind: preparation
+    sequence: 4
+    dimension: regional_style
+    label: "Soto Kudus"
+    what_changes: "Chicken or buffalo."
+    country: "Indonesia"
+    region: "Kudus (Central Java)"
+    source: so-15-budiyanto-wardhani-2013
+    locator: "bumbu soto ayam daerah pesisir utara Jawa Tengahan (terutama wilayah Kudus dan Semarang) … Soto Kerbau Kudus hanya mengenal taburan seledri, kucai, tauge, dan bawang putih-merah goreng."
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "chicken or buffalo"
+  - key: f-lamongan
+    kind: preparation
+    sequence: 5
+    dimension: regional_style
+    label: "Soto Lamongan"
+    what_changes: "Yellow broth and a powder of prawn crackers."
+    country: "Indonesia"
+    region: "Lamongan (East Java)"
+    source: so-17-canrea-2023
+    locator: "Soto with yellow soup is Soto Lamongan. … this Soto is usually served with a sprinkle of shrimp cracker powder, often called koya powder."
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "yellow broth, with powdered prawn crackers"
+  - key: f-banjar
+    kind: preparation
+    sequence: 6
+    dimension: regional_style
+    label: "Soto Banjar"
+    what_changes: "With egg, and served at ceremonies."
+    country: "Indonesia"
+    region: "Banjarmasin (South Kalimantan)"
+    source: so-26-banjar-kembara-2023
+    locator: "Soto Banjar biasanya selalu ada dan dijadikan sajian utama pada acara-acara tersebut. … Potongan telur biasanya disajikan di atas piring"
+    divergence_axes:
+      geographic_granularity: "city"
+      protein_grain_nut: "halved eggs"
+  - key: f-medan
+    kind: preparation
+    sequence: 7
+    dimension: regional_style
+    label: "Soto Medan"
+    what_changes: "Thick and yellow, with coconut milk."
+    country: "Indonesia"
+    region: "Medan (North Sumatra)"
+    source: so-27-medan-apsmi-2022
+    locator: "soto Medan menggunakan santan sehingga tekstur kuahnya lebih kental dan berwarna kuning pekat."
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "coconut milk"
+  - key: f-coto
+    kind: preparation
+    sequence: 8
+    dimension: regional_style
+    label: "Coto Makassar"
+    what_changes: "Buffalo or beef, ground peanuts instead of coconut milk and, it is said, forty spices."
+    country: "Indonesia"
+    region: "Makassar (South Sulawesi)"
+    source: so-18-pariwisata-coto-2023
+    locator: "daging kerbau … tidak menggunakan santan melainkan kacang tanah yang dihaluskan … 40 macam rempah yang disebut rampa patappulo"
+    divergence_axes:
+      geographic_granularity: "city"
+      base_thickener: "ground peanuts, no coconut milk"
+  - key: f-sroto
+    kind: preparation
+    sequence: 9
+    dimension: regional_style
+    label: "Sroto Sokaraja"
+    what_changes: "With a peanut sambal and cassava crackers."
+    country: "Indonesia"
+    region: "Banyumas (Central Java)"
+    source: so-29-sroto-agrointek-2023
+    locator: "dengan penambahan sambal kacang … kerupuk yang digunakan adalah kerupuk cantir yang berbahan dasar ketela pohon"
+    divergence_axes:
+      geographic_granularity: "regency"
+      fat_sweetener_acid: "peanut sambal"
+  - key: f-mie
+    kind: preparation
+    sequence: 10
+    dimension: regional_style
+    label: "Soto mie"
+    what_changes: "With a fried roll, filled with meat and vegetables or with glass noodles."
+    country: "Indonesia"
+    region: "Bogor (West Java)"
+    source: so-17-canrea-2023
+    locator: "Soto Mie Bogor is generally added with risol, a pastry containing meat/vegetables, whereas Soto Mie Bogor risoles contains soun or vermicelli"
+    divergence_axes:
+      geographic_granularity: "city"
+      structure_assembly: "noodle soup with a fried roll"
+  - key: f-mee-soto
+    kind: preparation
+    sequence: 11
+    dimension: regional_style
+    label: "Mee soto"
+    what_changes: "A spicy noodle soup with shredded chicken."
+    country: "Singapore"
+    source: so-31-singapore-fsn-2016
+    locator: "Mee soto is a spicy noodle soup dish served with shredded chicken."
+    divergence_axes:
+      geographic_granularity: "country"
+      structure_assembly: "noodle soup"
+  - key: f-saoto
+    kind: preparation
+    sequence: 12
+    dimension: regional_style
+    label: "Saoto"
+    what_changes: "The old spelling, in advertisements from the 1960s to the 1980s."
+    country: "Suriname"
+    source: so-13-suriname-curacao-saoto-1963-1987
+    locator: "Saoto Bandung (Ind. Soep) … saoto soep SPECIAAL"
+    divergence_axes:
+      geographic_granularity: "country"
+      orthographic_variants: ["saoto"]

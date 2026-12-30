@@ -1242,11 +1242,41 @@ if ! grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* pa
   fail=1
 fi
 
+# gus-270 -- the soto family, a draft. Guarded on the LIVE row of soto-ayam, so on
+# this database it must report that it skipped, or prove itself.
+step "gus-270 the soto family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-270-soto-family-draft.sql" > /tmp/repro_gus270.log 2>&1 \
+  || { echo "  FAILED: gus-270"; grep -E 'ERROR' /tmp/repro_gus270.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS270_SOTO_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus270.log; then
+  echo "  FAILED: the gus-270 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-271 -- the paella family, a draft. Guarded on the LIVE row of paella-valenciana, so on
+# this database it must report that it skipped, or prove itself.
+step "gus-271 the paella family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-271-paella-family-draft.sql" > /tmp/repro_gus271.log 2>&1 \
+  || { echo "  FAILED: gus-271"; grep -E 'ERROR' /tmp/repro_gus271.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS271_PAELLA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus271.log; then
+  echo "  FAILED: the gus-271 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "gus-260 falafel and shakshuka places"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-260-falafel-shakshuka-places.sql" > /tmp/repro_gus260.log 2>&1 \
   || { echo "  FAILED: gus-260"; grep -E 'ERROR' /tmp/repro_gus260.log | head -8; fail=1; }
 if ! grep -qE 'skipped cleanly|GUS260_FALAFEL_SHAKSHUKA_PLACES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus260.log; then
   echo "  FAILED: the gus-260 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-269 -- the pizza family, a draft. Guarded on the LIVE row of pizza-margherita, so on
+# this database it must report that it skipped, or prove itself.
+step "gus-269 the pizza family, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-269-pizza-family-draft.sql" > /tmp/repro_gus269.log 2>&1 \
+  || { echo "  FAILED: gus-269"; grep -E 'ERROR' /tmp/repro_gus269.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS269_PIZZA_FAMILY_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus269.log; then
+  echo "  FAILED: the gus-269 migration reported nothing -- it did not run."
   fail=1
 fi
 
@@ -1283,6 +1313,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0081_ramen_in
   || { echo "  FAILED: 0081_ramen_ingredients"; grep -E 'ERROR' /tmp/repro_0081.log | head -8; fail=1; }
 if ! grep -qE '0081_RAMEN_INGREDIENTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0081.log; then
   echo "  FAILED: the 0081 proofs did not run."
+  fail=1
+fi
+
+# gus-267 -- Kurume ramen as a draft. Guarded on the LIVE ramen row, so on
+# this reproduction database it must report that it skipped, or prove itself.
+step "gus-267 Kurume ramen, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-267-kurume-ramen-draft.sql" > /tmp/repro_gus267.log 2>&1 \
+  || { echo "  FAILED: gus-267"; grep -E 'ERROR' /tmp/repro_gus267.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS267_KURUME_RAMEN_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus267.log; then
+  echo "  FAILED: the gus-267 migration reported nothing -- it did not run."
   fail=1
 fi
 
@@ -1403,6 +1443,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-264-wrong
   || { echo "  FAILED: gus-264"; grep -E 'ERROR' /tmp/repro_gus264.log | head -8; fail=1; }
 if ! grep -qE 'skipped cleanly|GUS264_WRONG_LIVE_TEXTS_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus264.log; then
   echo "  FAILED: the gus-264 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-287 -- eight pages with more to say. Guarded on eight
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-287 eight pages with more to say"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-287-pages-with-more-to-say.sql" > /tmp/repro_gus287.log 2>&1 \
+  || { echo "  FAILED: gus-287"; grep -E 'ERROR' /tmp/repro_gus287.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS287_PAGES_WITH_MORE_TO_SAY_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus287.log; then
+  echo "  FAILED: the gus-287 migration reported nothing -- it did not run."
   fail=1
 fi
 
