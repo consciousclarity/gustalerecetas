@@ -35,6 +35,7 @@
 
 import { access, mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fetchCompleteCss, woff2UrlOf } from "./noto-css-complete.mjs";
 
 // The browser UA the Google Fonts CSS API requires. Without it the
 // API serves the legacy CSS, which points at .ttf rather than .woff2.
@@ -175,7 +176,8 @@ async function main() {
     const url = `https://fonts.googleapis.com/css2?family=${query}&display=swap`;
     let css;
     try {
-      css = await fetchText(url);
+      const weights = query.slice(query.indexOf("@") + 1).split(";");
+      css = await fetchCompleteCss(family, weights, () => fetchText(url));
     } catch (err) {
       console.error(
         `[fonts] could not fetch the CSS for ${family}: ${err.message}`,
@@ -188,7 +190,7 @@ async function main() {
     const targetRules = CJK_FAMILIES.has(family) ? cjkRules : coreRules;
     let kept = 0;
     for (const face of faces) {
-      const src = face.match(/url\((https:\/\/[^)]+\.woff2)\)/);
+      const src = woff2UrlOf(face);
       if (!src) continue;
       const weight =
         (face.match(/font-weight:\s*([^;]+);/) ?? [])[1]?.trim() ?? "400";
@@ -200,9 +202,9 @@ async function main() {
       const target = join(FONT_DIR, local);
       if (!(await exists(target))) {
         try {
-          await writeFile(target, await fetchBinary(src[1]));
+          await writeFile(target, await fetchBinary(src));
         } catch (err) {
-          console.error(`[fonts] could not fetch ${src[1]}: ${err.message}`);
+          console.error(`[fonts] could not fetch ${src}: ${err.message}`);
           process.exit(1);
         }
       }
