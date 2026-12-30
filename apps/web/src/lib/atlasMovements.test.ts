@@ -1,0 +1,323 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import {
+  arcMidpointAndBearing,
+  beatMatchesEra,
+  buildAtlasEraOptions,
+  buildDishJourneyView,
+  connectionsTouchingPlace,
+  curvedArcCoordinates,
+  ERA_ALL,
+  ERA_UNDATED,
+  edgeMatchesEra,
+  filterDiffusionForMap,
+  formatBeatDate,
+  journeyPickerOptions,
+  journeysForPlace,
+} from "./atlasMovements.ts";
+import type { AtlasPlace } from "./atlasPageModel.ts";
+import type { DiffusionGraph } from "./diffusion-graph.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const web = join(here, "..");
+
+function read(...parts: string[]): string {
+  return readFileSync(join(web, ...parts), "utf8");
+}
+
+const SAMPLE_GRAPH: DiffusionGraph = {
+  generatedBy: "test",
+  source: "fixture",
+  eras: [
+    { id: "pre-1600", label: "Before 1600" },
+    { id: "1600-1850", label: "1600–1850" },
+    { id: "1850-1950", label: "1850–1950" },
+    { id: "post-1950", label: "1950–present" },
+  ],
+  nodes: [
+    {
+      slug: "laksa",
+      name: "Laksa",
+      cover: null,
+      categories: ["coconut"],
+      beats: 3,
+      plottedBeats: 2,
+      flagged: false,
+      lat: 1.35,
+      lng: 103.82,
+    },
+    {
+      slug: "pho-vietnamese",
+      name: "Phở",
+      cover: null,
+      categories: ["herbs"],
+      beats: 1,
+      plottedBeats: 1,
+      flagged: false,
+      lat: 21.03,
+      lng: 105.85,
+    },
+  ],
+  beats: [
+    {
+      id: "b1",
+      dish: "laksa",
+      dishName: "Laksa",
+      seq: 1,
+      place: "Penang, Malaysia",
+      lat: 5.41,
+      lng: 100.33,
+      year: 1890,
+      era: "1850-1950",
+      eras: ["1850-1950"],
+      precision: "decade",
+      dateLabel: null,
+      evidence: "archival_record",
+      confidence: "documented",
+      role: "attestation",
+      label: null,
+      title: "Early Penang mention",
+      locator: null,
+      sourceTitle: "Straits Cookbook",
+      sourceUrl: "https://example.org/straits",
+      sourceClass: "S2",
+      plotted: true,
+    },
+    {
+      id: "b2",
+      dish: "laksa",
+      dishName: "Laksa",
+      seq: 2,
+      place: "Singapore",
+      lat: 1.35,
+      lng: 103.82,
+      year: 1950,
+      era: "1850-1950",
+      // Boundary-straddling decade: belongs to both eras honestly.
+      eras: ["1850-1950", "post-1950"],
+      precision: "decade",
+      dateLabel: null,
+      evidence: "archival_record",
+      confidence: "documented",
+      role: "circulation",
+      label: null,
+      title: "Katong stalls",
+      locator: null,
+      sourceTitle: "Singapore Food Archive",
+      sourceUrl: null,
+      sourceClass: "S3",
+      plotted: true,
+    },
+    {
+      id: "b3",
+      dish: "laksa",
+      dishName: "Laksa",
+      seq: 3,
+      place: "Unplaced oral mention",
+      lat: null,
+      lng: null,
+      year: null,
+      era: null,
+      eras: [],
+      precision: null,
+      dateLabel: null,
+      evidence: null,
+      confidence: "possible",
+      role: "attestation",
+      label: null,
+      title: null,
+      locator: null,
+      sourceTitle: null,
+      sourceUrl: null,
+      sourceClass: null,
+      plotted: false,
+    },
+    {
+      id: "b4",
+      dish: "pho-vietnamese",
+      dishName: "Phở",
+      seq: 1,
+      place: "Hanoi, Vietnam",
+      lat: 21.03,
+      lng: 105.85,
+      year: 1907,
+      era: "1850-1950",
+      eras: ["1850-1950"],
+      precision: "exact",
+      dateLabel: "1907",
+      evidence: "primary_record",
+      confidence: "documented",
+      role: "attestation",
+      label: null,
+      title: null,
+      locator: null,
+      sourceTitle: "Hanoi Gazette",
+      sourceUrl: null,
+      sourceClass: "S1",
+      plotted: true,
+    },
+  ],
+  edges: [
+    {
+      id: "e1",
+      dish: "laksa",
+      from: "b1",
+      to: "b2",
+      label: "Penang to Singapore circulation",
+      confidence: "documented",
+      sourceTitle: "Maritime Noodle Routes",
+      sourceUrl: "https://example.org/maritime",
+      sourceClass: "S2",
+      plotted: true,
+    },
+  ],
+  counts: {
+    dishes: 2,
+    beats: 4,
+    edges: 1,
+    plottedEdges: 1,
+    undatedBeats: 1,
+    unplacedBeats: 1,
+    straddlingBeats: 1,
+    hiddenBeats: 0,
+    eras: { "1850-1950": 3, "post-1950": 1 },
+    categories: { coconut: 1, herbs: 1 },
+    evidence: {},
+    precision: {},
+    confidence: {},
+  },
+};
+
+test("curvedArcCoordinates produces a smooth multi-point curve clamped to Mercator bounds", () => {
+  const coords = curvedArcCoordinates([100.33, 5.41], [103.82, 1.35], 20);
+  assert.equal(coords.length, 21);
+  assert.deepEqual(coords[0], [100.33, 5.41]);
+  assert.deepEqual(coords[20], [103.82, 1.35]);
+  // Midpoint is deflected off the straight chord.
+  const straightMidLng = (100.33 + 103.82) / 2;
+  const straightMidLat = (5.41 + 1.35) / 2;
+  const mid = coords[10];
+  assert.ok(
+    Math.hypot(mid[0] - straightMidLng, mid[1] - straightMidLat) > 0.5,
+    "arc midpoint should curve away from the straight chord",
+  );
+  // Bearing at midpoint is a valid compass angle in [0, 360).
+  const mb = arcMidpointAndBearing(coords);
+  assert.ok(mb !== null);
+  assert.ok(mb.bearing >= 0 && mb.bearing < 360);
+});
+
+test("era options preserve boundary-straddling beats and count undated beats honestly", () => {
+  const options = buildAtlasEraOptions(SAMPLE_GRAPH);
+  assert.equal(options[0].id, ERA_ALL);
+  assert.equal(options[0].beatCount, 4);
+  assert.equal(options[0].edgeCount, 1);
+
+  const era1850 = options.find((o) => o.id === "1850-1950");
+  const eraPost1950 = options.find((o) => o.id === "post-1950");
+  const undated = options.find((o) => o.id === ERA_UNDATED);
+  assert.equal(era1850?.beatCount, 3);
+  assert.equal(eraPost1950?.beatCount, 1);
+  assert.equal(eraPost1950?.edgeCount, 1);
+  assert.equal(undated?.beatCount, 1);
+
+  assert.equal(beatMatchesEra(SAMPLE_GRAPH.beats[1], "1850-1950"), true);
+  assert.equal(beatMatchesEra(SAMPLE_GRAPH.beats[1], "post-1950"), true);
+  assert.equal(beatMatchesEra(SAMPLE_GRAPH.beats[2], ERA_UNDATED), true);
+
+  const beatsById = new Map(SAMPLE_GRAPH.beats.map((b) => [b.id, b]));
+  assert.equal(
+    edgeMatchesEra(SAMPLE_GRAPH.edges[0], beatsById, "post-1950"),
+    true,
+  );
+  assert.equal(
+    edgeMatchesEra(SAMPLE_GRAPH.edges[0], beatsById, "pre-1600"),
+    false,
+  );
+});
+
+test("filterDiffusionForMap isolates a dish journey and era cleanly", () => {
+  const all = filterDiffusionForMap(SAMPLE_GRAPH, ERA_ALL, null);
+  assert.equal(all.beats.length, 3);
+  assert.equal(all.edges.length, 1);
+
+  const laksaOnly = filterDiffusionForMap(SAMPLE_GRAPH, "post-1950", "laksa");
+  assert.equal(laksaOnly.beats.length, 1);
+  assert.equal(laksaOnly.beats[0].id, "b2");
+  assert.equal(laksaOnly.edges.length, 1);
+});
+
+test("journeysForPlace and connectionsTouchingPlace match places reliably", () => {
+  const singapore: AtlasPlace = {
+    id: "singapore",
+    name: "Singapore",
+    localName: null,
+    isoCode: "SG",
+    entityType: "country",
+    lat: 1.35,
+    lng: 103.82,
+    dishes: 4,
+    relationshipTypes: 1,
+    evidence: "evidenced",
+    families: ["noodle-soup"],
+  };
+  const journeys = journeysForPlace(singapore, SAMPLE_GRAPH);
+  assert.equal(journeys.length, 1);
+  assert.equal(journeys[0].slug, "laksa");
+  assert.equal(journeys[0].totalBeats, 3);
+
+  const touching = connectionsTouchingPlace(singapore, [
+    {
+      id: "c1",
+      relationshipName: "Influenced",
+      from: { slug: "laksa", name: "Laksa", lat: 1.35, lng: 103.82 },
+      to: { slug: "tom-yum", name: "Tom Yum", lat: 13.75, lng: 100.5 },
+    },
+    {
+      id: "c2",
+      relationshipName: "Influenced",
+      from: { slug: "paella", name: "Paella", lat: 39.47, lng: -0.37 },
+      to: { slug: "jollof", name: "Jollof", lat: 6.52, lng: 3.37 },
+    },
+  ]);
+  assert.deepEqual(
+    touching.map((c) => c.id),
+    ["c1"],
+  );
+});
+
+test("buildDishJourneyView keeps unplotted/undated beats in chronological order with precision wording", () => {
+  const view = buildDishJourneyView("laksa", SAMPLE_GRAPH, "post-1950");
+  assert.ok(view !== null);
+  assert.equal(view.totalBeats, 3);
+  assert.equal(view.plottedBeats, 2);
+  assert.deepEqual(
+    view.beats.map((b) => b.stepNumber),
+    [1, 2, 3],
+  );
+  assert.equal(view.beats[0].dateText, "the 1890s");
+  assert.equal(view.beats[0].inActiveEra, false);
+  assert.equal(view.beats[1].inActiveEra, true);
+  assert.equal(view.beats[2].dateText, "Undated");
+  assert.equal(view.beats[2].plotted, false);
+  assert.equal(formatBeatDate(SAMPLE_GRAPH.beats[3]), "1907");
+  assert.equal(journeyPickerOptions(SAMPLE_GRAPH)[0]?.slug, "laksa");
+});
+
+test("Atlas wires Era Ribbon, curved arcs, chevrons, and Dish Journey strip", () => {
+  const page = read("pages", "atlas.astro");
+  assert.match(page, /AtlasEraRibbon/);
+  assert.match(page, /diffusion-graph\.json/);
+  const map = read("components", "AtlasMapIsland.tsx");
+  assert.match(map, /curvedArcCoordinates/);
+  assert.match(map, /atlas-arc-chevron/);
+  assert.match(map, /journey-arcs-documented/);
+  assert.match(map, /journey-beats-numbers/);
+  const card = read("components", "AtlasPlaceCard.tsx");
+  assert.match(card, /data-atlas-journey-strip/);
+  assert.match(card, /Journeys passing through here/);
+});

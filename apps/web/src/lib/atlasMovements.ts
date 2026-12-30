@@ -1,0 +1,472 @@
+/**
+ * ATLAS MOVEMENTS & TIME — pure spatial-temporal model for /atlas.
+ *
+ * Unifies:
+ *   1. Curved quadratic Bézier arc geometry + midpoint bearing for
+ *      directional chevrons (no overlapping straight-line spiderwebs).
+ *   2. Precision-honest Era Ribbon options and filtering built directly
+ *      on `diffusion-graph.json` (`eras[]`, `precision`, `plotted`).
+ *   3. Place <-> Dish Journey matching ("Journeys passing through here")
+ *      and Dish Journey chronological beat strip assembly.
+ *
+ * Pure TypeScript with zero browser/MapLibre imports so Node's test
+ * runner exercises every function directly.
+ */
+
+import type { AtlasPlace } from "./atlasPageModel.ts";
+import type {
+  DiffusionBeat,
+  DiffusionEdge,
+  DiffusionGraph,
+  DiffusionNode,
+} from "./diffusion-graph.ts";
+
+/** Special era filter IDs alongside the graph's own era IDs. */
+export const ERA_ALL = "all";
+export const ERA_UNDATED = "undated";
+
+/** Minimal cross-dish connection shape used on /atlas. */
+export interface AtlasConnectionArc {
+  id: string;
+  relationshipName: string;
+  from: { slug: string; name: string; lat: number; lng: number };
+  to: { slug: string; name: string; lat: number; lng: number };
+}
+
+/** One pill in the Era Ribbon beneath the /atlas map. */
+export interface AtlasEraOption {
+  id: string;
+  label: string;
+  beatCount: number;
+  edgeCount: number;
+}
+
+/** A dish journey summary attached to a place card or journey picker. */
+export interface AtlasPlaceJourney {
+  slug: string;
+  name: string;
+  totalBeats: number;
+  plottedBeats: number;
+  matchingBeatCount: number;
+  eras: string[];
+}
+
+/** One chronological beat entry inside the Dish Journey strip. */
+export interface AtlasJourneyBeatView {
+  id: string;
+  stepNumber: number;
+  seq: number;
+  place: string;
+  dateText: string;
+  precision: string | null;
+  role: string | null;
+  confidence: string | null;
+  label: string | null;
+  title: string | null;
+  sourceTitle: string | null;
+  sourceUrl: string | null;
+  sourceClass: string | null;
+  lat: number | null;
+  lng: number | null;
+  plotted: boolean;
+  eras: string[];
+  inActiveEra: boolean;
+}
+
+/** One movement leg between two beats of a dish. */
+export interface AtlasJourneyEdgeView {
+  id: string;
+  dish: string;
+  dishName: string;
+  fromBeat: DiffusionBeat | null;
+  toBeat: DiffusionBeat | null;
+  label: string | null;
+  confidence: string | null;
+  sourceTitle: string | null;
+  sourceUrl: string | null;
+  sourceClass: string | null;
+  plotted: boolean;
+  inActiveEra: boolean;
+}
+
+/** Full Dish Journey focus payload for AtlasPlaceCard. */
+export interface AtlasDishJourneyView {
+  slug: string;
+  name: string;
+  totalBeats: number;
+  plottedBeats: number;
+  beats: AtlasJourneyBeatView[];
+  edges: AtlasJourneyEdgeView[];
+}
+
+/** Clamp latitude so curved arcs never exceed Web Mercator bounds. */
+function clampLat(lat: number): number {
+  return Math.max(-85, Math.min(85, lat));
+}
+
+/**
+ * Compute a smooth quadratic Bézier curve between two [lng, lat] points.
+ *
+ * Uses a perpendicular control point offset proportional to chord length
+ * (capped so trans-continental arcs stay graceful and never bow over
+ * the poles). Zero-length chords return the single pair unchanged.
+ */
+export function curvedArcCoordinates(
+  from: [number, number],
+  to: [number, number],
+  steps = 24,
+): [number, number][] {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1e-4 || steps < 2) {
+    return [from, to];
+  }
+
+  // Perpendicular normal rotated consistently north-ward when going east
+  // and slightly offset otherwise, keeping parallel reciprocal arcs distinct.
+  const nx = -dy / dist;
+  const ny = dx / dist;
+  const curvature = Math.min(18, Math.max(1.2, dist * 0.16));
+  const cx = (x1 + x2) / 2 + nx * curvature;
+  const cy = clampLat((y1 + y2) / 2 + ny * curvature);
+
+  const coords: [number, number][] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const inv = 1 - t;
+    const lng = inv * inv * x1 + 2 * inv * t * cx + t * t * x2;
+    const lat = clampLat(inv * inv * y1 + 2 * inv * t * cy + t * t * y2);
+    coords.push([lng, lat]);
+  }
+  return coords;
+}
+
+/**
+ * Midpoint coordinate and clockwise screen bearing (degrees from north,
+ * matching MapLibre `icon-rotate`) along a curved arc.
+ */
+export function arcMidpointAndBearing(
+  coords: [number, number][],
+): { point: [number, number]; bearing: number } | null {
+  if (coords.length < 2) return null;
+  const mid = Math.floor(coords.length / 2);
+  const prev = coords[Math.max(0, mid - 1)];
+  const next = coords[Math.min(coords.length - 1, mid + 1)];
+  const dLng = next[0] - prev[0];
+  const dLat = next[1] - prev[1];
+  // Bearing in degrees clockwise from north (0 = north, 90 = east).
+  const rad = Math.atan2(dLng, dLat);
+  const bearing = ((rad * 180) / Math.PI + 360) % 360;
+  return { point: coords[mid], bearing };
+}
+
+/** Format a beat's date in the record's own precision wording. */
+export function formatBeatDate(beat: DiffusionBeat): string {
+  if (beat.dateLabel) return beat.dateLabel;
+  if (beat.year == null) return "Undated";
+  if (beat.precision === "century") {
+    return `the ${Math.floor(beat.year / 100) * 100}s`;
+  }
+  if (beat.precision === "decade") {
+    return `the ${beat.year}s`;
+  }
+  return String(beat.year);
+}
+
+/** Whether a single beat belongs to the active era filter. */
+export function beatMatchesEra(beat: DiffusionBeat, eraId: string): boolean {
+  if (!eraId || eraId === ERA_ALL) return true;
+  if (eraId === ERA_UNDATED) return beat.eras.length === 0;
+  return beat.eras.includes(eraId);
+}
+
+/**
+ * Whether a movement edge belongs to the active era filter.
+ *
+ * An edge matches an era when either of its endpoint beats falls in that
+ * era (a movement spanning 1840 -> 1870 belongs to both eras honestly).
+ */
+export function edgeMatchesEra(
+  edge: DiffusionEdge,
+  beatsById: Map<string, DiffusionBeat>,
+  eraId: string,
+): boolean {
+  if (!eraId || eraId === ERA_ALL) return true;
+  const from = beatsById.get(edge.from);
+  const to = beatsById.get(edge.to);
+  if (!from && !to) return eraId === ERA_UNDATED;
+  return (
+    (from ? beatMatchesEra(from, eraId) : false) ||
+    (to ? beatMatchesEra(to, eraId) : false)
+  );
+}
+
+/** Build the ordered Era Ribbon options with honest beat and plotted-edge counts. */
+export function buildAtlasEraOptions(graph: DiffusionGraph): AtlasEraOption[] {
+  const beatsById = new Map(graph.beats.map((beat) => [beat.id, beat]));
+  const plottedEdges = graph.edges.filter((edge) => edge.plotted);
+
+  const options: AtlasEraOption[] = [
+    {
+      id: ERA_ALL,
+      label: "All eras",
+      beatCount: graph.beats.length,
+      edgeCount: plottedEdges.length,
+    },
+  ];
+
+  for (const era of graph.eras) {
+    options.push({
+      id: era.id,
+      label: era.label,
+      beatCount: graph.beats.filter((beat) => beatMatchesEra(beat, era.id))
+        .length,
+      edgeCount: plottedEdges.filter((edge) =>
+        edgeMatchesEra(edge, beatsById, era.id),
+      ).length,
+    });
+  }
+
+  const undatedBeats = graph.beats.filter((beat) =>
+    beatMatchesEra(beat, ERA_UNDATED),
+  ).length;
+  const undatedEdges = plottedEdges.filter((edge) =>
+    edgeMatchesEra(edge, beatsById, ERA_UNDATED),
+  ).length;
+  if (undatedBeats > 0 || undatedEdges > 0) {
+    options.push({
+      id: ERA_UNDATED,
+      label: "Undated",
+      beatCount: undatedBeats,
+      edgeCount: undatedEdges,
+    });
+  }
+
+  return options;
+}
+
+/** Filter the graph's beats and plotted edges to the selected era and optional dish. */
+export function filterDiffusionForMap(
+  graph: DiffusionGraph,
+  eraId: string,
+  focusedDishSlug: string | null,
+): {
+  beats: DiffusionBeat[];
+  edges: DiffusionEdge[];
+  beatsById: Map<string, DiffusionBeat>;
+} {
+  const beatsById = new Map(graph.beats.map((beat) => [beat.id, beat]));
+  const beats = graph.beats.filter(
+    (beat) =>
+      beat.plotted &&
+      beat.lat != null &&
+      beat.lng != null &&
+      beatMatchesEra(beat, eraId) &&
+      (focusedDishSlug === null || beat.dish === focusedDishSlug),
+  );
+  const edges = graph.edges.filter(
+    (edge) =>
+      edge.plotted &&
+      edgeMatchesEra(edge, beatsById, eraId) &&
+      (focusedDishSlug === null || edge.dish === focusedDishSlug),
+  );
+  return { beats, edges, beatsById };
+}
+
+/** Approximate degree distance check between two coordinates. */
+function isNearCoordinate(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+  thresholdDeg: number,
+): boolean {
+  return Math.hypot(lat1 - lat2, lng1 - lng2) <= thresholdDeg;
+}
+
+/**
+ * Find every dish journey in `diffusion-graph.json` that passes through
+ * the selected `AtlasPlace` (by place name / local name match on beats,
+ * or coordinate proximity when both carry coordinates).
+ */
+export function journeysForPlace(
+  place: AtlasPlace,
+  graph: DiffusionGraph,
+): AtlasPlaceJourney[] {
+  const needles = [place.name, place.localName ?? ""]
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s.length >= 3);
+  const threshold = place.entityType === "country" ? 3.5 : 1.5;
+
+  const nodesBySlug = new Map<string, DiffusionNode>(
+    graph.nodes.map((node) => [node.slug, node]),
+  );
+  const matchedByDish = new Map<string, DiffusionBeat[]>();
+
+  for (const beat of graph.beats) {
+    const beatPlace = (beat.place ?? "").toLowerCase();
+    const nameHit =
+      beatPlace.length > 0 &&
+      needles.some((needle) => beatPlace.includes(needle));
+    const coordHit =
+      place.lat !== null &&
+      place.lng !== null &&
+      beat.lat !== null &&
+      beat.lng !== null &&
+      isNearCoordinate(place.lat, place.lng, beat.lat, beat.lng, threshold);
+
+    if (nameHit || coordHit) {
+      const list = matchedByDish.get(beat.dish) ?? [];
+      list.push(beat);
+      matchedByDish.set(beat.dish, list);
+    }
+  }
+
+  const results: AtlasPlaceJourney[] = [];
+  for (const [slug, matchedBeats] of matchedByDish.entries()) {
+    const node = nodesBySlug.get(slug);
+    const allDishBeats = graph.beats.filter((b) => b.dish === slug);
+    const eras = Array.from(new Set(allDishBeats.flatMap((b) => b.eras)));
+    results.push({
+      slug,
+      name: node?.name ?? matchedBeats[0]?.dishName ?? slug,
+      totalBeats: node?.beats ?? allDishBeats.length,
+      plottedBeats:
+        node?.plottedBeats ?? allDishBeats.filter((b) => b.plotted).length,
+      matchingBeatCount: matchedBeats.length,
+      eras,
+    });
+  }
+
+  return results.sort((a, b) =>
+    b.totalBeats !== a.totalBeats
+      ? b.totalBeats - a.totalBeats
+      : a.name < b.name
+        ? -1
+        : a.name > b.name
+          ? 1
+          : 0,
+  );
+}
+
+/** Find cross-dish connections whose endpoints touch the selected place. */
+export function connectionsTouchingPlace(
+  place: AtlasPlace,
+  connections: AtlasConnectionArc[],
+): AtlasConnectionArc[] {
+  if (place.lat === null || place.lng === null) return [];
+  const threshold = place.entityType === "country" ? 4.5 : 1.8;
+  return connections.filter(
+    (conn) =>
+      isNearCoordinate(
+        place.lat as number,
+        place.lng as number,
+        conn.from.lat,
+        conn.from.lng,
+        threshold,
+      ) ||
+      isNearCoordinate(
+        place.lat as number,
+        place.lng as number,
+        conn.to.lat,
+        conn.to.lng,
+        threshold,
+      ),
+  );
+}
+
+/** Build the full Dish Journey view for the synchronized strip in AtlasPlaceCard. */
+export function buildDishJourneyView(
+  dishSlug: string,
+  graph: DiffusionGraph,
+  eraId: string = ERA_ALL,
+): AtlasDishJourneyView | null {
+  const node = graph.nodes.find((n) => n.slug === dishSlug);
+  const dishBeats = graph.beats
+    .filter((b) => b.dish === dishSlug)
+    .sort((a, b) => a.seq - b.seq);
+  if (!node && dishBeats.length === 0) return null;
+
+  const beatsById = new Map(graph.beats.map((b) => [b.id, b]));
+  const dishName = node?.name ?? dishBeats[0]?.dishName ?? dishSlug;
+
+  const beats: AtlasJourneyBeatView[] = dishBeats.map((beat, index) => ({
+    id: beat.id,
+    stepNumber: index + 1,
+    seq: beat.seq,
+    place: beat.place ?? "Place not named in record",
+    dateText: formatBeatDate(beat),
+    precision: beat.precision,
+    role: beat.role,
+    confidence: beat.confidence,
+    label: beat.label,
+    title: beat.title,
+    sourceTitle: beat.sourceTitle,
+    sourceUrl: beat.sourceUrl,
+    sourceClass: beat.sourceClass,
+    lat: beat.lat,
+    lng: beat.lng,
+    plotted: beat.plotted,
+    eras: beat.eras,
+    inActiveEra: beatMatchesEra(beat, eraId),
+  }));
+
+  const edges: AtlasJourneyEdgeView[] = graph.edges
+    .filter((e) => e.dish === dishSlug)
+    .map((edge) => ({
+      id: edge.id,
+      dish: edge.dish,
+      dishName,
+      fromBeat: beatsById.get(edge.from) ?? null,
+      toBeat: beatsById.get(edge.to) ?? null,
+      label: edge.label,
+      confidence: edge.confidence,
+      sourceTitle: edge.sourceTitle,
+      sourceUrl: edge.sourceUrl,
+      sourceClass: edge.sourceClass,
+      plotted: edge.plotted,
+      inActiveEra: edgeMatchesEra(edge, beatsById, eraId),
+    }));
+
+  return {
+    slug: dishSlug,
+    name: dishName,
+    totalBeats: beats.length,
+    plottedBeats: beats.filter((b) => b.plotted).length,
+    beats,
+    edges,
+  };
+}
+
+/** Sorted list of dishes with journeys for the Era Ribbon's journey picker. */
+export function journeyPickerOptions(
+  graph: DiffusionGraph,
+): Array<{ slug: string; name: string; beats: number; edges: number }> {
+  const edgeCounts = new Map<string, number>();
+  for (const edge of graph.edges) {
+    if (!edge.plotted) continue;
+    edgeCounts.set(edge.dish, (edgeCounts.get(edge.dish) ?? 0) + 1);
+  }
+  return [...graph.nodes]
+    .filter((node) => node.beats > 0)
+    .map((node) => ({
+      slug: node.slug,
+      name: node.name,
+      beats: node.beats,
+      edges: edgeCounts.get(node.slug) ?? 0,
+    }))
+    .sort((a, b) =>
+      b.edges !== a.edges
+        ? b.edges - a.edges
+        : b.beats !== a.beats
+          ? b.beats - a.beats
+          : a.name < b.name
+            ? -1
+            : a.name > b.name
+              ? 1
+              : 0,
+    );
+}

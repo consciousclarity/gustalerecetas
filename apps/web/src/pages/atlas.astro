@@ -1,8 +1,11 @@
 ---
+import AtlasEraRibbon from "../components/AtlasEraRibbon";
 import AtlasLiveFilter from "../components/AtlasLiveFilter";
 import AtlasMapIsland from "../components/AtlasMapIsland";
 import AtlasPlaceCard from "../components/AtlasPlaceCard";
 import AtlasPlacesList from "../components/AtlasPlacesList.astro";
+import diffusionGraphJson from "../data/diffusion-graph.json";
+import type { DiffusionGraph } from "../lib/diffusion-graph";
 /**
  * THE ATLAS — the page of places (docs/design/PAGES.md "## Atlas
  * /atlas").
@@ -110,6 +113,8 @@ import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/atlas.css";
+
+const diffusionGraph = diffusionGraphJson as unknown as DiffusionGraph;
 
 // THE PLACES — one request for the whole page.
 //
@@ -463,6 +468,7 @@ const layerCounts: Record<string, number> = {
             places={mappable}
             movements={movements}
             variationPins={variationPins}
+            diffusionGraph={diffusionGraph}
             layers={["associated", "venues", "movements", "variations"]}
             loadingText={ATLAS_MAP_LOADING}
             fallbackText={ATLAS_MAP_FALLBACK}
@@ -470,6 +476,10 @@ const layerCounts: Record<string, number> = {
             listId="atlas-places-heading"
             client:visible
           />
+        </ErrorBoundary>
+
+        <ErrorBoundary name="Atlas era ribbon">
+          <AtlasEraRibbon client:load graph={diffusionGraph} />
         </ErrorBoundary>
 
         {/*
@@ -487,6 +497,8 @@ const layerCounts: Record<string, number> = {
               client:load
               places={places}
               variationPins={variationPins}
+              movements={movements}
+              diffusionGraph={diffusionGraph}
               heading={ATLAS_CARD_HEADING}
               emptyText={ATLAS_CARD_EMPTY}
             />

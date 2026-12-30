@@ -61,6 +61,14 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
+import {
+  arcMidpointAndBearing,
+  buildDishJourneyView,
+  connectionsTouchingPlace,
+  curvedArcCoordinates,
+  ERA_ALL,
+  filterDiffusionForMap,
+} from "../lib/atlasMovements";
 import type {
   AtlasLayer,
   AtlasPlace,
@@ -76,6 +84,7 @@ import {
   loadCountryShapes,
   shapesFor,
 } from "../lib/countryShapes";
+import type { DiffusionGraph } from "../lib/diffusion-graph";
 import { maplibreRuntime } from "../lib/maplibre";
 
 /** The teal, from the tokens. */
@@ -123,6 +132,37 @@ function atlasVenueSquareImage(): ImageData {
       data[offset + 2] = rgb[2];
       // The ring's edge is faded so the mark does not look cut out.
       data[offset + 3] = inSquare ? 255 : 0;
+    }
+  }
+  return new ImageData(data, size, size);
+}
+
+function atlasArcChevronImage(): ImageData {
+  const size = 14;
+  const data = new Uint8ClampedArray(size * size * 4);
+  const accentRgb = hexToRgb(ATLAS_MAP_ACCENT);
+  const bgRgb = hexToRgb(ATLAS_MAP_BG);
+  // Upward-pointing chevron (0 deg = north) so MapLibre `icon-rotate`
+  // aligns it along each arc's midpoint bearing.
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = Math.abs(x - 6.5);
+      const dy = y - 2.5;
+      const onChevron = dy >= 0 && dy <= 7 && Math.abs(dx - dy * 0.72) <= 1.35;
+      const onHalo =
+        !onChevron && dy >= -1 && dy <= 8.5 && Math.abs(dx - dy * 0.72) <= 2.3;
+      const offset = (y * size + x) * 4;
+      if (onChevron) {
+        data[offset] = accentRgb[0];
+        data[offset + 1] = accentRgb[1];
+        data[offset + 2] = accentRgb[2];
+        data[offset + 3] = 255;
+      } else if (onHalo) {
+        data[offset] = bgRgb[0];
+        data[offset + 1] = bgRgb[1];
+        data[offset + 2] = bgRgb[2];
+        data[offset + 3] = 220;
+      }
     }
   }
   return new ImageData(data, size, size);
@@ -177,6 +217,8 @@ export interface AtlasMapIslandProps {
   movements: AtlasMovement[];
   /** Regional variation pins for divergent dishes (0077/0078). */
   variationPins?: AtlasVariationPin[];
+  /** Static diffusion graph of dated dish journeys (beats & S1-S7 movements). */
+  diffusionGraph?: DiffusionGraph;
   /** The layers the reader wants drawn. */
   layers: AtlasLayer[];
   /** The copy while the map loads. */
@@ -269,6 +311,7 @@ export default function AtlasMapIsland({
   places,
   movements,
   variationPins = [],
+  diffusionGraph,
   layers: initialLayers,
   loadingText,
   fallbackText,
@@ -280,24 +323,16 @@ export default function AtlasMapIsland({
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(
     "idle",
   );
-  /*
-     THE LAYERS THE READER WANTS.
-
-     The island OWNS this state, because the switches change what the
-     MAP draws. The `layers` PROP is the starting set -- the server's
-     -- and the switches change it from then on.
-  */
   const [layers, setLayers] = useState<AtlasLayer[]>(initialLayers);
-  /*
-     THE PLACES THE READER IS LOOKING AT.
-
-     The list's filter tells the map which places survive, so the map
-     and the list always show the same set. `null` means "no filter
-     yet" -- every place is standing.
-  */
   const [visibleIds, setVisibleIds] = useState<Set<string> | null>(null);
-  // The standing places, as a REF as well as state: the publisher
-  // effect reads them, and a ref does not re-render the island.
+  const [activeEra, setActiveEra] = useState<string>(ERA_ALL);
+  const [focusedDishSlug, setFocusedDishSlug] = useState<string | null>(null);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
+  const [selectedConnectionId, setSelectedConnectionId] = useState<
+    string | null
+  >(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+  const [selectedBeatId, setSelectedBeatId] = useState<string | null>(null);
   const standingIds = useRef<Set<string> | null>(null);
   standingIds.current = visibleIds;
 
@@ -618,18 +653,23 @@ export default function AtlasMapIsland({
             });
           }
 
-          /* THE RECORDED MOVEMENTS — the lines between two dishes. */
+          /* THE RECORDED MOVEMENTS — curved ambient arcs between dishes. */
           const movementFeatures = movements.map((movement) => ({
             type: "Feature" as const,
             geometry: {
               type: "LineString" as const,
-              coordinates: [
+              coordinates: curvedArcCoordinates(
                 [movement.from.lng, movement.from.lat],
                 [movement.to.lng, movement.to.lat],
-              ],
+              ),
             },
-            properties: { relationshipName: movement.relationshipName },
+            properties: {
+              movementId: movement.id,
+              relationshipName: movement.relationshipName,
+            },
           }));
+
+          FEATURES_BY_SOURCE.movements = movementFeatures;
 
           if (movementFeatures.length > 0) {
             instance.addSource("movements", {
@@ -643,8 +683,146 @@ export default function AtlasMapIsland({
               source: "movements",
               paint: {
                 "line-color": ATLAS_MAP_INK,
-                "line-width": 1,
-                "line-opacity": 0.45,
+                "line-width": 1.1,
+                "line-opacity": 0.16,
+                "line-dasharray": [2, 2],
+              },
+            });
+
+            instance.addSource("movements-focus", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            });
+
+            instance.addLayer({
+              id: "movements-lines-focus",
+              type: "line",
+              source: "movements-focus",
+              paint: {
+                "line-color": ATLAS_MAP_TEAL,
+                "line-width": 2.2,
+                "line-opacity": 0.8,
+              },
+            });
+          }
+
+          /* THE DOCUMENTED DISH JOURNEYS — curved directional arcs + beats. */
+          if (diffusionGraph) {
+            instance.addImage("atlas-arc-chevron", atlasArcChevronImage());
+
+            instance.addSource("journey-arcs", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            });
+
+            instance.addLayer({
+              id: "journey-arcs-documented",
+              type: "line",
+              source: "journey-arcs",
+              filter: ["==", ["get", "documented"], true],
+              paint: {
+                "line-color": ATLAS_MAP_ACCENT,
+                "line-width": [
+                  "case",
+                  ["boolean", ["get", "selected"], false],
+                  3.5,
+                  ["boolean", ["get", "focused"], false],
+                  2.4,
+                  1.5,
+                ],
+                "line-opacity": [
+                  "case",
+                  ["boolean", ["get", "selected"], false],
+                  0.98,
+                  ["boolean", ["get", "focused"], false],
+                  0.88,
+                  0.32,
+                ],
+              },
+            });
+
+            instance.addLayer({
+              id: "journey-arcs-uncertain",
+              type: "line",
+              source: "journey-arcs",
+              filter: ["!=", ["get", "documented"], true],
+              paint: {
+                "line-color": ATLAS_MAP_INK,
+                "line-width": [
+                  "case",
+                  ["boolean", ["get", "selected"], false],
+                  3,
+                  ["boolean", ["get", "focused"], false],
+                  2,
+                  1.3,
+                ],
+                "line-opacity": [
+                  "case",
+                  ["boolean", ["get", "selected"], false],
+                  0.95,
+                  ["boolean", ["get", "focused"], false],
+                  0.75,
+                  0.26,
+                ],
+                "line-dasharray": [4, 3],
+              },
+            });
+
+            instance.addSource("journey-chevrons", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            });
+
+            instance.addLayer({
+              id: "journey-chevrons",
+              type: "symbol",
+              source: "journey-chevrons",
+              layout: {
+                "icon-image": "atlas-arc-chevron",
+                "icon-rotate": ["get", "bearing"],
+                "icon-rotation-alignment": "map",
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
+              },
+            });
+
+            instance.addSource("journey-beats", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            });
+
+            instance.addLayer({
+              id: "journey-beats-circle",
+              type: "circle",
+              source: "journey-beats",
+              paint: {
+                "circle-color": ATLAS_MAP_ACCENT,
+                "circle-radius": [
+                  "case",
+                  ["boolean", ["get", "selected"], false],
+                  12,
+                  ["boolean", ["get", "focused"], false],
+                  10,
+                  5,
+                ],
+                "circle-stroke-color": ATLAS_MAP_BG,
+                "circle-stroke-width": 2,
+              },
+            });
+
+            instance.addLayer({
+              id: "journey-beats-numbers",
+              type: "symbol",
+              source: "journey-beats",
+              filter: ["==", ["get", "focused"], true],
+              layout: {
+                "text-field": ["get", "stepLabel"],
+                "text-size": 11,
+                "text-allow-overlap": true,
+                "text-ignore-placement": true,
+              },
+              paint: {
+                "text-color": ATLAS_MAP_BG,
               },
             });
           }
@@ -708,7 +886,15 @@ export default function AtlasMapIsland({
                 "countries-outline",
               ],
               venues: ["venues-squares"],
-              movements: ["movements-lines"],
+              movements: [
+                "movements-lines",
+                "movements-lines-focus",
+                "journey-arcs-documented",
+                "journey-arcs-uncertain",
+                "journey-chevrons",
+                "journey-beats-circle",
+                "journey-beats-numbers",
+              ],
               variations: ["variations-pins"],
             };
             for (const id of ids[layer]) {
@@ -750,16 +936,50 @@ export default function AtlasMapIsland({
                not only on the pin's few pixels.
             */
             const activeLayers = [
+              "journey-beats-circle",
+              "journey-arcs-documented",
+              "journey-arcs-uncertain",
+              "movements-lines-focus",
               "variations-pins",
               "places-area",
               "venues-squares",
               "origin-pin",
+              "movements-lines",
               "countries-area",
             ].filter((layerId) => Boolean(instance.getLayer(layerId)));
             const hits = instance.queryRenderedFeatures(event.point, {
               layers: activeLayers,
             });
-            const variationId = hits[0]?.properties?.variationId;
+            const hitProps = hits[0]?.properties;
+            const beatId = hitProps?.beatId;
+            const beatDish = hitProps?.dishSlug;
+            if (typeof beatId === "string" && typeof beatDish === "string") {
+              document.dispatchEvent(
+                new CustomEvent("atlas:journey-beat-selected", {
+                  detail: { beatId, dishSlug: beatDish },
+                }),
+              );
+              return;
+            }
+            const edgeId = hitProps?.edgeId;
+            if (typeof edgeId === "string") {
+              document.dispatchEvent(
+                new CustomEvent("atlas:journey-edge-selected", {
+                  detail: { edgeId },
+                }),
+              );
+              return;
+            }
+            const movementId = hitProps?.movementId;
+            if (typeof movementId === "string") {
+              document.dispatchEvent(
+                new CustomEvent("atlas:connection-selected", {
+                  detail: { movementId },
+                }),
+              );
+              return;
+            }
+            const variationId = hitProps?.variationId;
             if (typeof variationId === "string") {
               document.dispatchEvent(
                 new CustomEvent("atlas:variation-selected", {
@@ -768,7 +988,7 @@ export default function AtlasMapIsland({
               );
               return;
             }
-            const id = hits[0]?.properties?.placeId;
+            const id = hitProps?.placeId;
             document.dispatchEvent(
               new CustomEvent("atlas:place-selected", {
                 detail: { placeId: typeof id === "string" ? id : null },
@@ -783,6 +1003,11 @@ export default function AtlasMapIsland({
              pointer.
           */
           for (const layerId of [
+            "journey-beats-circle",
+            "journey-arcs-documented",
+            "journey-arcs-uncertain",
+            "movements-lines-focus",
+            "movements-lines",
             "variations-pins",
             "places-area",
             "venues-squares",
@@ -1007,7 +1232,15 @@ export default function AtlasMapIsland({
     const ids: Record<AtlasLayer, string[]> = {
       associated: ["places-area", "countries-area", "countries-outline"],
       venues: ["venues-squares"],
-      movements: ["movements-lines"],
+      movements: [
+        "movements-lines",
+        "movements-lines-focus",
+        "journey-arcs-documented",
+        "journey-arcs-uncertain",
+        "journey-chevrons",
+        "journey-beats-circle",
+        "journey-beats-numbers",
+      ],
       variations: ["variations-pins"],
     };
     for (const layer of [
@@ -1028,6 +1261,328 @@ export default function AtlasMapIsland({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layers, status]);
+
+  /*
+     SPATIAL-TEMPORAL FOCUS EVENTS.
+
+     The Era Ribbon, Place Card and Map stay synchronized over document
+     CustomEvents so Astro island boundaries stay clean.
+  */
+  useEffect(() => {
+    const onEra = (event: Event) => {
+      const detail = (event as CustomEvent<{ eraId: string }>).detail;
+      setActiveEra(detail?.eraId ?? ERA_ALL);
+    };
+    const onJourney = (event: Event) => {
+      const detail = (event as CustomEvent<{ dishSlug: string | null }>).detail;
+      const slug = detail?.dishSlug ?? null;
+      setFocusedDishSlug(slug);
+      setSelectedEdgeId(null);
+      setSelectedBeatId(null);
+      if (slug) {
+        setSelectedPlaceId(null);
+        setSelectedConnectionId(null);
+      }
+    };
+    const onPlace = (event: Event) => {
+      const detail = (event as CustomEvent<{ placeId: string | null }>).detail;
+      setSelectedPlaceId(detail?.placeId ?? null);
+      setSelectedConnectionId(null);
+      setSelectedEdgeId(null);
+      setSelectedBeatId(null);
+    };
+    const onConnection = (event: Event) => {
+      const detail = (event as CustomEvent<{ movementId: string | null }>)
+        .detail;
+      setSelectedConnectionId(detail?.movementId ?? null);
+      setSelectedEdgeId(null);
+      setSelectedBeatId(null);
+    };
+    const onEdge = (event: Event) => {
+      const detail = (event as CustomEvent<{ edgeId: string | null }>).detail;
+      setSelectedEdgeId(detail?.edgeId ?? null);
+      setSelectedConnectionId(null);
+    };
+    const onBeat = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ beatId: string | null; dishSlug?: string }>
+      ).detail;
+      setSelectedBeatId(detail?.beatId ?? null);
+      if (detail?.dishSlug) setFocusedDishSlug(detail.dishSlug);
+    };
+
+    document.addEventListener("atlas:era-changed", onEra);
+    document.addEventListener("atlas:journey-selected", onJourney);
+    document.addEventListener("atlas:place-selected", onPlace);
+    document.addEventListener("atlas:connection-selected", onConnection);
+    document.addEventListener("atlas:journey-edge-selected", onEdge);
+    document.addEventListener("atlas:journey-beat-selected", onBeat);
+    document.addEventListener("atlas:journey-beat-focus", onBeat);
+    return () => {
+      document.removeEventListener("atlas:era-changed", onEra);
+      document.removeEventListener("atlas:journey-selected", onJourney);
+      document.removeEventListener("atlas:place-selected", onPlace);
+      document.removeEventListener("atlas:connection-selected", onConnection);
+      document.removeEventListener("atlas:journey-edge-selected", onEdge);
+      document.removeEventListener("atlas:journey-beat-selected", onBeat);
+      document.removeEventListener("atlas:journey-beat-focus", onBeat);
+    };
+  }, []);
+
+  /*
+     UPDATE FOCUS-ON-DEMAND ARCS, CHEVRONS & NUMBERED BEATS.
+  */
+  useEffect(() => {
+    const instance = mapRef.current as unknown as
+      | import("maplibre-gl").Map
+      | undefined;
+    if (!instance || status !== "ready") return;
+
+    // 1. Cross-dish focused connections (touching selected place or clicked arc).
+    const focusSource = instance.getSource("movements-focus") as
+      | import("maplibre-gl").GeoJSONSource
+      | undefined;
+    if (focusSource && typeof focusSource.setData === "function") {
+      let highlighted: AtlasMovement[] = [];
+      if (selectedConnectionId) {
+        const hit = movements.find((m) => m.id === selectedConnectionId);
+        if (hit) highlighted = [hit];
+      } else if (selectedPlaceId) {
+        const place = places.find((p) => p.id === selectedPlaceId);
+        if (place) highlighted = connectionsTouchingPlace(place, movements);
+      }
+      focusSource.setData({
+        type: "FeatureCollection",
+        features: highlighted.map((movement) => ({
+          type: "Feature" as const,
+          geometry: {
+            type: "LineString" as const,
+            coordinates: curvedArcCoordinates(
+              [movement.from.lng, movement.from.lat],
+              [movement.to.lng, movement.to.lat],
+            ),
+          },
+          properties: {
+            movementId: movement.id,
+            relationshipName: movement.relationshipName,
+          },
+        })),
+      } as never);
+    }
+
+    // 2. Dim background countries/places gently while inspecting a dish journey.
+    if (instance.getLayer("countries-area")) {
+      instance.setPaintProperty(
+        "countries-area",
+        "fill-opacity",
+        focusedDishSlug ? 0.08 : 0.18,
+      );
+    }
+    if (instance.getLayer("movements-lines")) {
+      instance.setPaintProperty(
+        "movements-lines",
+        "line-opacity",
+        focusedDishSlug ? 0.06 : selectedPlaceId ? 0.09 : 0.16,
+      );
+    }
+
+    // 3. Documented dish journey arcs, chevrons, and numbered beats.
+    if (!diffusionGraph) return;
+    const { beats, edges, beatsById } = filterDiffusionForMap(
+      diffusionGraph,
+      activeEra,
+      focusedDishSlug,
+    );
+
+    const arcFeatures: Array<{
+      type: "Feature";
+      geometry: { type: "LineString"; coordinates: [number, number][] };
+      properties: Record<string, unknown>;
+    }> = [];
+    const chevronFeatures: Array<{
+      type: "Feature";
+      geometry: { type: "Point"; coordinates: [number, number] };
+      properties: Record<string, unknown>;
+    }> = [];
+
+    for (const edge of edges) {
+      const from = beatsById.get(edge.from);
+      const to = beatsById.get(edge.to);
+      if (
+        !from ||
+        !to ||
+        typeof from.lat !== "number" ||
+        typeof from.lng !== "number" ||
+        typeof to.lat !== "number" ||
+        typeof to.lng !== "number"
+      ) {
+        continue;
+      }
+      const coords = curvedArcCoordinates(
+        [from.lng, from.lat],
+        [to.lng, to.lat],
+      );
+      const documented = edge.confidence === "documented";
+      const isFocused = focusedDishSlug !== null || activeEra !== ERA_ALL;
+      const isSelected = selectedEdgeId === edge.id;
+      arcFeatures.push({
+        type: "Feature",
+        geometry: { type: "LineString", coordinates: coords },
+        properties: {
+          edgeId: edge.id,
+          dishSlug: edge.dish,
+          documented,
+          focused: isFocused,
+          selected: isSelected,
+        },
+      });
+      if (documented && (isFocused || isSelected)) {
+        const mid = arcMidpointAndBearing(coords);
+        if (mid) {
+          chevronFeatures.push({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: mid.point },
+            properties: {
+              edgeId: edge.id,
+              bearing: mid.bearing,
+            },
+          });
+        }
+      }
+    }
+
+    const arcsSource = instance.getSource("journey-arcs") as
+      | import("maplibre-gl").GeoJSONSource
+      | undefined;
+    if (arcsSource && typeof arcsSource.setData === "function") {
+      arcsSource.setData({
+        type: "FeatureCollection",
+        features: arcFeatures,
+      } as never);
+    }
+
+    const chevronsSource = instance.getSource("journey-chevrons") as
+      | import("maplibre-gl").GeoJSONSource
+      | undefined;
+    if (chevronsSource && typeof chevronsSource.setData === "function") {
+      chevronsSource.setData({
+        type: "FeatureCollection",
+        features: chevronFeatures,
+      } as never);
+    }
+
+    // Show numbered beats when a dish journey is focused, or quiet era dots when an era is selected.
+    const beatFeatures: Array<{
+      type: "Feature";
+      geometry: { type: "Point"; coordinates: [number, number] };
+      properties: Record<string, unknown>;
+    }> = [];
+    if (focusedDishSlug) {
+      const journey = buildDishJourneyView(
+        focusedDishSlug,
+        diffusionGraph,
+        activeEra,
+      );
+      for (const beat of journey?.beats ?? []) {
+        if (!beat.plotted || beat.lat === null || beat.lng === null) continue;
+        if (!beat.inActiveEra) continue;
+        beatFeatures.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [beat.lng, beat.lat] },
+          properties: {
+            beatId: beat.id,
+            dishSlug: focusedDishSlug,
+            stepLabel: String(beat.stepNumber),
+            focused: true,
+            selected: selectedBeatId === beat.id,
+          },
+        });
+      }
+    } else if (activeEra !== ERA_ALL) {
+      for (const beat of beats) {
+        if (typeof beat.lat !== "number" || typeof beat.lng !== "number") {
+          continue;
+        }
+        beatFeatures.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [beat.lng, beat.lat] },
+          properties: {
+            beatId: beat.id,
+            dishSlug: beat.dish,
+            stepLabel: "",
+            focused: false,
+            selected: selectedBeatId === beat.id,
+          },
+        });
+      }
+    }
+
+    const beatsSource = instance.getSource("journey-beats") as
+      | import("maplibre-gl").GeoJSONSource
+      | undefined;
+    if (beatsSource && typeof beatsSource.setData === "function") {
+      beatsSource.setData({
+        type: "FeatureCollection",
+        features: beatFeatures,
+      } as never);
+    }
+  }, [
+    status,
+    activeEra,
+    focusedDishSlug,
+    selectedPlaceId,
+    selectedConnectionId,
+    selectedEdgeId,
+    selectedBeatId,
+    diffusionGraph,
+    movements,
+    places,
+  ]);
+
+  /*
+     GENTLE CAMERA FRAME WHEN FOCUSING A DISH JOURNEY.
+     Respects prefers-reduced-motion (duration 0).
+  */
+  useEffect(() => {
+    const instance = mapRef.current as unknown as
+      | import("maplibre-gl").Map
+      | undefined;
+    if (!instance || status !== "ready" || !focusedDishSlug || !diffusionGraph)
+      return;
+    const journey = buildDishJourneyView(
+      focusedDishSlug,
+      diffusionGraph,
+      activeEra,
+    );
+    const plotted = (journey?.beats ?? []).filter(
+      (b) => b.plotted && b.inActiveEra && b.lat !== null && b.lng !== null,
+    );
+    if (plotted.length === 0) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (plotted.length === 1) {
+      instance.easeTo({
+        center: [plotted[0].lng as number, plotted[0].lat as number],
+        zoom: 4.5,
+        duration: reduced ? 0 : 400,
+      });
+      return;
+    }
+    const lngs = plotted.map((b) => b.lng as number);
+    const lats = plotted.map((b) => b.lat as number);
+    instance.fitBounds(
+      [
+        [Math.min(...lngs), Math.min(...lats)],
+        [Math.max(...lngs), Math.max(...lats)],
+      ],
+      {
+        padding: 48,
+        maxZoom: 5,
+        duration: reduced ? 0 : 450,
+      },
+    );
+  }, [focusedDishSlug, activeEra, status, diffusionGraph]);
 
   const hasDrawableVariations = variationPins.some(
     (pin) => Number.isFinite(pin.lat) && Number.isFinite(pin.lng),
