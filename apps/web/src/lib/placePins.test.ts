@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { countryOfPoint, mapMarksFor, pinPoint } from "./placePins.ts";
+import {
+  countryOfPoint,
+  mapMarksFor,
+  pinPoint,
+  spreadSharedPoints,
+  stepPlace,
+} from "./placePins.ts";
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf-8");
@@ -116,4 +122,45 @@ test("the mock never gives a place the point of a dish", () => {
   const body = mock.slice(start, mock.indexOf("\n}\n", start));
   assert.ok(start > 0 && body.length > 500);
   assert.doesNotMatch(body, /coordsByDish|\.lat\b/);
+});
+
+test("a route's step stands on the region a source names, else in the country", () => {
+  const india = { name: "India", isoCode: "IN", entityType: "country" };
+  assert.equal(
+    stepPlace(
+      [place("India", "IN", "country"), place("Goa", "IN-GA", "region")],
+      india,
+    )?.name,
+    "Goa",
+  );
+  // Laksa: Malaysia and Singapore are sourced, the usual one wins.
+  const laksa = [
+    place("Malaysia", "MY", "country"),
+    place("Singapore", "SG", "country"),
+  ];
+  const singapore = { name: "Singapore", isoCode: "SG", entityType: "country" };
+  assert.equal(stepPlace(laksa, singapore)?.name, "Singapore");
+  // Yin yang fried rice: the source says Hong Kong, the store says China.
+  const china = { name: "China", isoCode: "CN", entityType: "country" };
+  assert.equal(
+    stepPlace([place("Hong Kong", "HK", "country")], china)?.name,
+    "Hong Kong",
+  );
+  assert.equal(stepPlace([], null), null);
+});
+
+test("steps that share a point stand side by side, the others do not move", () => {
+  const spread = spreadSharedPoints([
+    { id: "ramen", lat: 36, lng: 138 },
+    { id: "pad-thai", lat: 15, lng: 101 },
+    { id: "nowhere", lat: null, lng: null },
+    { id: "tom-yum", lat: 15, lng: 101 },
+  ]);
+  assert.equal(spread[0].lng, 138);
+  assert.deepEqual(spread[2], { id: "nowhere", lat: null, lng: null });
+  const [left, right] = [spread[1].lng as number, spread[3].lng as number];
+  assert.ok(right - left >= 0.8, `${left} ${right}`);
+  // Both are still in Thailand.
+  assert.equal(countryOfPoint(15, left, shapes), "TH");
+  assert.equal(countryOfPoint(15, right, shapes), "TH");
 });

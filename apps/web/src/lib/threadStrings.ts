@@ -76,7 +76,8 @@ export const THREAD_AT_A_GLANCE_LEDE =
 export const THREAD_KEY_HEADING = "The key";
 export const THREAD_KEY_STEP = {
   label: "A step on the route",
-  meaning: "One place, numbered in the order the route tells.",
+  meaning:
+    "One place, numbered in the order the route tells. When the sources name only the country, the mark stands in the country, not on a known spot.",
 };
 export const THREAD_KEY_RECORDED = {
   label: "A recorded movement",
