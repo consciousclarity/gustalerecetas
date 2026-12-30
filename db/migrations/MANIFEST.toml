@@ -458,6 +458,7 @@ phase = "chain"
 file = "db/migrations/gus-278-bakso-notes-adopted.sql"
 phase = "chain"
 
+[[migration]]
 file = "db/migrations/gus-270-soto-family-draft.sql"
 phase = "chain"
 
