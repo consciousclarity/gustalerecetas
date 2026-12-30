@@ -279,7 +279,13 @@ test("journeysForPlace and connectionsTouchingPlace match places reliably", () =
     {
       id: "c1",
       relationshipName: "Influenced",
-      from: { slug: "laksa", name: "Laksa", lat: 1.35, lng: 103.82 },
+      from: {
+        slug: "laksa",
+        name: "Laksa",
+        lat: 1.35,
+        lng: 103.82,
+        countryIso: "SG",
+      },
       to: { slug: "tom-yum", name: "Tom Yum", lat: 13.75, lng: 100.5 },
     },
     {
@@ -293,6 +299,18 @@ test("journeysForPlace and connectionsTouchingPlace match places reliably", () =
     touching.map((c) => c.id),
     ["c1"],
   );
+
+  // NEAR IS NOT INSIDE. Indonesia's mark stands in Sumatra, three
+  // degrees from Singapore, and must not take Singapore's records.
+  const indonesia: AtlasPlace = {
+    ...singapore,
+    id: "indonesia",
+    name: "Indonesia",
+    isoCode: "ID",
+    lat: -0.95,
+    lng: 101.89,
+  };
+  assert.deepEqual(journeysForPlace(indonesia, SAMPLE_GRAPH), []);
 });
 
 test("buildDishJourneyView keeps unplotted/undated beats in chronological order with precision wording", () => {

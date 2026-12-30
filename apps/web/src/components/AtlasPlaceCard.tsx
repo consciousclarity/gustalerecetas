@@ -11,7 +11,11 @@ import {
   readAtlasTimeFromQuery,
 } from "../lib/atlasMovements";
 import type { AtlasPlace, AtlasVariationPin } from "../lib/atlasPageModel";
-import { divergenceTierLabel, publicLabelOf } from "../lib/atlasPageModel";
+import {
+  divergenceTierLabel,
+  pinKind,
+  publicLabelOf,
+} from "../lib/atlasPageModel";
 import type { DiffusionGraph } from "../lib/diffusion-graph";
 import { heatLevelLabel } from "../lib/dishSpectrum";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
@@ -716,7 +720,17 @@ export default function AtlasPlaceCard({
                 </dd>
               </div>
             ) : null}
-            {place.lat !== null && place.lng !== null ? (
+            {/* A country's mark stands in its middle. Its coordinates would
+                read as a spot, so the card says how precise the record is. */}
+            {pinKind(place) === "hollow" ? (
+              <div className="atlas-card__fact">
+                <dt className="atlas-card__term">Precision</dt>
+                <dd className="atlas-card__definition">Country only</dd>
+              </div>
+            ) : null}
+            {place.entityType !== "country" &&
+            place.lat !== null &&
+            place.lng !== null ? (
               <div className="atlas-card__fact">
                 <dt className="atlas-card__term">Coordinates</dt>
                 <dd className="atlas-card__definition">

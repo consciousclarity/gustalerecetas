@@ -16,6 +16,7 @@
  * component only emits the `.a-*` / `.adm-*` class names.
  */
 import { useEffect, useState } from "react";
+import { adminDishHref } from "../../lib/adminDishHref";
 import type {
   AdminDishListResponse,
   AdminDishSummary,
@@ -523,7 +524,7 @@ export function AdminDashboard() {
                 <a
                   key={d.slug}
                   className="a-recent__row"
-                  href={`/admin/dishes/${d.slug}`}
+                  href={adminDishHref(d.slug)}
                 >
                   <span className="a-recent__name">{d.canonicalName}</span>
                   <span className="a-recent__origin">
