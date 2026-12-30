@@ -15,7 +15,9 @@
  *      the result is the success;
  *   2. a fetch that fails EVERY time is reported as a failure --
  *      the retry must not turn a failure into a silent success;
- *   3. the retry is BOUNDED -- it gives up rather than looping.
+ *   3. the retry is BOUNDED -- it gives up rather than looping;
+ *   4. an answer that arrives but is SHORT is asked for again, and
+ *      a list that stays short stops the build here, by name.
  *
  * It tests the LOGIC, not the network: the real endpoint is not
  * called, so the test is deterministic and does not fail when Google
@@ -32,6 +34,11 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  fetchCompleteCss,
+  missingFrom,
+  woff2UrlOf,
+} from "../noto-css-complete.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SOURCE = join(REPO, "scripts", "fetch_noto_fonts.mjs");
@@ -178,6 +185,81 @@ if (fnStart === -1 || fnEnd === -1) {
     `calls=${c.calls.length} threw=${cThrew}`,
   );
 }
+
+/* ── 3. A SHORT ANSWER IS NOTICED ─────────────────────────────────────── */
+
+/** One @font-face block as the API sends it. */
+const face = (weight, range) =>
+  `@font-face { font-family: 'Noto Sans KR'; font-weight: ${weight}; src: url(https://fonts.gstatic.com/s/x.${weight}.woff2) format('woff2'); unicode-range: ${range}; }`;
+const FULL = [
+  face("400", "U+ac00-d7a3"),
+  face("700", "U+ac00-c000, U+c001-d7a3"),
+].join("\n");
+const SHORT = face("400", "U+ac00-ac10");
+const WEIGHTS = ["400", "700"];
+
+check(
+  "a complete list has nothing missing",
+  missingFrom("Noto Sans KR", FULL, WEIGHTS).length === 0,
+);
+check(
+  "a list without a whole weight is incomplete",
+  missingFrom("Noto Sans KR", face("400", "U+ac00-d7a3"), WEIGHTS).length === 1,
+);
+check(
+  "an empty answer is incomplete",
+  missingFrom("Noto Sans KR", "", WEIGHTS).length === 2,
+);
+const KIT =
+  "https://fonts.gstatic.com/l/font?kit=-nFdOG829Oofr2wohFbTp9if&skey=3904269dc8bdd0a1&v=v40";
+check(
+  "the second form of the address (l/font?kit=...) is read too",
+  woff2UrlOf(`@font-face { src: url(${KIT}) format('woff2'); }`) === KIT,
+);
+check(
+  "a list in the second form is complete",
+  missingFrom("Noto Sans KR", FULL.replace(/https:[^)]+/g, KIT), WEIGHTS)
+    .length === 0,
+);
+check(
+  "a list of ttf addresses is incomplete",
+  missingFrom("Noto Sans KR", FULL.replaceAll("'woff2'", "'truetype'"), WEIGHTS)
+    .length === 2,
+);
+
+let asked = 0;
+const healed = await fetchCompleteCss(
+  "Noto Sans KR",
+  WEIGHTS,
+  async () => (++asked < 3 ? SHORT : FULL),
+  { attempts: 4, delayMs: 1 },
+);
+check(
+  "a short list is asked for again until it is complete",
+  healed === FULL && asked === 3,
+  `asked=${asked}`,
+);
+
+let stayedShort = "";
+asked = 0;
+try {
+  await fetchCompleteCss(
+    "Noto Sans KR",
+    WEIGHTS,
+    async () => {
+      asked += 1;
+      return SHORT;
+    },
+    { attempts: 3, delayMs: 1 },
+  );
+} catch (err) {
+  stayedShort = err.message;
+}
+check(
+  "a list that stays short FAILS and says what is missing",
+  asked === 3 && stayedShort.includes("비"),
+  `asked=${asked} message=${stayedShort}`,
+);
 
 console.log("");
 if (failures > 0) {
