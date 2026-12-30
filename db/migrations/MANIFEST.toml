@@ -451,11 +451,19 @@ file = "db/migrations/0079_vanguard_spectrum_backfill.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-278-bakso-notes-adopted.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-260-falafel-shakshuka-places.sql"
 phase = "chain"
 
 [[migration]]
 file = "db/migrations/0080_editorial_scope_and_locale.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-277-families-for-dishes-without-one.sql"
 phase = "chain"
 
 [[migration]]
@@ -471,11 +479,31 @@ file = "db/migrations/0082_ramen_page_fixes.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-282-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-281-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-280-regional-forms-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-279-places-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-265-greek-moussaka-list.sql"
 phase = "chain"
 
 [[migration]]
 file = "db/migrations/gus-261-unsourced-pilots-to-draft.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-276-places-with-a-source.sql"
 phase = "chain"
 
 [[migration]]
@@ -500,6 +528,10 @@ phase = "chain"
 
 [[migration]]
 file = "db/migrations/0083_search_demand.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-275-families-from-own-text.sql"
 phase = "chain"
 
 [[migration]]

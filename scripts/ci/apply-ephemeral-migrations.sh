@@ -269,6 +269,19 @@ apply_sql_marker "Apply dish divergence taxonomy and redirects" "db/migrations/0
 apply_sql_marker "Apply dish divergence Vanguard rollout (0078)" "db/migrations/0078_dish_divergence_vanguard_rollout.sql" "m0078.log" "the dish divergence Vanguard rollout" "DISH_DIVERGENCE_0078_PROOFS" 1
 apply_sql_marker "Apply Vanguard 100 spectrum backfill (0079)" "db/migrations/0079_vanguard_spectrum_backfill.sql" "m0079.log" "the Vanguard 100 spectrum backfill" "DISH_SPECTRUM_0079_PROOFS" 1
 
+# gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+require_file "db/migrations/gus-278-bakso-notes-adopted.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-278-bakso-notes-adopted.sql (the bakso notes)"
+else
+  run_psql -f db/migrations/gus-278-bakso-notes-adopted.sql 2>&1 | tee "$LOG_DIR/mgus278.log"
+  if ! grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus278.log"; then
+    echo "::error::the gus-278 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 # gus-260 is guarded on two LIVE dish ids. CI's falafel is a different row
 # (the atlas tests' legacy example), so here it must skip cleanly or prove itself.
 require_file "db/migrations/gus-260-falafel-shakshuka-places.sql"
@@ -283,6 +296,8 @@ else
 fi
 
 apply_sql_marker "Apply editorial scope and locale (0080)" "db/migrations/0080_editorial_scope_and_locale.sql" "m0080.log" "the editorial scope and locale fixes" "EDITORIAL_SCOPE_0080_PROOFS" 1
+
+apply_sql_marker "Apply the families for dishes without one (gus-277)" "db/migrations/gus-277-families-for-dishes-without-one.sql" "mgus277.log" "the families for dishes without one" "GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS" 1
 
 # gus-268 is guarded on a LIVE association row. Here it must skip cleanly or
 # prove itself.
@@ -299,6 +314,58 @@ fi
 
 apply_sql_marker "Apply the ramen ingredients (0081)" "db/migrations/0081_ramen_ingredients.sql" "m0081.log" "the ramen ingredients" "0081_RAMEN_INGREDIENTS_PROOFS" 1
 apply_sql_marker "Apply the ramen page fixes (0082)" "db/migrations/0082_ramen_page_fixes.sql" "m0082.log" "the ramen page fixes" "0082_RAMEN_PAGE_FIXES_PROOFS" 1
+
+# gus-282 is guarded on thirty-five LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-282-places-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-282-places-with-a-source.sql (thirty-five more dishes with a sourced place)"
+else
+  run_psql -f db/migrations/gus-282-places-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus282.log"
+  if ! grep -qE 'skipped cleanly|GUS282_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus282.log"; then
+    echo "::error::the gus-282 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-281 is guarded on eighteen LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-281-places-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-281-places-with-a-source.sql (eighteen more dishes with a sourced place)"
+else
+  run_psql -f db/migrations/gus-281-places-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus281.log"
+  if ! grep -qE 'skipped cleanly|GUS281_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus281.log"; then
+    echo "::error::the gus-281 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-280 is guarded on five LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-280-regional-forms-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-280-regional-forms-with-a-source.sql (the regional forms of empanada and soto ayam)"
+else
+  run_psql -f db/migrations/gus-280-regional-forms-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus280.log"
+  if ! grep -qE 'skipped cleanly|GUS280_REGIONAL_FORMS_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus280.log"; then
+    echo "::error::the gus-280 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-279 is guarded on eleven LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-279-places-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-279-places-with-a-source.sql (eleven more places with a source)"
+else
+  run_psql -f db/migrations/gus-279-places-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus279.log"
+  if ! grep -qE 'skipped cleanly|GUS279_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus279.log"; then
+    echo "::error::the gus-279 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
 
 # gus-265 is guarded on a sentence row that only LIVE has. CI's ephemeral
 # database holds the seed copy of the dish, so here it must skip cleanly or
@@ -325,6 +392,19 @@ else
   run_psql -f db/migrations/gus-261-unsourced-pilots-to-draft.sql 2>&1 | tee "$LOG_DIR/mgus261.log"
   if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus261.log"; then
     echo "::error::the gus-261 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-276 is guarded on five LIVE row ids. CI's ephemeral database holds
+# none of them, so here it must skip cleanly or prove itself.
+require_file "db/migrations/gus-276-places-with-a-source.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-276-places-with-a-source.sql (the places with a source)"
+else
+  run_psql -f db/migrations/gus-276-places-with-a-source.sql 2>&1 | tee "$LOG_DIR/mgus276.log"
+  if ! grep -qE 'skipped cleanly|GUS276_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus276.log"; then
+    echo "::error::the gus-276 migration reported nothing -- it did not run." >&2
     exit 1
   fi
 fi
@@ -385,6 +465,7 @@ fi
 apply_sql_marker "Apply the names from page titles (gus-273)" "db/migrations/gus-273-names-from-page-titles.sql" "mgus273.log" "the names from page titles" "GUS273_NAMES_FROM_PAGE_TITLES_PROOFS" 1
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
 
+apply_sql_marker "Apply the families from the own text (gus-275)" "db/migrations/gus-275-families-from-own-text.sql" "mgus275.log" "the families from the own text" "GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS" 1
 apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1
 # gus-272 corrects the rows that 0079 wrote. Here it must prove itself or
 # skip cleanly.

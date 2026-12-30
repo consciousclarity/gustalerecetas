@@ -1232,6 +1232,16 @@ if ! grep -qE 'DISH_SPECTRUM_0079_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
 fi
 grep -E 'DISH_SPECTRUM_0079_PROOFS' /tmp/repro_0079.log | tail -1 || true
 
+# gus-278 -- the bakso notes. Guarded on two LIVE row ids, so on this
+# database it must report that it skipped, or prove itself.
+step "gus-278 the bakso notes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-278-bakso-notes-adopted.sql" > /tmp/repro_gus278.log 2>&1 \
+  || { echo "  FAILED: gus-278"; grep -E 'ERROR' /tmp/repro_gus278.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS278_BAKSO_NOTES_ADOPTED_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus278.log; then
+  echo "  FAILED: the gus-278 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 step "gus-260 falafel and shakshuka places"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-260-falafel-shakshuka-places.sql" > /tmp/repro_gus260.log 2>&1 \
   || { echo "  FAILED: gus-260"; grep -E 'ERROR' /tmp/repro_gus260.log | head -8; fail=1; }
@@ -1245,6 +1255,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0080_editoria
   || { echo "  FAILED: 0080_editorial_scope_and_locale"; grep -E 'ERROR' /tmp/repro_0080.log | head -8; fail=1; }
 if ! grep -qE 'EDITORIAL_SCOPE_0080_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0080.log; then
   echo "  FAILED: the 0080 proofs did not run."
+  fail=1
+fi
+
+# gus-277 -- the families for dishes without one. It looks for dishes that are recorded as
+# having no evidence for a family; here it may find none, and must prove itself.
+step "gus-277 the families for dishes without one"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-277-families-for-dishes-without-one.sql" > /tmp/repro_gus277.log 2>&1 \
+  || { echo "  FAILED: gus-277"; grep -E 'ERROR' /tmp/repro_gus277.log | head -8; fail=1; }
+if ! grep -qE 'GUS277_FAMILIES_FOR_DISHES_WITHOUT_ONE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus277.log; then
+  echo "  FAILED: the gus-277 migration reported nothing -- it did not run."
   fail=1
 fi
 
@@ -1274,6 +1294,46 @@ if ! grep -qE '0082_RAMEN_PAGE_FIXES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/
   fail=1
 fi
 
+# gus-282 -- thirty-five more dishes with a sourced place. Guarded on thirty-five
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-282 thirty-five more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-282-places-with-a-source.sql" > /tmp/repro_gus282.log 2>&1 \
+  || { echo "  FAILED: gus-282"; grep -E 'ERROR' /tmp/repro_gus282.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS282_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus282.log; then
+  echo "  FAILED: the gus-282 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-281 -- eighteen more dishes with a sourced place. Guarded on eighteen
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-281 eighteen more dishes with a sourced place"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-281-places-with-a-source.sql" > /tmp/repro_gus281.log 2>&1 \
+  || { echo "  FAILED: gus-281"; grep -E 'ERROR' /tmp/repro_gus281.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS281_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus281.log; then
+  echo "  FAILED: the gus-281 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-280 -- the regional forms of empanada and soto ayam. Guarded on five
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-280 the regional forms of empanada and soto ayam"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-280-regional-forms-with-a-source.sql" > /tmp/repro_gus280.log 2>&1 \
+  || { echo "  FAILED: gus-280"; grep -E 'ERROR' /tmp/repro_gus280.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS280_REGIONAL_FORMS_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus280.log; then
+  echo "  FAILED: the gus-280 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-279 -- eleven more places with a source. Guarded on eleven
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-279 eleven more places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-279-places-with-a-source.sql" > /tmp/repro_gus279.log 2>&1 \
+  || { echo "  FAILED: gus-279"; grep -E 'ERROR' /tmp/repro_gus279.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS279_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus279.log; then
+  echo "  FAILED: the gus-279 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-265 -- the Greek moussaka list and texts. Guarded on a sentence row that
 # only LIVE has, so on this reproduction database it must report that it skipped.
 step "gus-265 the Greek moussaka list"
@@ -1292,6 +1352,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-261-unsou
   || { echo "  FAILED: gus-261"; grep -E 'ERROR' /tmp/repro_gus261.log | head -8; fail=1; }
 if ! grep -qE 'skipped cleanly|GUS261_UNSOURCED_PILOTS_TO_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus261.log; then
   echo "  FAILED: the gus-261 migration reported nothing -- it did not run."
+  fail=1
+fi
+
+# gus-276 -- the places with a source. Guarded on five
+# LIVE row ids, so on this reproduction database it must report that it skipped.
+step "gus-276 the places with a source"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-276-places-with-a-source.sql" > /tmp/repro_gus276.log 2>&1 \
+  || { echo "  FAILED: gus-276"; grep -E 'ERROR' /tmp/repro_gus276.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS276_PLACES_WITH_A_SOURCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus276.log; then
+  echo "  FAILED: the gus-276 migration reported nothing -- it did not run."
   fail=1
 fi
 
@@ -1351,6 +1421,16 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0083_search_d
   || { echo "  FAILED: 0083_search_demand"; grep -E 'ERROR' /tmp/repro_0083.log | head -8; fail=1; }
 if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0083.log; then
   echo "  FAILED: the 0083 proofs did not run."
+  fail=1
+fi
+
+# gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
+# this database it changes nothing or only the seed rows, and must prove itself.
+step "gus-275 the families from the own text"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-275-families-from-own-text.sql" > /tmp/repro_gus275.log 2>&1 \
+  || { echo "  FAILED: gus-275"; grep -E 'ERROR' /tmp/repro_gus275.log | head -8; fail=1; }
+if ! grep -qE 'GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus275.log; then
+  echo "  FAILED: the gus-275 migration reported nothing -- it did not run."
   fail=1
 fi
 
