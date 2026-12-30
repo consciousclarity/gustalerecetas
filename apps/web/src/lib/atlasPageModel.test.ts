@@ -630,10 +630,15 @@ test("the movements switch has LINES to show", () => {
   // A switch with nothing to switch is a control that lies.
   const page = read("pages", "atlas.astro");
   assert.match(page, /getAtlasConnections/);
+  // The map draws the lines; the card names every connection.
+  assert.match(page, /movements=\{lines\}/);
   assert.match(page, /movements=\{movements\}/);
-  // And a line needs BOTH of its ends.
-  assert.match(page, /connection\.from\.lat/);
-  assert.match(page, /connection\.to\.lng/);
+  assert.match(page, /movements: lines\.length/);
+  // A line needs BOTH of its ends, and each end is the dish's sourced
+  // place, never the dish's stored point.
+  assert.match(page, /lineEnd\(connection\.from\)/);
+  assert.match(page, /lineEnd\(connection\.to\)/);
+  assert.match(page, /getDishPlace\(slug\)/);
 });
 
 test("the KEY does not promise a mark the map cannot draw", () => {

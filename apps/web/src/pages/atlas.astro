@@ -59,8 +59,9 @@ import {
 } from "../lib/atlasStrings";
 import { buildAbort } from "../lib/buildFailure";
 import type { DiffusionGraph } from "../lib/diffusion-graph";
+import { getDishPlace } from "../lib/dishPlace";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
-import { countryOfPoint, pinPoint } from "../lib/placePins";
+import { countryOfPoint, type DrawnPlace, pinPoint } from "../lib/placePins";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/atlas.css";
@@ -154,33 +155,53 @@ const placedGraph: DiffusionGraph = {
 
    So the movements are the connections with two located ends. The
    count is the honest one, and the switch turns on exactly these.
+
+   Two dishes that both stand in the middle of one country make no line.
+   The place card still names their connection; the map and the count
+   leave it out.
 */
-const movements = connections
-  .filter(
-    (connection) =>
-      typeof connection.from.lat === "number" &&
-      typeof connection.from.lng === "number" &&
-      typeof connection.to.lat === "number" &&
-      typeof connection.to.lng === "number",
-  )
-  .map((connection) => ({
-    id: connection.id,
-    relationshipName: connection.relationshipName,
-    from: {
-      slug: connection.from.slug,
-      name: connection.from.name,
-      lat: connection.from.lat as number,
-      lng: connection.from.lng as number,
-      countryIso: countryByDish.get(connection.from.slug) ?? null,
+// WHERE A LINE ENDS is decided by the dish's own sourced places, the same
+// as on its page and on the routes (lib/dishPlace.ts) -- not by the dish's
+// stored point, mostly a capital city that no source names.
+const dishPlaces = new Map<string, DrawnPlace | null | undefined>(
+  await Promise.all(
+    [...new Set(connections.flatMap((c) => [c.from.slug, c.to.slug]))].map(
+      async (slug) => [slug, await getDishPlace(slug)] as const,
+    ),
+  ),
+);
+const lineEnd = (end: MapConnection["from"]) => {
+  const place = dishPlaces.get(end.slug);
+  // A dish without an atlas record keeps the point the API gave it.
+  const lat = place === undefined ? end.lat : (place?.lat ?? null);
+  const lng = place === undefined ? end.lng : (place?.lng ?? null);
+  if (typeof lat !== "number" || typeof lng !== "number") return null;
+  return {
+    slug: end.slug,
+    name: end.name,
+    lat,
+    lng,
+    countryIso:
+      place?.isoCode?.split("-")[0] ?? countryByDish.get(end.slug) ?? null,
+  };
+};
+const movements = connections.flatMap((connection) => {
+  const from = lineEnd(connection.from);
+  const to = lineEnd(connection.to);
+  if (!from || !to) return [];
+  return [
+    {
+      id: connection.id,
+      relationshipName: connection.relationshipName,
+      from,
+      to,
     },
-    to: {
-      slug: connection.to.slug,
-      name: connection.to.name,
-      lat: connection.to.lat as number,
-      lng: connection.to.lng as number,
-      countryIso: countryByDish.get(connection.to.slug) ?? null,
-    },
-  }));
+  ];
+});
+
+const lines = movements.filter(
+  ({ from, to }) => from.lat !== to.lat || from.lng !== to.lng,
+);
 
 // THE VOCABULARIES — only values places actually carry.
 const families = familyVocabulary(places);
@@ -213,7 +234,7 @@ const placeCount = places.length;
 const layerCounts: Record<string, number> = {
   associated: mappable.filter((place) => place.entityType !== "city").length,
   venues: mappable.filter((place) => place.entityType === "city").length,
-  movements: movements.length,
+  movements: lines.length,
   variations: variationPins.length,
 };
 ---
@@ -451,7 +472,7 @@ const layerCounts: Record<string, number> = {
         <ErrorBoundary name="Atlas map">
           <AtlasMapIsland
             places={mappable}
-            movements={movements}
+            movements={lines}
             variationPins={variationPins}
             diffusionGraph={placedGraph}
             layers={["associated", "venues", "movements", "variations"]}
