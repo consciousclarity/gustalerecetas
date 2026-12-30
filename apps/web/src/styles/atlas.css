@@ -488,6 +488,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--card);
+  min-width: 0;
 }
 
 .atlas-era-ribbon__top {
@@ -520,10 +521,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .atlas-era-ribbon__select {
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -560,6 +565,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .atlas-era-ribbon__step {
@@ -1106,6 +1112,26 @@
     gap: var(--space-6);
   }
 
+  .atlas-era-ribbon__pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    padding-block: var(--space-1);
+    padding-inline: var(--space-1);
+    scroll-padding-inline: var(--space-2);
+  }
+
+  .atlas-era-ribbon__pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: center;
+  }
+
   .atlas-place__button {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: var(--space-1);
@@ -1145,8 +1171,13 @@
 
   .atlas-filters,
   .atlas-key,
+  .atlas-era-ribbon,
   .atlas-card {
     padding: var(--space-4);
+  }
+
+  .atlas-era-ribbon__select-wrap {
+    flex-wrap: wrap;
   }
 
   .atlas-card__fact {

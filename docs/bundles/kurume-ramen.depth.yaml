@@ -1,0 +1,340 @@
+# ── kurume-ramen ─────────────────────────────────────────────────────────
+#
+# The page of Kurume ramen, a regional form of ramen: four dated history
+# beats, one recorded movement, twelve culture items and two practice notes.
+# The text was approved by Alejandro on 2026-12-27; the lines added after the
+# second reading (2026-12-28) wait for his yes to the finished dish.
+#
+# THE ORDER. The dish row comes from db/migrations/gus-267-kurume-ramen-draft.sql
+# as a DRAFT. This bundle is applied after it, while the page is still
+# invisible. The picture comes third, and publishing last.
+#
+# EVERY LOCATOR IS COPIED FROM THE CAPTURE of the source it names
+# (gustale-state, captures/kurume-ramen-captures/ and ramen-captures/), and
+# scripts/check-bundle-locators.py proves it.
+#
+# WHERE THE ACCOUNTS DISAGREE, each account is its own item with
+# `confidence: disputed`. No winner is named, here or on the page.
+
+format_version: 1
+bundle_key: kurume-ramen.depth
+dish:
+  slug: kurume-ramen
+  name: Kurume ramen
+
+sources:
+  - key: kr-01-welcome-kurume
+    id: 9761b6e6-4df3-53f6-87de-e7f464bfd29c
+    source_type: web
+    title: "Kurume Convention & Visitors Bureau — Kurume ramen"
+    url: "https://welcome-kurume.com/enjoys/gourmet/foods_01.html"
+    language: ja
+    citation_text: "久留米観光コンベンション国際交流協会「久留米ラーメン」久留米公式観光サイト ほとめきの街."
+    source_class: S3
+  - key: kr-02-crossroad-fukuoka
+    id: 8e1c61e8-19c5-5b09-a1cf-86e60393e155
+    source_type: web
+    title: "Fukuoka Prefecture Tourism Association — how Hakata, Nagahama and Kurume ramen differ"
+    url: "https://www.crossroadfukuoka.jp/feature/noodles"
+    language: ja
+    citation_text: "福岡県観光連盟「博多・長浜・久留米の違いとは？とんこつラーメン大解剖！」クロスロードふくおか."
+    source_class: S3
+  - key: kr-04-kbc-kurume
+    id: 2aa47a09-f06d-5baa-bd54-a8efc35655c6
+    source_type: web
+    title: "KBC Kyushu Asahi Broadcasting — Kurume City"
+    url: "https://kbc.co.jp/wish/article/1403/"
+    year: 2019
+    language: ja
+    citation_text: "九州朝日放送「福岡絶品ラーメンすすりまくり！第1週久留米市」2019年1月7日."
+    source_class: S5
+  - key: kr-05-ndl-reference
+    id: 91a17aa1-f66f-54bb-aa11-ce793d1b6cd6
+    source_type: web
+    title: "Library reference answer on the history of Kyushu ramen (Collaborative Reference Database)"
+    url: "https://crd.ndl.go.jp/reference/entry/index.php?id=1000363344&page=ref_view"
+    year: 2025
+    language: ja
+    citation_text: "大野城まどかぴあ図書館, レファレンス協同データベース."
+    source_class: S5
+  - key: kr-12-bunka-list-06
+    id: d6babab1-c901-519b-8404-488f7f149107
+    source_type: web
+    title: "Agency for Cultural Affairs — 100-Year Food, Kyushu and Okinawa"
+    url: "https://www.bunka.go.jp/seisaku/shokubunka/foodculture/hyakunenfood/jirei/list_area06.html"
+    year: 2026
+    language: ja
+    citation_text: "文化庁「100年フード」九州・沖縄, 久留米ラーメン（令和7年度認定）."
+    source_class: S3
+  - key: kr-13-ijyu2018
+    id: e2a0ddc6-ece6-54b7-b419-162e2254f19b
+    source_type: web
+    title: "Interview with Miyamoto Kenji of Nankin Senryō"
+    url: "https://fukuoka-ijyu.jp/2018/07/03/tsure41"
+    year: 2018
+    language: ja
+    citation_text: "福岡移住計画「ぼくらが連れて行きたい店 vol.41 南京千両」2018年7月3日."
+    source_class: S4
+  - key: kr-14-nisshoku
+    id: 6281d778-bfc7-592e-a443-d77eff6ff615
+    source_type: web
+    title: "Nihon Shokuryō Shimbun — Kurume ramen, 3 May 1999"
+    url: "https://news.nissyoku.co.jp/restaurant/grs-177-0006"
+    year: 1999
+    language: ja
+    citation_text: "『日本食糧新聞』「麺・ご当地ラーメン徹底研究「久留米ラーメン」」1999年5月3日, 8面."
+    source_class: S5
+  - key: kr-15-nishinippon2014
+    id: a908460b-890a-5fe5-aa46-57d98fa77f31
+    source_type: web
+    title: "Nishinippon Shimbun — the shop where tonkotsu began, 18 September 2014"
+    url: "https://www.nishinippon.co.jp/item/157070"
+    year: 2014
+    language: ja
+    citation_text: "『西日本新聞』「街を見守る豚骨発祥の店 南京千両」2014年9月18日朝刊."
+    source_class: S5
+  - key: kr-16-jstage-nskkk-2026
+    id: a264342e-413b-5dd8-9df2-d91317f400d7
+    source_type: web
+    title: "Nakayama et al., A hyperthermophilic archaeon grows during the cooking of traditional Kyushu pork bone ramen"
+    url: "https://www.jstage.jst.go.jp/article/nskkk/73/6/73_NSKKK-D-25-00049/_article"
+    year: 2026
+    language: en
+    citation_text: "Nakayama, Motokazu, et al. Nippon Shokuhin Kagaku Kogaku Kaishi 73(6), 175–184, 2026. DOI 10.3136/nskkk.NSKKK-D-25-00049. Abstract read, not the full paper."
+    source_class: S2
+  - key: kr-19-saga-ramen-history
+    id: 6abdb642-7de2-5596-9d0f-af8afaa62612
+    source_type: web
+    title: "Saga Prefecture — a history of Saga ramen"
+    url: "https://saga-ramen.jp/history/"
+    year: 2026
+    language: ja
+    citation_text: "佐賀県産業労働部産業政策課「佐賀ラーメンの歴史」SAGAラーメン."
+    source_class: S3
+  - key: solt-2009
+    id: e96d04a2-a0c9-5339-9479-5335e629d7a8
+    source_type: web
+    title: "George Solt, Taking Ramen Seriously (PhD thesis, UC San Diego)"
+    url: "https://escholarship.org/content/qt92b857v1/qt92b857v1.pdf"
+    year: 2009
+    language: en
+    citation_text: "Solt, George. Taking Ramen Seriously. PhD thesis, University of California, San Diego, 2009."
+    source_class: S2
+  - key: museum-kurume
+    id: 95e07791-538f-5f99-b66c-f865797116d0
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kurume ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kurume.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「久留米ラーメン」."
+    source_class: S3
+  - key: museum-kumamoto
+    id: 4359bb1c-6941-51de-8ddf-de3898d8ed54
+    source_type: web
+    title: "Shin-Yokohama Ramen Museum — Kumamoto ramen"
+    url: "https://www.raumen.co.jp/rapedia/study_japan/study_raumen_kumamoto.html"
+    language: ja
+    citation_text: "新横浜ラーメン博物館「熊本ラーメン」."
+    source_class: S3
+
+journey_beats:
+  - key: b-1937-nankin-senryo
+    place_name: "Kurume, Fukuoka"
+    lat: 33.31667
+    lng: 130.51667
+    year_approx: 1937
+    date_label: "1937 or 1938"
+    date_precision: range
+    title: "A stall called Nankin Senryō"
+    label: "Miyamoto Tokio, who had run an udon stall, began selling noodles in pork-bone soup from a cart. His son and the city's tourism office give 1937; the historian George Solt gives 1938."
+    scope_note: "The ramen museum prints both years, on different pages. No record from the time was read."
+    confidence: likely
+    evidence_kind: reported_account
+    place_role: attestation
+    source: kr-02-crossroad-fukuoka
+    locator: "1937年、「南京千両（なんきんせんりょう）」という屋台で、うどん屋を営んでいた店主の宮本時男さんが、とんこつラーメンの原型を完成させました。"
+  - key: b-1947-sankyu
+    place_name: "Kurume, Fukuoka"
+    lat: 33.31667
+    lng: 130.51667
+    year_approx: 1947
+    date_label: "1947"
+    date_precision: exact
+    title: "A pot left on a high flame"
+    label: "At the stall Sankyū the soup boiled too hard while the owner, Sugino Katsumi, was out, and it turned white. He seasoned it, liked it and kept it."
+    scope_note: "A shop story, told in several versions: they differ on who was watching the pot."
+    confidence: likely
+    evidence_kind: reported_account
+    place_role: adaptation
+    source: kr-02-crossroad-fukuoka
+    locator: "白濁したとんこつラーメンが誕生したのは1947年、同じく久留米に開業した屋台「三九（さんきゅう）」でのこと。店主の杉野勝見さんが、仕込みの途中でスープを火にかけたまま外出。スープの火加減を任されていた母がうっかり長時間強い火力で炊いてしまい、乳化して白濁した豚骨スープになってしまったとか。開店時間も迫っていたため味付けしてみると、実に深いコクのスープになっていたという偶然の産物が、今のとんこつラーメンのベースになっています。"
+  - key: b-1952-tamana
+    place_name: "Tamana, Kumamoto"
+    lat: 32.94716
+    lng: 130.57446
+    year_approx: 1952
+    date_label: "1952"
+    date_precision: exact
+    title: "A pupil takes the soup to Tamana"
+    label: "Sugino had handed Sankyū to his pupil 四ヶ所 and moved to Kokura. In 1952 the pupil opened in Tamana, and cooks who liked the bowl then opened shops in Kumamoto City."
+    scope_note: "Trade and regional histories. The handover is dated 1949 or 1951. A shop in Saga followed in 1956."
+    confidence: likely
+    evidence_kind: reported_account
+    place_role: circulation
+    source: museum-kumamoto
+    locator: "後に杉野さんは、小倉で「来々軒」という店を出し、三九は四ヶ所出光さんに受け継がれる。四ヶ所さんは昭和27年に熊本の玉名市にラーメン店を開いた。 … この三九の味に惚れ込んだ人たちが、それぞれ熊本市内で「松葉軒」「こむらさき」「桂花」と開業"
+  - key: b-2025-hundred-year-food
+    place_name: "Kurume, Fukuoka"
+    lat: 33.31667
+    lng: 130.51667
+    year_approx: 2025
+    date_label: "fiscal 2025"
+    date_precision: exact
+    title: "On the national list"
+    label: "The Agency for Cultural Affairs put Kurume ramen on its list of foods that hope to reach a hundred years. The entry stresses the pot that is never emptied."
+    scope_note: "The entry names the city's ramen shops' association. It is recognition, not evidence about the 1930s."
+    confidence: likely
+    evidence_kind: primary_record
+    place_role: regional_identity
+    source: kr-12-bunka-list-06
+    locator: "スープの釜を一度も空にせず、新しいスープを継ぎ足しながら炊き続けることで"
+
+journey_movements:
+  - key: m-kurume-tamana
+    from: b-1947-sankyu
+    to: b-1952-tamana
+    label: "The pupil who took over Sankyū opens in Tamana"
+    confidence: likely
+    source: museum-kumamoto
+
+culture_items:
+  - key: c-name-son
+    kind: naming
+    place_label: "Kurume"
+    label: "The founder's son: “Nankin” is from Yokohama's Nankinmachi, where his father learned the noodles, and “senryō”, a thousand ryō, is for luck."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: kr-13-ijyu2018
+    locator: "南京街の「南京」と、多くの人に食べ親しんでもらえるように縁起を担いだ「千両」、この二つをくっつけて『南京千両』と名付けました。"
+    source_language: ja
+  - key: c-name-wife
+    kind: naming
+    place_label: "Kurume"
+    label: "His wife, in a newspaper that connects the name with the army's capture of Nanjing: those were the times. Today the family means the luck."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: kr-15-nishinippon2014
+    locator: "その年、日本陸軍が中華民国（当時）の首都、南京を占領した。陸軍の師団司令部があった軍都・久留米は沸き、屋台の屋号も「南京千両」に。チエ子さんは「時代が時代でしたからね」。今は“千両”に縁起が良いという意味を込めている。"
+    source_language: ja
+  - key: c-name-solt
+    kind: naming
+    place_label: "Kurume"
+    label: "The historian George Solt: a pun on “Occupy Nanjing”, made in a town full of soldiers."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: solt-2009
+    locator: "Miyamoto’s shop catered mainly to students and soldiers stationed in Kurume, which partially explains why he chose to name his restaurant “Occupy Nanjing.”"
+    source_language: en
+  - key: c-soup-clear
+    kind: making
+    place_label: "Kurume"
+    label: "The first soup was clear or nearly clear, say the city, the prefecture and the ramen museum."
+    scope_note: "Reporters at the family's cart saw a soup that was not cloudy in 1999, and brown and partly clear in 2014."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: museum-kurume
+    locator: "豚骨は使っているが、濁ったスープではなかった。"
+    source_language: ja
+  - key: c-soup-son
+    kind: making
+    place_label: "Kurume"
+    label: "The first soup was already cloudy, but light and mild, says the founder's son."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: kr-13-ijyu2018
+    locator: "その頃から白濁したとんこつスープでしたが、味はあっさりした薄味。"
+    source_language: ja
+  - key: c-soup-solt
+    kind: making
+    place_label: "Kurume"
+    label: "George Solt describes the first soup as “muddy white”, from pork bones boiled for hours."
+    evidence_kind: scholarly_interpretation
+    confidence: disputed
+    source: solt-2009
+    locator: "consisting of pork bones boiled down in water over hours into a “muddy white” consistency"
+    source_language: en
+  - key: c-cloudy-hakata
+    kind: making
+    place_label: "Hakata, Fukuoka"
+    label: "The cloudy soup began in Hakata in 1946, a year before Kurume, says a book on ramen quoted by a library."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: kr-05-ndl-reference
+    locator: "昭和22年、博多の『赤のれん』に遅れること1年にして、久留米にも白濁豚骨スープが生まれた。"
+    source_language: ja
+  - key: c-cloudy-kurume
+    kind: making
+    place_label: "Kurume"
+    label: "The cloudy soup began in Kurume in 1947, says the prefecture."
+    evidence_kind: reported_account
+    confidence: disputed
+    source: kr-02-crossroad-fukuoka
+    locator: "白濁したとんこつラーメンが誕生したのは1947年、同じく久留米に開業した屋台「三九（さんきゅう）」でのこと。"
+    source_language: ja
+  - key: c-cloudy-both
+    kind: making
+    place_label: "Hakata and Kurume"
+    label: "It began in both cities at about the same time, says another page of the ramen museum."
+    evidence_kind: reference_work
+    confidence: disputed
+    source: museum-kumamoto
+    locator: "白濁スープの元祖は博多の「赤のれん」と久留米の「三九」。両者とも昭和22～23年に白濁スープを出し始めている。"
+    source_language: ja
+  - key: c-san-kyu
+    kind: naming
+    place_label: "Kurume"
+    label: "Sankyū got its name from the neighbour, Miyamoto of Nankin Senryō. He was born in the 39th year of the Meiji era, and three-nine can be read san-kyū. It also sounded like the English “thank you”."
+    evidence_kind: reported_account
+    confidence: likely
+    source: kr-14-nisshoku
+    locator: "近所に住んでいた南京千両のご主人から屋号をつけてもらったという。宮本氏が明治３９年の生まれであったこと、当時の横文字ブームに乗って「サンキュー」という響きが目新しかったことなどがその屋号の決め手となっている。"
+    source_language: ja
+  - key: c-student-ramen
+    kind: eating
+    place_label: "Kurume"
+    label: "Students, shopkeepers and doctors ate at the family's cart, and the bowl was nicknamed “student ramen”."
+    evidence_kind: reported_account
+    confidence: likely
+    source: kr-13-ijyu2018
+    locator: "学生や商店街の人たち、医者の先生方に好んで食べていただいたので「学生ラーメン」とも呼ばれていました。"
+    source_language: ja
+  - key: c-chuka-soba
+    kind: naming
+    place_label: "Kurume"
+    period_label: "1954"
+    label: "A photograph from the opening of Raifukuken, founded in 1954 by Kurume station, shows the bowl sold as chūka soba, not ramen."
+    evidence_kind: reported_account
+    confidence: likely
+    source: kr-04-kbc-kurume
+    locator: "JR久留米駅前にある「来福軒」開業当時の様子。当時は「ラーメン」ではなく、「中華そば」と呼ばれていたのが分かる（提供：久留米ラーメン会） … 駅至近の昭和29年創業「来福軒」"
+    source_language: ja
+
+practice_notes:
+  - key: p-smell
+    kind: sensory
+    sequence: 1
+    label: "The smell has a cause"
+    sensory_text: "Shops that never empty the pot get a sour, meaty smell. Researchers found a microbe in such soups that grows while they boil. They suggest that it makes the smell, and that the soup is therefore a fermented food."
+    scope_note: "Only the summary of the paper could be read."
+    source: kr-16-jstage-nskkk-2026
+    locator: "It was found that all so-called traditional tonkotsu ramen shops, characterized by a strong sour and meaty odor with isovaleric and isobutyric acids as the main components, use the yobimodoshi method for flavor extraction. Results from whole genome sequencing analysis and quantitative PCR revealed that soup made using the yobimodoshi method contains the hyperthermophilic archaeon Sulfophobococcus zilligii, which proliferates during the extraction process and produces the characteristic aromatic components isovaleric and isobutyric acids. From this, it was suggested that the so-called traditional tonkotsu ramen is the first recognized fermented food in the world to involve hyperthermophilic archaea."
+  - key: p-tonkotsu-day
+    kind: present_day
+    sequence: 1
+    label: "Tonkotsu day"
+    country: "Japan"
+    region: "Kurume"
+    context_kind: "local_tradition"
+    difference: "The second of October is kept as tonkotsu day, a play on the sounds of ten and two. A memorial for the pigs was begun in 2017."
+    source: kr-04-kbc-kurume
+    locator: "2017年に豚骨ラーメンは生誕80周年を迎え、関連の記念祭が多数行われた。10月2日を（“トン”コ“ツ”の日）と定め、豚に感謝する豚供養も同年に開始。"
