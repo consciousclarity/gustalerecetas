@@ -310,6 +310,12 @@
   border: 2px solid var(--association);
 }
 
+.atlas-key__mark--country-pin {
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--association);
+}
+
 .atlas-key__mark--movement {
   height: 2px;
   margin-block: var(--space-4);

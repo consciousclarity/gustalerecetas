@@ -74,7 +74,7 @@ export interface AtlasPlace {
   isoCode: string | null;
   /** "country" | "region" | "city" | "continent" | "planet". */
   entityType: string;
-  /** The place's centroid, when it has one. */
+  /** The point the place's mark stands on, when one is known. */
   lat: number | null;
   lng: number | null;
   /** How many published dishes are associated with the place. */
@@ -460,12 +460,32 @@ export function isAreaPlace(entityType: string | null | undefined): boolean {
 }
 
 /**
- * THE PLACES THAT GET AN ORIGIN PIN.
+ * WHICH KIND OF PIN A PLACE GETS.
+ *
+ * Owner's decision, 2026-12-30: SOLID when a source names the town or
+ * the region, HOLLOW when the sources name only the country, and none
+ * when no source names the place at all.
+ */
+export type AtlasPinKind = "solid" | "hollow";
+
+export function pinKind(place: {
+  entityType: string | null | undefined;
+  evidence: string | null | undefined;
+}): AtlasPinKind | null {
+  if (place.evidence !== "evidenced") return null;
+  const type = (place.entityType ?? "").toLowerCase();
+  if (type === "country") return "hollow";
+  if (type === "continent" || type === "planet" || type === "") return null;
+  return "solid";
+}
+
+/**
+ * THE PLACES THAT GET A PIN, solid or hollow.
  *
  * The design says: "one origin pin only when the origin is
  * Documented". A place gets the pin when its evidence is
  * `evidenced` — the database's word for Documented — and the place
- * has coordinates to put it on.
+ * has a point to put it on. `pinKind` says which pin it is.
  *
  * The pin is NOT free, and that is the point: the place's own value
  * in the legacy data is DISCOVERY data — a Wikidata lookup, not a
@@ -474,7 +494,7 @@ export function isAreaPlace(entityType: string | null | undefined): boolean {
 export function originPinPlaces(places: AtlasPlace[]): AtlasPlace[] {
   return places.filter(
     (place) =>
-      place.evidence === "evidenced" &&
+      pinKind(place) !== null &&
       typeof place.lat === "number" &&
       typeof place.lng === "number",
   );
@@ -525,8 +545,15 @@ export const ATLAS_KEY: AtlasKeyEntry[] = [
   },
   {
     mark: "atlas-key__mark--pin",
-    label: "Documented origin",
-    meaning: "One pin, and only where a source states the association.",
+    label: "Town or region",
+    meaning:
+      "A source names this town or region. The pin of a region stands at its centre.",
+  },
+  {
+    mark: "atlas-key__mark--country-pin",
+    label: "Country only",
+    meaning:
+      "The sources name the country, but no town or region in it. The ring stands in the country, not on a known spot.",
   },
   {
     mark: "atlas-key__mark--movement",
