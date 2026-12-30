@@ -294,7 +294,11 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
                 aria-pressed={isSelected}
                 data-atlas-era={era.id}
                 onClick={() => selectEra(era.id)}
-                onFocus={() => scrollPillIntoView(era.id, false)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) {
+                    scrollPillIntoView(era.id, false);
+                  }
+                }}
                 onKeyDown={(event) => onPillKeyDown(event, index)}
               >
                 <span className="atlas-era-ribbon__pill-label">
