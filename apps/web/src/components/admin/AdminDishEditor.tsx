@@ -173,7 +173,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
         // The admin detail endpoint already includes media[]. For each
         // media item, fetch the signed URL for the preview.
         const adminDetail = await fetch(
-          `${apiBase}/api/dishes/${encodeURIComponent(initialDish.slug)}`,
+          `${apiBase}/api/admin/dishes/${encodeURIComponent(initialDish.slug)}`,
           { credentials: "include" },
         );
         if (!adminDetail.ok)
@@ -377,7 +377,7 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
     setTimeout(async () => {
       try {
         const res = await fetch(
-          `${apiBase}/api/dishes/${encodeURIComponent(initialDish.slug)}`,
+          `${apiBase}/api/admin/dishes/${encodeURIComponent(initialDish.slug)}`,
           { credentials: "include" },
         );
         const data = (await res.json()) as { media?: typeof media };
