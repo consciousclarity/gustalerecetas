@@ -102,9 +102,19 @@ export default function AtlasLiveFilter({ data, initial }: Props) {
        would replace `/atlas?q=tur` with `/atlas`.
     */
     if (!urlRead.current) return;
-    const qs = atlasQueryString(state);
-    const url = qs ? `${location.pathname}?${qs}` : location.pathname;
-    history.replaceState(null, "", url);
+    const sp = new URLSearchParams(atlasQueryString(state));
+    // Preserve spatial-temporal params owned by AtlasEraRibbon plus any hash.
+    const currentSp = new URLSearchParams(location.search);
+    const era = currentSp.get("era");
+    const journey = currentSp.get("journey");
+    if (era) sp.set("era", era);
+    if (journey) sp.set("journey", journey);
+    const qs = sp.toString();
+    const nextUrl = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      history.replaceState(null, "", nextUrl);
+    }
   }, [state]);
 
   /**
