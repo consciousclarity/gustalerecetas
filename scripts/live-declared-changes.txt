@@ -602,6 +602,18 @@ f8d719b1e6c9cb3bea43a6d89b0c02307acaf6ff3d9691e24cd3e6b80b6c0dc3  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-285-history-with-a-source.sql ─────────────────────────────────
+#
+# Three pages say how sure their history is: six sentence rows and four
+# columns, all UPDATE, two sources and six citations; "18 change(s)". It needs
+# gus-276 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  sources +2
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  citations +6
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  description_sentences +0
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  dishes +0
+
 # ── gus-284-texts-without-wikipedia.sql ───────────────────────────────
 #
 # Six pages get their own text (68 sentence rows and 7 columns, all UPDATE),

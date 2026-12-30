@@ -491,6 +491,10 @@ file = "db/migrations/gus-264-wrong-live-texts.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-285-history-with-a-source.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-284-texts-without-wikipedia.sql"
 phase = "chain"
 
