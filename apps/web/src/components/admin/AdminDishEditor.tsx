@@ -34,6 +34,7 @@
  *   - Click-photo-to-edit for source modal
  */
 import { useEffect, useRef, useState } from "react";
+import { adminDraftHref } from "../../lib/adminDishHref";
 import type { AdminDishDetail } from "../../lib/api";
 import {
   type AdminDishSource,
@@ -315,8 +316,9 @@ export function AdminDishEditor({ initialDish, lookups, apiBase }: Props) {
       }
       setIdentityState({ saving: false, saved: true, error: null });
       if (slug !== initialDish.slug) {
-        // Slug changed — redirect to new URL.
-        window.location.href = `/admin/dishes/${encodeURIComponent(slug)}`;
+        // The slug changed. The static page for the new slug does not exist
+        // before the next build, so this goes to the page that always does.
+        window.location.href = adminDraftHref(slug);
       }
     } catch (err) {
       setIdentityState({

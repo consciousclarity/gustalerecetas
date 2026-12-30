@@ -21,6 +21,7 @@ import {
   parseAdminDishesUrlState,
   STATUS_TABS,
 } from "../../lib/adminDishesPagination";
+import { adminDishHref } from "../../lib/adminDishHref";
 import type { AdminDishSummary } from "../../lib/api";
 
 interface Props {
@@ -443,7 +444,7 @@ export function AdminDishList({ initialDishes, initialTotal, apiBase }: Props) {
             return (
               <a
                 key={d.id}
-                href={`/admin/dishes/${d.slug}`}
+                href={adminDishHref(d.slug, d.status)}
                 className="a-dishes-row"
               >
                 <div className="a-dishes-main">
