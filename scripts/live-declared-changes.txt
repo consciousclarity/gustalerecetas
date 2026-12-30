@@ -797,23 +797,23 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 # ── gus-291-four-dishes-from-israel-drafts.sql ────────────────────────────────
 #
 # Ptitim, sabich, Jerusalem mixed grill and ziva, all four as drafts:
-# "205 row(s)". Nothing becomes visible. Measured on a throwaway database;
-# the number of new catalogue rows (ingredients +20) is an estimate until
-# live's catalogue has been read. NOT measured on a copy of live: that is the dry run of the apply
+# "205 row(s)". Nothing becomes visible. Measured on a throwaway database
+# with the 13 catalogue rows live has of the 32 ingredients (read on live on
+# 2026-12-30); 19 are new. NOT measured on a copy of live: that is the dry run of the apply
 # procedure.
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dishes +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_names +12
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  description_sentences +74
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_families +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_cuisines +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_courses +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_dish_techniques +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  ingredients +20
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_ingredients +39
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  sources +16
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  citations +16
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  dish_place_associations +4
-1c8c0ec57cf777b5260722de839761966f5ac1f7981b3eac37fb1b15e00a550a  association_sources +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dishes +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_names +13
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  description_sentences +74
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_dish_families +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_dish_cuisines +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_dish_courses +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_dish_techniques +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  ingredients +19
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_ingredients +39
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  sources +16
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  citations +16
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  dish_place_associations +4
+454e2be0d08c9078d5fedde19798da933f6435f3e33095417dddf40720f84b5e  association_sources +4
 
 # ── gus-290-about-texts-from-old-print.sql ────────────────────────────────
 #
