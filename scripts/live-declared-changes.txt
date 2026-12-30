@@ -794,6 +794,31 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-290-about-texts-from-old-print.sql ────────────────────────────────
+#
+# An "About" for eight more pages that had none: eight columns, all UPDATE, 32
+# sources and 34 citations; "74 change(s)". Two more sources it cites came with
+# gus-279 and are live already. No sentence row changes. Measured
+# on a throwaway database that holds these rows as the public API shows them
+# on 2026-12-30. NOT measured on a copy of live: that is the dry run of the
+# apply procedure.
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  sources +32
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  citations +34
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  description_sentences +0
+0d092e524b52e5c0cfa4c20d5bf9e6dc4504c7d94a567bb214c8217b1211010a  dishes +0
+
+# ── gus-289-eight-more-about-texts.sql ────────────────────────────────
+#
+# An "About" for eight pages that had none: nine columns, all UPDATE, 24
+# sources and 26 citations; "59 change(s)". No sentence row changes. Measured
+# on a throwaway database that holds these rows as the public API shows them
+# on 2026-12-30. NOT measured on a copy of live: that is the dry run of the
+# apply procedure.
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  sources +24
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  citations +26
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  description_sentences +0
+66c48872d56dd1fa366098ea380d342f3b68d32e9a17823b32dd86b9d7c14298  dishes +0
+
 # ── gus-288-about-texts-with-a-source.sql ────────────────────────────────
 #
 # Eight "About" texts from sources that were read: fifteen sentence rows and eight
