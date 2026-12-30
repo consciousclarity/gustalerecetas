@@ -691,6 +691,42 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-286-texts-about-the-source.sql ────────────────────────────────
+#
+# Four Indonesian pages stop talking about "the cited source": eight sentence
+# rows and four columns, all UPDATE, one source and six citations; "19
+# change(s)". It needs gus-282 on live before. Measured on a throwaway database
+# that holds these rows as the public API shows them on 2026-12-30. NOT measured
+# on a copy of live: that is the dry run of the apply procedure.
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  sources +1
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  citations +6
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  description_sentences +0
+7e00a196041ccbad93aa2d1348d2a28f4e49357d14aaa6d5bbb9ff2d9c4dd58e  dishes +0
+
+# ── gus-285-history-with-a-source.sql ─────────────────────────────────
+#
+# Three pages say how sure their history is: six sentence rows and four
+# columns, all UPDATE, two sources and six citations; "18 change(s)". It needs
+# gus-276 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  sources +2
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  citations +6
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  description_sentences +0
+b11409ec68c87b699fd58bf6fac3378740fdc70c6b61ddcdb85a816c5310f187  dishes +0
+
+# ── gus-284-texts-without-wikipedia.sql ───────────────────────────────
+#
+# Six pages get their own text (68 sentence rows and 7 columns, all UPDATE),
+# ten sources and twenty-one citations; "106 change(s)". It needs gus-279,
+# gus-281 and gus-282 on live before. Measured on a throwaway database that
+# holds these rows as the public API shows them on 2026-12-30. NOT measured on
+# a copy of live: that is the dry run of the apply procedure.
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  sources +10
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  citations +21
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  description_sentences +0
+b2444fb64ef1f6d683f2fc5885854255ba375347327dde184ef6229a24c4e00d  dishes +0
+
 # ── gus-263-wrong-first-lines.sql ─────────────────────────────────────
 #
 # The wrong first lines of the 2026-12-25 work order (job 2): seven
