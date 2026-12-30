@@ -553,7 +553,7 @@ export const ATLAS_KEY: AtlasKeyEntry[] = [
     mark: "atlas-key__mark--country-pin",
     label: "Country only",
     meaning:
-      "The sources name the country, but no town or region in it. The ring stands in the country, not on a known spot.",
+      "A source names the country and nothing smaller. The ring stands in the country, not on a known spot.",
   },
   {
     mark: "atlas-key__mark--movement",
