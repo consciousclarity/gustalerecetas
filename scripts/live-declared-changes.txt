@@ -794,6 +794,18 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── gus-290-about-texts-from-old-print.sql ────────────────────────────────
+#
+# An "About" for eight more pages that had none: eight columns, all UPDATE, 34
+# sources and 34 citations; "76 change(s)". No sentence row changes. Measured
+# on a throwaway database that holds these rows as the public API shows them
+# on 2026-12-30. NOT measured on a copy of live: that is the dry run of the
+# apply procedure.
+c79cb4aff6151aee19f25bdedb4ccad4db7b47a889925fcf56ef553ca768c5e5  sources +34
+c79cb4aff6151aee19f25bdedb4ccad4db7b47a889925fcf56ef553ca768c5e5  citations +34
+c79cb4aff6151aee19f25bdedb4ccad4db7b47a889925fcf56ef553ca768c5e5  description_sentences +0
+c79cb4aff6151aee19f25bdedb4ccad4db7b47a889925fcf56ef553ca768c5e5  dishes +0
+
 # ── gus-289-eight-more-about-texts.sql ────────────────────────────────
 #
 # An "About" for eight pages that had none: nine columns, all UPDATE, 24
