@@ -55,10 +55,10 @@ BEGIN
      OR (SELECT count(*) FROM public.dish_courses WHERE slug = 'side') <> 1
      OR (SELECT count(*) FROM public.dish_courses WHERE slug = 'snack') <> 1
      OR (SELECT count(*) FROM public.dish_cuisines WHERE slug = 'israeli') <> 1
+     OR (SELECT count(*) FROM public.dish_families WHERE slug = 'chicken-dish') <> 1
      OR (SELECT count(*) FROM public.dish_families WHERE slug = 'filled-pastry') <> 1
      OR (SELECT count(*) FROM public.dish_families WHERE slug = 'pasta') <> 1
      OR (SELECT count(*) FROM public.dish_families WHERE slug = 'sandwich') <> 1
-     OR (SELECT count(*) FROM public.dish_families WHERE slug = 'street-snack') <> 1
      OR (SELECT count(*) FROM public.dish_techniques WHERE slug = 'baking') <> 1
      OR (SELECT count(*) FROM public.dish_techniques WHERE slug = 'boiling') <> 1
      OR (SELECT count(*) FROM public.dish_techniques WHERE slug = 'frying') <> 1
@@ -229,7 +229,7 @@ $gus291$),
   INSERT INTO public.dish_dish_cuisines (dish_id, value_id, is_primary) SELECT '636fd7d9-f1b7-5ede-8d50-99d60da0ae37', id, true FROM public.dish_cuisines WHERE slug = 'israeli';
   INSERT INTO public.dish_dish_courses (dish_id, value_id) SELECT '636fd7d9-f1b7-5ede-8d50-99d60da0ae37', id FROM public.dish_courses WHERE slug = 'main-course';
   INSERT INTO public.dish_dish_techniques (dish_id, value_id) SELECT '636fd7d9-f1b7-5ede-8d50-99d60da0ae37', id FROM public.dish_techniques WHERE slug = 'frying';
-  INSERT INTO public.dish_dish_families (dish_id, value_id, is_primary) SELECT 'b7b9ced2-47a3-578f-a522-e14ce0270c7e', id, true FROM public.dish_families WHERE slug = 'street-snack';
+  INSERT INTO public.dish_dish_families (dish_id, value_id, is_primary) SELECT 'b7b9ced2-47a3-578f-a522-e14ce0270c7e', id, true FROM public.dish_families WHERE slug = 'chicken-dish';
   INSERT INTO public.dish_dish_cuisines (dish_id, value_id, is_primary) SELECT 'b7b9ced2-47a3-578f-a522-e14ce0270c7e', id, true FROM public.dish_cuisines WHERE slug = 'israeli';
   INSERT INTO public.dish_dish_courses (dish_id, value_id) SELECT 'b7b9ced2-47a3-578f-a522-e14ce0270c7e', id FROM public.dish_courses WHERE slug = 'main-course';
   INSERT INTO public.dish_dish_techniques (dish_id, value_id) SELECT 'b7b9ced2-47a3-578f-a522-e14ce0270c7e', id FROM public.dish_techniques WHERE slug = 'frying';
