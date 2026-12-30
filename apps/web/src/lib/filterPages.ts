@@ -17,7 +17,8 @@
  * This module is the single source of truth for "does a path page exist?",
  * so the page generator and every link builder agree.
  */
-import { getCategories, listAllDishes, listDishes } from "./api";
+import { getCategories, getMapDishes, listAllDishes, listDishes } from "./api";
+import { TECHNIQUES } from "./editorial/technique";
 import { slugify } from "./slug";
 
 export const MIN_STATIC_DISHES = 5;
@@ -70,11 +71,9 @@ async function buildIndex(): Promise<FilterPageIndex> {
 
   // Regions: count by EXACT origin name.
   const origins = new Map<string, number>();
-  const methods = new Map<string, string>();
   for (const d of all.dishes) {
     if (d.originName)
       origins.set(d.originName, (origins.get(d.originName) ?? 0) + 1);
-    if (d.methodSlug) methods.set(d.methodSlug, d.methodName ?? d.methodSlug);
   }
   for (const [name, total] of origins) {
     if (total < MIN_STATIC_DISHES) continue;
@@ -101,13 +100,20 @@ async function buildIndex(): Promise<FilterPageIndex> {
       total,
     };
   }
-  const techTotals = await mapLimit([...methods], 8, async ([slug, name]) => ({
-    slug,
-    name,
-    total:
-      (await listDishes({ status: "published", technique: slug, limit: 1 }))
-        .total ?? 0,
-  }));
+  // The technique vocabulary is the one the Atlas filters on and the dish
+  // page shows. It is not `methodSlug`: that is the old preparation bucket.
+  const techniques = (await getMapDishes()).facets?.technique ?? [];
+  const techTotals = await mapLimit(
+    techniques,
+    8,
+    async ({ value: slug, label }) => ({
+      slug,
+      name: TECHNIQUES[slug] ?? label,
+      total:
+        (await listDishes({ status: "published", technique: slug, limit: 1 }))
+          .total ?? 0,
+    }),
+  );
   for (const t of techTotals) {
     if (t.total < MIN_STATIC_DISHES) continue;
     index.technique[t.slug] = {

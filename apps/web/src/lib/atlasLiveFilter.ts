@@ -33,16 +33,50 @@ import {
   type AtlasPlace,
   type AtlasQuery,
   filterPlaces,
+  NO_EVIDENCE,
 } from "./atlasPageModel.ts";
 
-/**
- * THE MARKER FOR "NO EVIDENCE LABEL IS WANTED", re-exported.
- *
- * It lives in the MODEL, because the model is what reads it -- and
- * the island imports it from here, so both sides have ONE constant
- * and the model does not have to import the island's module.
- */
 export { NO_EVIDENCE } from "./atlasPageModel.ts";
+
+/** All four public evidence labels, in canonical order. */
+export const ALL_EVIDENCE_VALUES = [
+  "documented",
+  "likely",
+  "disputed",
+  "unverified",
+] as const;
+
+/** All four atlas map layers, in canonical order. */
+export const ALL_ATLAS_LAYERS: AtlasQuery["layers"] = [
+  "associated",
+  "venues",
+  "movements",
+  "variations",
+];
+
+/**
+ * Derive the serialized `evidence` filter string from the currently checked
+ * checkbox values.
+ *
+ * - None checked -> `NO_EVIDENCE` (matches nothing)
+ * - All checked  -> `""` (unfiltered)
+ * - Subset       -> comma-separated unique values
+ */
+export function evidenceValueFromChecked(
+  checkedValues: string[],
+  totalOptions: number = ALL_EVIDENCE_VALUES.length,
+): string {
+  const unique = Array.from(
+    new Set(
+      checkedValues
+        .map((value) => value.trim().toLowerCase())
+        .filter((value) => value.length > 0 && value !== NO_EVIDENCE),
+    ),
+  );
+  if (unique.length === 0) return NO_EVIDENCE;
+  if (totalOptions > 0 && unique.length >= totalOptions) return "";
+  return unique.join(",");
+}
 
 /** What the island is told when it starts. */
 export interface AtlasLiveFilterData {
@@ -118,30 +152,102 @@ export function atlasQueryString(state: AtlasLiveState): string {
  * So a reader who arrives with a link gets that link's view, and the
  * island starts where the link pointed.
  */
+export interface AtlasLayerCheckboxState {
+  layer: AtlasQuery["layers"][number];
+  checked: boolean;
+  defaultChecked: boolean;
+}
+
+/**
+ * Resolve the map's starting layers when the `client:visible` map island
+ * mounts.
+ *
+ * The layer switches sit above the map (e.g. above the fold on mobile),
+ * so a reader can toggle a switch BEFORE `AtlasMapIsland` hydrates.
+ *
+ * - If any checkbox already differs from its server-rendered
+ *   `defaultChecked`, the reader changed it before the map mounted:
+ *   keep the DOM checkboxes intact and adopt them as the map's layers.
+ * - Otherwise, if the URL explicitly specifies `layers`, apply the URL
+ *   layers and sync the checkboxes to match.
+ * - Otherwise, keep the DOM checkboxes as-is.
+ */
+export function resolveInitialAtlasLayers(
+  search: string,
+  checkboxes: AtlasLayerCheckboxState[],
+): {
+  layers: AtlasQuery["layers"];
+  shouldSyncCheckboxes: boolean;
+} {
+  const domLayers = checkboxes.filter((cb) => cb.checked).map((cb) => cb.layer);
+  const userToggledBeforeMount = checkboxes.some(
+    (cb) => cb.checked !== cb.defaultChecked,
+  );
+  if (userToggledBeforeMount) {
+    return { layers: domLayers, shouldSyncCheckboxes: false };
+  }
+  const sp = new URLSearchParams(search);
+  if (sp.has("layers")) {
+    return {
+      layers: atlasStateFromQuery(search).layers,
+      shouldSyncCheckboxes: true,
+    };
+  }
+  return {
+    layers:
+      checkboxes.length > 0
+        ? domLayers
+        : ([...ALL_ATLAS_LAYERS] as AtlasQuery["layers"]),
+    shouldSyncCheckboxes: false,
+  };
+}
+
 export function atlasStateFromQuery(search: string): AtlasLiveState {
   const sp = new URLSearchParams(search);
-  const layersParam = sp.get("layers");
-  const layers = layersParam
-    ? layersParam
-        .split(",")
-        .map((part) => part.trim())
-        .filter(
-          (part): part is AtlasQuery["layers"][number] =>
-            part === "associated" ||
-            part === "venues" ||
-            part === "movements" ||
-            part === "variations",
+  const rawLayers = sp.getAll("layers");
+  const layers =
+    rawLayers.length > 0
+      ? Array.from(
+          new Set(
+            rawLayers
+              .flatMap((entry) => entry.split(","))
+              .map((part) => part.trim())
+              .filter(
+                (part): part is AtlasQuery["layers"][number] =>
+                  part === "associated" ||
+                  part === "venues" ||
+                  part === "movements" ||
+                  part === "variations",
+              ),
+          ),
         )
-    : ([
-        "associated",
-        "venues",
-        "movements",
-        "variations",
-      ] as AtlasQuery["layers"]);
+      : ([...ALL_ATLAS_LAYERS] as AtlasQuery["layers"]);
+
+  const rawEvidence = sp.getAll("evidence");
+  let evidence = "";
+  if (rawEvidence.length > 0) {
+    const parts = rawEvidence
+      .flatMap((entry) => entry.split(","))
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0);
+    const valid = Array.from(
+      new Set(
+        parts
+          .filter((part) => part !== NO_EVIDENCE)
+          .map((part) => part.toLowerCase()),
+      ),
+    );
+    if (valid.length === 0 && parts.includes(NO_EVIDENCE)) {
+      evidence = NO_EVIDENCE;
+    } else if (valid.length > 0) {
+      evidence = evidenceValueFromChecked(valid, ALL_EVIDENCE_VALUES.length);
+    }
+  }
+
   return {
     q: sp.get("q") ?? "",
     family: sp.get("family") ?? "",
-    evidence: sp.get("evidence") ?? "",
+    evidence,
     flavor: sp.get("flavor") ?? "",
     heat: sp.get("heat") ?? "",
     divergence: sp.get("divergence") ?? "",

@@ -3,7 +3,7 @@
 # A Phase D practice-note bundle, and nothing else. It adds practice notes
 # and touches no other section. Every note carries ONE source and the exact
 # passage it comes from, quoted verbatim from the captures in
-# docs/research-pilot-phase5/babi-guling-captures/. All five sources are in
+# docs/research-pilot-phase5/babi-guling-captures/. All six sources are in
 # English, so every locator is quoted in English.
 #
 # No source here is Wikipedia or a mirror of it.
@@ -23,6 +23,11 @@
 # island in a country with more Muslims than any other, and the notes say
 # so. The lawar that comes with it is made at dawn, by people who gather
 # to chop it together, and is eaten the same day.
+#
+# FOOD SAFETY. The first version of this bundle, never applied, called lawar
+# with raw pork blood the "purest" one and gave clear juice as the proof that
+# a pig is cooked. Both notes are out. Raw pork blood is a known cause of
+# Streptococcus suis meningitis in Bali, and the page says so.
 format_version: 1
 bundle_key: babi-guling.depth
 dish:
@@ -69,6 +74,14 @@ sources:
   language: en
   citation_text: Balinese roast pork (Babi guling). Gourmet Traveller, 16 June 2011.
   source_class: S5
+- key: s06-aryasa-2020-mebat
+  id: f18e240b-b62b-5b34-a958-b47e8fb01b3c
+  source_type: article
+  title: 'Streptococcus suis meningitis related to processing and consuming raw pork during Balinese tradition, Mebat'
+  url: https://mji.ui.ac.id/journal/index.php/mji/article/view/3249
+  language: en
+  citation_text: 'Aryasa, I. G. M. A., et al. "Streptococcus suis meningitis related to processing and consuming raw pork during Balinese tradition, Mebat." Medical Journal of Indonesia 29(1), 88–92, 2020.'
+  source_class: S2
 practice_notes:
 - key: p-turned-on-the-spit
   kind: preparation
@@ -155,25 +168,17 @@ practice_notes:
   answer_text: 'One account says it spoils quickly and is meant to be eaten within about half a day of being made, and that it cannot be prepared in advance: it is food for that day.'
   source: s03-santai-babi-guling-lawar
   locator: 'Lawar spoils quickly and is meant to be eaten within about half a day of being made. It can’t be prepared in advance: it is food for that day.'
-- key: q-what-is-the-pureest-lawar
+- key: q-is-red-lawar-safe
   kind: question
   sequence: 5
-  label: What is the purest lawar?
-  question_text: What is the purest version of lawar?
-  answer_text: One account says the purest version is made with slivers of pork fat for the meat, and has pork blood mixed into the final product.
-  source: s04-michaeltenzer-lawar
-  locator: The "purest" version of lawar is made with slivers of pork fat for the meat, and has pork blood mixed into the final product.
-- key: q-how-do-you-know-it-is-cooked
-  kind: question
-  sequence: 6
-  label: How do you know it is cooked?
-  question_text: How do you know when the pig is cooked?
-  answer_text: One account says to test the meat by inserting a skewer into the thickest part, and that the piglet is cooked when the liquid runs clear.
-  source: s02-baliblog-guling
-  locator: Test if the meat is done by inserting a skewer into the thickest part. If the liquid runs clear the piglet is cooked.
+  label: Is red lawar safe to eat?
+  question_text: What is in red lawar, and is it safe to eat?
+  answer_text: 'Red lawar is minced pork mixed with raw pork blood and vegetables. Doctors in Bali call undercooked pig blood a strong risk factor for infection with Streptococcus suis, a bacterium that can cause meningitis. Their advice is that the food must be well cooked.'
+  source: s06-aryasa-2020-mebat
+  locator: 'Red lawar is prepared from minced pork mixed with raw pork blood and vegetables. … undercooked pig blood, is a strong risk factor for the transmission of S. suis infection. … the food served at the ceremony must be well-cooked'
 - key: q-how-much-does-a-plate-cost
   kind: question
-  sequence: 7
+  sequence: 6
   label: What does a plate cost?
   question_text: What does a plate of babi guling cost?
   answer_text: One account says the price varies by place and portion, and gives Pelago's December 2025 figure of 65,000 rupiah for a plate at Ibu Oka 3, about 3.50 US dollars, and Bali Holiday Secrets' July 2026 range of around 25,000–35,000 rupiah for a regular plate.
@@ -181,7 +186,7 @@ practice_notes:
   locator: It varies by place and portion. … According to Pelago (updated December 2025), a plate at Ibu Oka 3 costs 65,000 rupiah (about 3.50 US dollars). … Bali Holiday Secrets (July 2026) puts a regular plate at around 25,000–35,000 rupiah
 - key: q-why-do-some-warungs-have-men-in-their-name
   kind: question
-  sequence: 8
+  sequence: 7
   label: Why do some warungs carry "Men"?
   question_text: Why do some of the warungs that serve babi guling have "Men" in the name?
   answer_text: One account says some of the well-known warungs that serve the dish have names that start with "Men", a Balinese honorific title often given to women who are the head cook, or the face of the warung.
@@ -189,7 +194,7 @@ practice_notes:
   locator: In Bali, some of the well-known warungs (local eateries) that serve babi guling have names that start with “Men,” which is a Balinese honorific title, often given to women who are the head cook or the face of the warung.
 - key: q-how-long-does-it-take
   kind: question
-  sequence: 9
+  sequence: 8
   label: How long does it take to roast?
   question_text: How long does the pork take to roast?
   answer_text: One recipe roasts the pork for 30 minutes until the skin crackles, then lowers the oven and bakes it for 1-1½ hours more, and rests it for 10 minutes before serving.
@@ -256,7 +261,7 @@ practice_notes:
     - label: Go by around midday
       text: Among the warungs best known to travellers are Ibu Oka 3 in Ubud, Pak Malen on Sunset Road in Kuta and Chandra in Denpasar; many close when they sell out, so go by around midday.
     - label: Ask about the lawar
-      text: Red lawar may contain pig's blood; if that concerns you, choose white lawar, made without blood, or ask when ordering.
+      text: Red lawar may contain pig's blood, and raw blood can make you seriously ill (see the question on red lawar). Choose white lawar, made without blood, or ask when ordering.
     - label: Mind your guests
       text: Islam forbids eating pork, so avoid inviting Muslim friends to a babi guling warung; Bali has plenty of halal restaurants, and you can choose Balinese dishes without pork, such as bebek betutu.
   source: s03-santai-babi-guling-lawar

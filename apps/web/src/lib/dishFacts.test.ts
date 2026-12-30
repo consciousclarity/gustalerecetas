@@ -386,6 +386,23 @@ describe("buildDishFacts", () => {
     assert.equal(by.technique?.value, "Frying");
   });
 
+  it("does not show a kind of food as a technique", () => {
+    // falafel, live on 2026-12-30: no technique recorded, and the row said
+    // "Small plates & preserves".
+    const row = (methodName: string, methodSlug: string) =>
+      buildDishFacts({
+        canonicalName: "Falafel",
+        dimensions: [],
+        names: [],
+        places: [],
+        preparations: [{ methodName, methodSlug }],
+      }).find((r) => r.key === "technique")?.value;
+    assert.equal(row("Small plates & preserves", "salad"), DISH_FACT_MISSING);
+    assert.equal(row("Bread & dough", "bread"), DISH_FACT_MISSING);
+    // A bucket that does name a way of cooking still helps.
+    assert.equal(row("Grilled & skewered", "kebab"), "Grilled & skewered");
+  });
+
   it("links a family to its page but leaves a technique as plain text", () => {
     const rows = buildDishFacts({
       canonicalName: "Moussaka",

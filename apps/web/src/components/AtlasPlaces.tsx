@@ -116,7 +116,7 @@ const GROUPS: Group[] = [
     id: "documentation",
     label: "Earliest documentation",
     types: ["earliest_documentation"],
-    note: "When the dish was first written down.",
+    note: "Where the oldest written record found so far comes from.",
   },
   {
     id: "spread",
