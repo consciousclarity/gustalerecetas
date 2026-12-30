@@ -86,6 +86,7 @@ export interface AtlasJourneyEdgeView {
   sourceUrl: string | null;
   sourceClass: string | null;
   plotted: boolean;
+  samePlace: boolean;
   inActiveEra: boolean;
 }
 
@@ -152,15 +153,132 @@ export function arcMidpointAndBearing(
   coords: [number, number][],
 ): { point: [number, number]; bearing: number } | null {
   if (coords.length < 2) return null;
+  const first = coords[0];
+  const last = coords[coords.length - 1];
+  if (Math.hypot(last[0] - first[0], last[1] - first[1]) < 1e-4) {
+    return null;
+  }
   const mid = Math.floor(coords.length / 2);
   const prev = coords[Math.max(0, mid - 1)];
   const next = coords[Math.min(coords.length - 1, mid + 1)];
   const dLng = next[0] - prev[0];
   const dLat = next[1] - prev[1];
+  if (Math.hypot(dLng, dLat) < 1e-6) return null;
   // Bearing in degrees clockwise from north (0 = north, 90 = east).
   const rad = Math.atan2(dLng, dLat);
   const bearing = ((rad * 180) / Math.PI + 360) % 360;
   return { point: coords[mid], bearing };
+}
+
+/** Whether two beats sit at the exact same coordinates (zero-length arc). */
+export function isSamePlaceEdge(
+  fromBeat: DiffusionBeat | null,
+  toBeat: DiffusionBeat | null,
+): boolean {
+  if (
+    !fromBeat ||
+    !toBeat ||
+    fromBeat.lat === null ||
+    fromBeat.lng === null ||
+    toBeat.lat === null ||
+    toBeat.lng === null
+  ) {
+    return false;
+  }
+  return (
+    Math.hypot(fromBeat.lat - toBeat.lat, fromBeat.lng - toBeat.lng) < 1e-4
+  );
+}
+
+/**
+ * Chronological comparator for a dish's journey beats.
+ *
+ * Dated beats (`year != null`) always precede undated beats, ordered
+ * ascending by `year` so later records never appear as earlier steps.
+ * Ties fall back to `seq` and then `id` for deterministic ordering.
+ */
+export function compareBeatsChronologically(
+  a: DiffusionBeat,
+  b: DiffusionBeat,
+): number {
+  const aHasYear = typeof a.year === "number" && Number.isFinite(a.year);
+  const bHasYear = typeof b.year === "number" && Number.isFinite(b.year);
+  if (aHasYear && bHasYear) {
+    if ((a.year as number) !== (b.year as number)) {
+      return (a.year as number) - (b.year as number);
+    }
+  } else if (aHasYear !== bHasYear) {
+    return aHasYear ? -1 : 1;
+  }
+  if (a.seq !== b.seq) return a.seq - b.seq;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * Read validated `era` and `journey` state directly from a URL query
+ * string so every island (`AtlasEraRibbon`, `AtlasPlaceCard`,
+ * `AtlasMapIsland`) starts in agreement even when hydrating at
+ * different times (`client:load` vs `client:visible`).
+ */
+export function readAtlasTimeFromQuery(
+  search: string,
+  graph?: DiffusionGraph,
+): { eraId: string; dishSlug: string | null } {
+  if (!graph) return { eraId: ERA_ALL, dishSlug: null };
+  const sp = new URLSearchParams(search);
+  const eras = buildAtlasEraOptions(graph);
+  const journeys = journeyPickerOptions(graph);
+  const rawEra = sp.get("era");
+  const eraId = rawEra && eras.some((e) => e.id === rawEra) ? rawEra : ERA_ALL;
+  const rawJourney = sp.get("journey");
+  const dishSlug =
+    rawJourney && journeys.some((j) => j.slug === rawJourney)
+      ? rawJourney
+      : null;
+  return { eraId, dishSlug };
+}
+
+/**
+ * Spread plotted beats that share identical or nearly identical
+ * coordinates into a small deterministic ring so overlapping numbered
+ * markers (e.g. 7 Marseille beats on Bouillabaisse) remain individually
+ * legible and clickable on the map.
+ */
+export function spreadOverlappingBeatPositions<
+  T extends { id: string; lat: number | null; lng: number | null },
+>(beats: T[]): Map<string, [number, number]> {
+  const result = new Map<string, [number, number]>();
+  const clusters = new Map<string, T[]>();
+
+  for (const beat of beats) {
+    if (beat.lat === null || beat.lng === null) continue;
+    // Bucket to ~0.01 deg (~1 km) so identical/near-identical points group cleanly.
+    const key = `${Math.round(beat.lat * 100)},${Math.round(beat.lng * 100)}`;
+    const group = clusters.get(key) ?? [];
+    group.push(beat);
+    clusters.set(key, group);
+  }
+
+  for (const group of clusters.values()) {
+    if (group.length === 1) {
+      const only = group[0];
+      result.set(only.id, [only.lng as number, only.lat as number]);
+      continue;
+    }
+    const baseLat = group[0].lat as number;
+    const baseLng = group[0].lng as number;
+    // Gentle radius scaled with cluster size so markers separate cleanly.
+    const radius = Math.min(0.24, 0.08 + group.length * 0.02);
+    const cosLat = Math.max(0.25, Math.cos((baseLat * Math.PI) / 180));
+    for (let i = 0; i < group.length; i += 1) {
+      const angle = (2 * Math.PI * i) / group.length - Math.PI / 2;
+      const lat = clampLat(baseLat + Math.sin(angle) * radius);
+      const lng = baseLng + (Math.cos(angle) * radius) / cosLat;
+      result.set(group[i].id, [lng, lat]);
+    }
+  }
+
+  return result;
 }
 
 /** Format a beat's date in the record's own precision wording. */
@@ -387,7 +505,7 @@ export function buildDishJourneyView(
   const node = graph.nodes.find((n) => n.slug === dishSlug);
   const dishBeats = graph.beats
     .filter((b) => b.dish === dishSlug)
-    .sort((a, b) => a.seq - b.seq);
+    .sort(compareBeatsChronologically);
   if (!node && dishBeats.length === 0) return null;
 
   const beatsById = new Map(graph.beats.map((b) => [b.id, b]));
@@ -416,20 +534,25 @@ export function buildDishJourneyView(
 
   const edges: AtlasJourneyEdgeView[] = graph.edges
     .filter((e) => e.dish === dishSlug)
-    .map((edge) => ({
-      id: edge.id,
-      dish: edge.dish,
-      dishName,
-      fromBeat: beatsById.get(edge.from) ?? null,
-      toBeat: beatsById.get(edge.to) ?? null,
-      label: edge.label,
-      confidence: edge.confidence,
-      sourceTitle: edge.sourceTitle,
-      sourceUrl: edge.sourceUrl,
-      sourceClass: edge.sourceClass,
-      plotted: edge.plotted,
-      inActiveEra: edgeMatchesEra(edge, beatsById, eraId),
-    }));
+    .map((edge) => {
+      const fromBeat = beatsById.get(edge.from) ?? null;
+      const toBeat = beatsById.get(edge.to) ?? null;
+      return {
+        id: edge.id,
+        dish: edge.dish,
+        dishName,
+        fromBeat,
+        toBeat,
+        label: edge.label,
+        confidence: edge.confidence,
+        sourceTitle: edge.sourceTitle,
+        sourceUrl: edge.sourceUrl,
+        sourceClass: edge.sourceClass,
+        plotted: edge.plotted,
+        samePlace: isSamePlaceEdge(fromBeat, toBeat),
+        inActiveEra: edgeMatchesEra(edge, beatsById, eraId),
+      };
+    });
 
   return {
     slug: dishSlug,

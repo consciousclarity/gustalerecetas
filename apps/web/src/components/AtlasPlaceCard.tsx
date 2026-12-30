@@ -8,6 +8,7 @@ import {
   ERA_ALL,
   formatBeatDate,
   journeysForPlace,
+  readAtlasTimeFromQuery,
 } from "../lib/atlasMovements";
 import type { AtlasPlace, AtlasVariationPin } from "../lib/atlasPageModel";
 import { divergenceTierLabel, publicLabelOf } from "../lib/atlasPageModel";
@@ -84,6 +85,13 @@ export default function AtlasPlaceCard({
   const [activeEra, setActiveEra] = useState<string>(ERA_ALL);
 
   useEffect(() => {
+    if (typeof location === "undefined" || !diffusionGraph) return;
+    const fromUrl = readAtlasTimeFromQuery(location.search, diffusionGraph);
+    if (fromUrl.eraId !== ERA_ALL) setActiveEra(fromUrl.eraId);
+    if (fromUrl.dishSlug !== null) setFocusedDishSlug(fromUrl.dishSlug);
+  }, [diffusionGraph]);
+
+  useEffect(() => {
     const onSelected = (event: Event) => {
       const detail = (event as CustomEvent<{ placeId: string | null }>).detail;
       setSelectedVariationId(null);
@@ -148,7 +156,32 @@ export default function AtlasPlaceCard({
       const detail = (event as CustomEvent<{ eraId: string }>).detail;
       setActiveEra(detail?.eraId ?? ERA_ALL);
     };
-
+    const onListClick = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const button = target?.closest<HTMLButtonElement>(
+        "[data-atlas-select-place]",
+      );
+      if (!button) return;
+      const placeId = button.getAttribute("data-atlas-select-place");
+      if (!placeId) return;
+      document.dispatchEvent(
+        new CustomEvent("atlas:place-selected", {
+          detail: { placeId },
+        }),
+      );
+      const card = document.querySelector<HTMLElement>(".atlas-card");
+      if (card) {
+        const reduced =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        card.scrollIntoView({
+          behavior: reduced ? "auto" : "smooth",
+          block: "nearest",
+        });
+      }
+    };
+    const list = document.querySelector<HTMLElement>("[data-atlas-places]");
+    list?.addEventListener("click", onListClick);
     document.addEventListener("atlas:place-selected", onSelected);
     document.addEventListener("atlas:variation-selected", onVariationSelected);
     document.addEventListener(
@@ -160,6 +193,7 @@ export default function AtlasPlaceCard({
     document.addEventListener("atlas:journey-beat-selected", onBeatSelected);
     document.addEventListener("atlas:era-changed", onEraChanged);
     return () => {
+      list?.removeEventListener("click", onListClick);
       document.removeEventListener("atlas:place-selected", onSelected);
       document.removeEventListener(
         "atlas:variation-selected",
@@ -181,6 +215,19 @@ export default function AtlasPlaceCard({
       document.removeEventListener("atlas:era-changed", onEraChanged);
     };
   }, []);
+
+  useEffect(() => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(
+      "[data-atlas-select-place]",
+    );
+    for (const button of buttons) {
+      const isSelected =
+        selectedId !== null &&
+        button.getAttribute("data-atlas-select-place") === selectedId;
+      button.classList.toggle("is-selected", isSelected);
+      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    }
+  }, [selectedId]);
 
   const place = selectedId
     ? (places.find((p) => p.id === selectedId) ?? null)
@@ -252,6 +299,16 @@ export default function AtlasPlaceCard({
     document.dispatchEvent(
       new CustomEvent("atlas:journey-beat-focus", {
         detail: { beatId, dishSlug: slug },
+      }),
+    );
+  };
+
+  const onSelectEdgeClick = (event: MouseEvent<HTMLButtonElement>) => {
+    const edgeId = event.currentTarget.getAttribute("data-edge-id");
+    if (!edgeId) return;
+    document.dispatchEvent(
+      new CustomEvent("atlas:journey-edge-selected", {
+        detail: { edgeId },
       }),
     );
   };
@@ -491,6 +548,53 @@ export default function AtlasPlaceCard({
               );
             })}
           </ol>
+
+          {dishJourney.edges.length > 0 ? (
+            <div className="atlas-place-journeys">
+              <p className="atlas-place-journeys__heading">
+                Recorded movements ({dishJourney.edges.length})
+              </p>
+              <ul className="atlas-journey__edges">
+                {dishJourney.edges.map((edge) => (
+                  <li
+                    key={edge.id}
+                    className={
+                      edge.inActiveEra
+                        ? "atlas-journey__item"
+                        : "atlas-journey__item is-outside-era"
+                    }
+                  >
+                    <button
+                      type="button"
+                      className="atlas-journey__edge-btn"
+                      data-edge-id={edge.id}
+                      onClick={onSelectEdgeClick}
+                    >
+                      <span className="atlas-journey__place">
+                        {edge.label ??
+                          `${edge.fromBeat?.place ?? "Unknown"} → ${edge.toBeat?.place ?? "Unknown"}`}
+                      </span>
+                      <span className="atlas-journey__meta">
+                        {edge.fromBeat
+                          ? formatBeatDate(edge.fromBeat)
+                          : "Undated"}
+                        {" → "}
+                        {edge.toBeat ? formatBeatDate(edge.toBeat) : "Undated"}
+                        {edge.confidence
+                          ? ` · ${edge.confidence.replace(/_/g, " ")}`
+                          : ""}
+                        {edge.samePlace
+                          ? " · same place"
+                          : !edge.plotted
+                            ? " · not on map"
+                            : ""}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ) : variation ? (
         <div className="atlas-card__body" data-atlas-card-body>

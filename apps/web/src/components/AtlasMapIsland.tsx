@@ -62,12 +62,19 @@ import type { MapMouseEvent } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import {
+  atlasStateFromQuery,
+  resolveInitialAtlasLayers,
+} from "../lib/atlasLiveFilter";
+import {
   arcMidpointAndBearing,
   buildDishJourneyView,
   connectionsTouchingPlace,
   curvedArcCoordinates,
   ERA_ALL,
   filterDiffusionForMap,
+  isSamePlaceEdge,
+  readAtlasTimeFromQuery,
+  spreadOverlappingBeatPositions,
 } from "../lib/atlasMovements";
 import type {
   AtlasLayer,
@@ -323,10 +330,22 @@ export default function AtlasMapIsland({
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(
     "idle",
   );
-  const [layers, setLayers] = useState<AtlasLayer[]>(initialLayers);
+  const [layers, setLayers] = useState<AtlasLayer[]>(() =>
+    typeof location === "undefined"
+      ? initialLayers
+      : atlasStateFromQuery(location.search).layers,
+  );
+  const layersRef = useRef<AtlasLayer[]>(layers);
+  layersRef.current = layers;
   const [visibleIds, setVisibleIds] = useState<Set<string> | null>(null);
-  const [activeEra, setActiveEra] = useState<string>(ERA_ALL);
-  const [focusedDishSlug, setFocusedDishSlug] = useState<string | null>(null);
+  const initialTime =
+    typeof location === "undefined"
+      ? { eraId: ERA_ALL, dishSlug: null }
+      : readAtlasTimeFromQuery(location.search, diffusionGraph);
+  const [activeEra, setActiveEra] = useState<string>(initialTime.eraId);
+  const [focusedDishSlug, setFocusedDishSlug] = useState<string | null>(
+    initialTime.dishSlug,
+  );
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [selectedConnectionId, setSelectedConnectionId] = useState<
     string | null
@@ -908,10 +927,11 @@ export default function AtlasMapIsland({
             }
           };
 
-          visibility("associated", initialLayers.includes("associated"));
-          visibility("venues", initialLayers.includes("venues"));
-          visibility("movements", initialLayers.includes("movements"));
-          visibility("variations", initialLayers.includes("variations"));
+          const activeLayersAtLoad = layersRef.current;
+          visibility("associated", activeLayersAtLoad.includes("associated"));
+          visibility("venues", activeLayersAtLoad.includes("venues"));
+          visibility("movements", activeLayersAtLoad.includes("movements"));
+          visibility("variations", activeLayersAtLoad.includes("variations"));
 
           /*
              THE SELECTION.
@@ -937,6 +957,7 @@ export default function AtlasMapIsland({
             */
             const activeLayers = [
               "journey-beats-circle",
+              "journey-chevrons",
               "journey-arcs-documented",
               "journey-arcs-uncertain",
               "movements-lines-focus",
@@ -1004,6 +1025,7 @@ export default function AtlasMapIsland({
           */
           for (const layerId of [
             "journey-beats-circle",
+            "journey-chevrons",
             "journey-arcs-documented",
             "journey-arcs-uncertain",
             "movements-lines-focus",
@@ -1193,21 +1215,60 @@ export default function AtlasMapIsland({
     );
     if (switches.length === 0) return;
 
-    const onChange = () => {
-      const next: AtlasLayer[] = [];
+    const readSwitches = () =>
+      switches
+        .map((box) => {
+          const value = box.getAttribute("data-atlas-layer");
+          if (
+            value !== "associated" &&
+            value !== "venues" &&
+            value !== "movements" &&
+            value !== "variations"
+          ) {
+            return null;
+          }
+          return {
+            layer: value as AtlasLayer,
+            checked: box.checked,
+            defaultChecked: box.defaultChecked,
+          };
+        })
+        .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+    // Preserve any layer switches the reader toggled before this
+    // `client:visible` island mounted; only sync checkboxes from the
+    // URL when the reader has not touched them yet.
+    const resolved = resolveInitialAtlasLayers(
+      typeof location === "undefined" ? "" : location.search,
+      readSwitches(),
+    );
+    if (resolved.shouldSyncCheckboxes) {
+      const wanted = new Set(resolved.layers);
       for (const box of switches) {
-        if (!box.checked) continue;
-        const value = box.getAttribute("data-atlas-layer");
-        if (
-          value === "associated" ||
-          value === "venues" ||
-          value === "movements" ||
-          value === "variations"
-        ) {
-          next.push(value);
+        const value = box.getAttribute("data-atlas-layer") as AtlasLayer | null;
+        if (value) {
+          const wantChecked = wanted.has(value);
+          if (box.checked !== wantChecked) box.checked = wantChecked;
         }
       }
+    }
+    setLayers(resolved.layers);
+    document.dispatchEvent(
+      new CustomEvent("atlas:layers-changed", {
+        detail: { layers: resolved.layers },
+      }),
+    );
+
+    const onChange = () => {
+      const next = readSwitches()
+        .filter((entry) => entry.checked)
+        .map((entry) => entry.layer);
       setLayers(next);
+      document.dispatchEvent(
+        new CustomEvent("atlas:layers-changed", {
+          detail: { layers: next },
+        }),
+      );
     };
 
     for (const box of switches) box.addEventListener("change", onChange);
@@ -1287,6 +1348,14 @@ export default function AtlasMapIsland({
     const onPlace = (event: Event) => {
       const detail = (event as CustomEvent<{ placeId: string | null }>).detail;
       setSelectedPlaceId(detail?.placeId ?? null);
+      setFocusedDishSlug(null);
+      setSelectedConnectionId(null);
+      setSelectedEdgeId(null);
+      setSelectedBeatId(null);
+    };
+    const onVariation = () => {
+      setSelectedPlaceId(null);
+      setFocusedDishSlug(null);
       setSelectedConnectionId(null);
       setSelectedEdgeId(null);
       setSelectedBeatId(null);
@@ -1295,12 +1364,15 @@ export default function AtlasMapIsland({
       const detail = (event as CustomEvent<{ movementId: string | null }>)
         .detail;
       setSelectedConnectionId(detail?.movementId ?? null);
+      setSelectedPlaceId(null);
+      setFocusedDishSlug(null);
       setSelectedEdgeId(null);
       setSelectedBeatId(null);
     };
     const onEdge = (event: Event) => {
       const detail = (event as CustomEvent<{ edgeId: string | null }>).detail;
       setSelectedEdgeId(detail?.edgeId ?? null);
+      setSelectedPlaceId(null);
       setSelectedConnectionId(null);
     };
     const onBeat = (event: Event) => {
@@ -1308,12 +1380,16 @@ export default function AtlasMapIsland({
         event as CustomEvent<{ beatId: string | null; dishSlug?: string }>
       ).detail;
       setSelectedBeatId(detail?.beatId ?? null);
+      setSelectedPlaceId(null);
+      setSelectedConnectionId(null);
+      setSelectedEdgeId(null);
       if (detail?.dishSlug) setFocusedDishSlug(detail.dishSlug);
     };
 
     document.addEventListener("atlas:era-changed", onEra);
     document.addEventListener("atlas:journey-selected", onJourney);
     document.addEventListener("atlas:place-selected", onPlace);
+    document.addEventListener("atlas:variation-selected", onVariation);
     document.addEventListener("atlas:connection-selected", onConnection);
     document.addEventListener("atlas:journey-edge-selected", onEdge);
     document.addEventListener("atlas:journey-beat-selected", onBeat);
@@ -1322,6 +1398,7 @@ export default function AtlasMapIsland({
       document.removeEventListener("atlas:era-changed", onEra);
       document.removeEventListener("atlas:journey-selected", onJourney);
       document.removeEventListener("atlas:place-selected", onPlace);
+      document.removeEventListener("atlas:variation-selected", onVariation);
       document.removeEventListener("atlas:connection-selected", onConnection);
       document.removeEventListener("atlas:journey-edge-selected", onEdge);
       document.removeEventListener("atlas:journey-beat-selected", onBeat);
@@ -1414,7 +1491,8 @@ export default function AtlasMapIsland({
         typeof from.lat !== "number" ||
         typeof from.lng !== "number" ||
         typeof to.lat !== "number" ||
-        typeof to.lng !== "number"
+        typeof to.lng !== "number" ||
+        isSamePlaceEdge(from, to)
       ) {
         continue;
       }
@@ -1483,12 +1561,22 @@ export default function AtlasMapIsland({
         diffusionGraph,
         activeEra,
       );
-      for (const beat of journey?.beats ?? []) {
-        if (!beat.plotted || beat.lat === null || beat.lng === null) continue;
-        if (!beat.inActiveEra) continue;
+      const activeBeats = (journey?.beats ?? []).filter(
+        (beat) =>
+          beat.plotted &&
+          beat.inActiveEra &&
+          beat.lat !== null &&
+          beat.lng !== null,
+      );
+      const spreadPositions = spreadOverlappingBeatPositions(activeBeats);
+      for (const beat of activeBeats) {
+        const coords = spreadPositions.get(beat.id) ?? [
+          beat.lng as number,
+          beat.lat as number,
+        ];
         beatFeatures.push({
           type: "Feature",
-          geometry: { type: "Point", coordinates: [beat.lng, beat.lat] },
+          geometry: { type: "Point", coordinates: coords },
           properties: {
             beatId: beat.id,
             dishSlug: focusedDishSlug,

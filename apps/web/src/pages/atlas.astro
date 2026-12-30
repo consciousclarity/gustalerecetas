@@ -4,63 +4,10 @@ import AtlasLiveFilter from "../components/AtlasLiveFilter";
 import AtlasMapIsland from "../components/AtlasMapIsland";
 import AtlasPlaceCard from "../components/AtlasPlaceCard";
 import AtlasPlacesList from "../components/AtlasPlacesList.astro";
-import diffusionGraphJson from "../data/diffusion-graph.json";
-import type { DiffusionGraph } from "../lib/diffusion-graph";
-/**
- * THE ATLAS — the page of places (docs/design/PAGES.md "## Atlas
- * /atlas").
- *
- * WHAT THIS PAGE IS
- * -----------------
- *
- * The atlas is where the catalogue's dishes are associated with
- * places, what each association rests on, and how the places relate.
- *
- * THE LAYOUT
- * ----------
- *
- * Two columns, stacked on a phone:
- *
- *   LEFT  the filters — "find a place", the three map switches, the
- *         family, the evidence labels — and the KEY, which says what
- *         each mark on the map claims.
- *
- *   RIGHT the map, the place card, and EVERY PLACE listed as text.
- *
- * THE LIST IS SERVER-RENDERED
- * ---------------------------
- *
- * The site's build cannot vary its HTML by a query string: nginx
- * serves `dist/` with `try_files $uri $uri/index.html =404`, and a
- * query string is not part of `$uri`. So the server cannot know which
- * places the reader's map viewport holds, and the server renders
- * EVERY place of the page's set.
- *
- * That is what the map's fallback promises — "Every place is listed
- * below it" — and it is true. It is why a reader without JavaScript
- * and a screen reader reach the same places the map draws.
- *
- * THE FILTERS
- * -----------
- *
- * The filter bar is a plain `GET` form, so submitting it asks the
- * server for the filtered list. The island (`AtlasLiveFilter.tsx`)
- * ADDS the live behaviour — it shows and hides rows already in the
- * document, and it fetches nothing.
- *
- * The three MAP switches live in the map island, because what the map
- * draws is the map's business.
- *
- * THE DATA
- * --------
- *
- * ONE request: `GET /api/atlas/places` — every place, with its
- * centroid, its evidence state and its families. The per-place read
- * would be one request per place.
- */
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import SabiNote from "../components/dish/SabiNote.astro";
 import ErrorBoundary from "../components/ErrorBoundary";
+import diffusionGraphJson from "../data/diffusion-graph.json";
 import Layout from "../layouts/Layout.astro";
 import {
   getAtlasConnections,
@@ -109,6 +56,7 @@ import {
   ATLAS_TITLE,
 } from "../lib/atlasStrings";
 import { buildAbort } from "../lib/buildFailure";
+import type { DiffusionGraph } from "../lib/diffusion-graph";
 import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
 
 import "maplibre-gl/dist/maplibre-gl.css";

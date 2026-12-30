@@ -9,6 +9,7 @@ import {
   beatMatchesEra,
   buildAtlasEraOptions,
   buildDishJourneyView,
+  compareBeatsChronologically,
   connectionsTouchingPlace,
   curvedArcCoordinates,
   ERA_ALL,
@@ -16,8 +17,11 @@ import {
   edgeMatchesEra,
   filterDiffusionForMap,
   formatBeatDate,
+  isSamePlaceEdge,
   journeyPickerOptions,
   journeysForPlace,
+  readAtlasTimeFromQuery,
+  spreadOverlappingBeatPositions,
 } from "./atlasMovements.ts";
 import type { AtlasPlace } from "./atlasPageModel.ts";
 import type { DiffusionGraph } from "./diffusion-graph.ts";
@@ -317,7 +321,100 @@ test("Atlas wires Era Ribbon, curved arcs, chevrons, and Dish Journey strip", ()
   assert.match(map, /atlas-arc-chevron/);
   assert.match(map, /journey-arcs-documented/);
   assert.match(map, /journey-beats-numbers/);
+  assert.match(map, /spreadOverlappingBeatPositions/);
+  assert.match(map, /readAtlasTimeFromQuery/);
+  assert.match(map, /"journey-chevrons"/);
   const card = read("components", "AtlasPlaceCard.tsx");
   assert.match(card, /data-atlas-journey-strip/);
   assert.match(card, /Journeys passing through here/);
+  assert.match(card, /Recorded movements \(/);
+  assert.match(card, /readAtlasTimeFromQuery/);
+  const ribbon = read("components", "AtlasEraRibbon.tsx");
+  assert.match(ribbon, /atlas:journey-beat-selected/);
+  assert.match(ribbon, /atlas:place-selected/);
+  assert.match(ribbon, /location\.hash/);
+  const filter = read("components", "AtlasLiveFilter.tsx");
+  assert.match(filter, /currentSp\.get\("era"\)/);
+  assert.match(filter, /currentSp\.get\("journey"\)/);
+  assert.match(filter, /location\.hash/);
+});
+
+test("chronological ordering puts earlier years first on real bouillabaisse and laksa data", () => {
+  const realGraph = JSON.parse(
+    read("data", "diffusion-graph.json"),
+  ) as DiffusionGraph;
+
+  for (const slug of ["bouillabaisse", "laksa"]) {
+    const view = buildDishJourneyView(slug, realGraph, ERA_ALL);
+    assert.ok(view, `${slug} should exist in diffusion-graph.json`);
+    const datedYears = view.beats
+      .map((b) => realGraph.beats.find((raw) => raw.id === b.id)?.year ?? null)
+      .filter((y): y is number => typeof y === "number");
+    for (let i = 1; i < datedYears.length; i += 1) {
+      assert.ok(
+        datedYears[i - 1] <= datedYears[i],
+        `${slug}: expected ${datedYears[i - 1]} <= ${datedYears[i]}`,
+      );
+    }
+  }
+
+  // Undated beats always sort after dated beats.
+  assert.ok(
+    compareBeatsChronologically(SAMPLE_GRAPH.beats[0], SAMPLE_GRAPH.beats[2]) <
+      0,
+  );
+  assert.ok(
+    compareBeatsChronologically(SAMPLE_GRAPH.beats[2], SAMPLE_GRAPH.beats[0]) >
+      0,
+  );
+});
+
+test("spreadOverlappingBeatPositions separates co-located beats into distinct coordinates", () => {
+  const coLocated = [
+    { id: "m1", lat: 43.2965, lng: 5.3698 },
+    { id: "m2", lat: 43.2965, lng: 5.3698 },
+    { id: "m3", lat: 43.2965, lng: 5.3698 },
+    { id: "solo", lat: 1.35, lng: 103.82 },
+  ];
+  const spread = spreadOverlappingBeatPositions(coLocated);
+  assert.equal(spread.size, 4);
+  // Solo beat keeps its exact coordinate.
+  assert.deepEqual(spread.get("solo"), [103.82, 1.35]);
+  // All three co-located beats get distinct positions.
+  const keys = new Set(
+    ["m1", "m2", "m3"].map((id) =>
+      spread
+        .get(id)
+        ?.map((n) => n.toFixed(4))
+        .join(","),
+    ),
+  );
+  assert.equal(keys.size, 3);
+});
+
+test("same-place movements return null bearing and are flagged as samePlace", () => {
+  const zeroCoords = curvedArcCoordinates([5.37, 43.3], [5.37, 43.3]);
+  assert.equal(arcMidpointAndBearing(zeroCoords), null);
+  assert.equal(
+    isSamePlaceEdge(SAMPLE_GRAPH.beats[0], SAMPLE_GRAPH.beats[0]),
+    true,
+  );
+  assert.equal(
+    isSamePlaceEdge(SAMPLE_GRAPH.beats[0], SAMPLE_GRAPH.beats[1]),
+    false,
+  );
+});
+
+test("readAtlasTimeFromQuery validates era and journey params from shared URLs", () => {
+  const valid = readAtlasTimeFromQuery(
+    "?era=1850-1950&journey=laksa",
+    SAMPLE_GRAPH,
+  );
+  assert.deepEqual(valid, { eraId: "1850-1950", dishSlug: "laksa" });
+
+  const invalid = readAtlasTimeFromQuery(
+    "?era=bogus&journey=unknown-dish",
+    SAMPLE_GRAPH,
+  );
+  assert.deepEqual(invalid, { eraId: ERA_ALL, dishSlug: null });
 });

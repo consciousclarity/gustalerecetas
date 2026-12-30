@@ -4,6 +4,7 @@ import {
   buildAtlasEraOptions,
   ERA_ALL,
   journeyPickerOptions,
+  readAtlasTimeFromQuery,
 } from "../lib/atlasMovements";
 import type { DiffusionGraph } from "../lib/diffusion-graph";
 
@@ -24,41 +25,44 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
   const journeys = useMemo(() => journeyPickerOptions(graph), [graph]);
   const urlReady = useRef(false);
 
-  const [eraId, setEraId] = useState<string>(() => {
-    if (typeof location === "undefined") return ERA_ALL;
-    const param = new URLSearchParams(location.search).get("era");
-    if (param && eras.some((e) => e.id === param)) return param;
-    return ERA_ALL;
-  });
-
-  const [dishSlug, setDishSlug] = useState<string | null>(() => {
-    if (typeof location === "undefined") return null;
-    const param = new URLSearchParams(location.search).get("journey");
-    if (param && journeys.some((j) => j.slug === param)) return param;
-    return null;
-  });
+  const [eraId, setEraId] = useState<string>(ERA_ALL);
+  const [dishSlug, setDishSlug] = useState<string | null>(null);
 
   useEffect(() => {
+    const fromUrl = readAtlasTimeFromQuery(location.search, graph);
     urlReady.current = true;
-    document.dispatchEvent(
-      new CustomEvent("atlas:era-changed", { detail: { eraId } }),
-    );
-    if (dishSlug) {
-      document.dispatchEvent(
-        new CustomEvent("atlas:journey-selected", { detail: { dishSlug } }),
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (fromUrl.eraId !== ERA_ALL) setEraId(fromUrl.eraId);
+    if (fromUrl.dishSlug !== null) setDishSlug(fromUrl.dishSlug);
+  }, [graph]);
 
   useEffect(() => {
     const onJourneySelected = (event: Event) => {
       const detail = (event as CustomEvent<{ dishSlug: string | null }>).detail;
       setDishSlug(detail?.dishSlug ?? null);
     };
+    const onBeatSelected = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ beatId: string | null; dishSlug?: string }>
+      ).detail;
+      if (detail?.dishSlug) setDishSlug(detail.dishSlug);
+    };
+    const onClearFocus = () => {
+      setDishSlug(null);
+    };
     document.addEventListener("atlas:journey-selected", onJourneySelected);
+    document.addEventListener("atlas:journey-beat-selected", onBeatSelected);
+    document.addEventListener("atlas:place-selected", onClearFocus);
+    document.addEventListener("atlas:variation-selected", onClearFocus);
+    document.addEventListener("atlas:connection-selected", onClearFocus);
     return () => {
       document.removeEventListener("atlas:journey-selected", onJourneySelected);
+      document.removeEventListener(
+        "atlas:journey-beat-selected",
+        onBeatSelected,
+      );
+      document.removeEventListener("atlas:place-selected", onClearFocus);
+      document.removeEventListener("atlas:variation-selected", onClearFocus);
+      document.removeEventListener("atlas:connection-selected", onClearFocus);
     };
   }, []);
 
@@ -76,8 +80,11 @@ export default function AtlasEraRibbon({ graph }: AtlasEraRibbonProps) {
       sp.delete("journey");
     }
     const qs = sp.toString();
-    const url = qs ? `${location.pathname}?${qs}` : location.pathname;
-    history.replaceState(null, "", url);
+    const nextUrl = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl !== currentUrl) {
+      history.replaceState(null, "", nextUrl);
+    }
   }, [eraId, dishSlug]);
 
   const selectEra = (nextEra: string) => {

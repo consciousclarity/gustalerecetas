@@ -778,6 +778,38 @@
   overflow-wrap: anywhere;
 }
 
+.atlas-journey__edges {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.atlas-journey__edge-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-family: var(--body);
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.atlas-journey__edge-btn:hover,
+.atlas-journey__edge-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--card);
+}
+
 .atlas-card__empty {
   margin: var(--space-3) 0 0;
   font-size: var(--fs-small);
@@ -963,15 +995,36 @@
    list is the record. Each row is a 44 px target at least.
 */
 .atlas-place {
+  border-block-end: 1px solid var(--line);
+}
+
+.atlas-place__button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: var(--space-3);
   align-items: center;
+  width: 100%;
   min-height: 44px;
   padding-block: var(--space-2);
-  border-block-end: 1px solid var(--line);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  background: transparent;
+  font-family: var(--body);
   font-size: var(--fs-small);
   color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.atlas-place__button:hover,
+.atlas-place__button:focus-visible {
+  background: var(--card);
+}
+
+.atlas-place__button.is-selected {
+  border-inline-start-color: var(--accent);
+  background: var(--card);
 }
 
 .atlas-place__name {
@@ -1043,7 +1096,7 @@
     gap: var(--space-6);
   }
 
-  .atlas-place {
+  .atlas-place__button {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: var(--space-1);
   }
@@ -1071,7 +1124,7 @@
     padding-block: var(--space-6) var(--space-7);
   }
 
-  .atlas-place {
+  .atlas-place__button {
     grid-template-columns: minmax(0, 1fr);
   }
 
