@@ -177,39 +177,10 @@
 
 /* On the small target the dot is smaller too, so the dot does not
    fill the whole target and hide its neighbours. */
-.field-guide-anatomy__markers[data-interactive="true"][style*="24px"]
-  .field-guide-marker__number {
+.field-guide-anatomy__markers[style*="24px"] .field-guide-marker__number {
   width: 20px;
   height: 20px;
   font-size: var(--fs-meta);
-}
-
-/* THE ILLUSTRATION MARKER.
- *
- * When the drawing is too small for the markers to be compliant touch
- * targets, they are drawn but NOT as buttons: they show where the
- * part is, and the legend beside the drawing is what a reader
- * operates.
- *
- * So this one is a plain indicator -- no cursor, no hover, no focus
- * ring, because it is not a control. It is smaller than the target
- * because it is not a target: it is a label on the drawing. */
-.field-guide-marker--static {
-  width: auto;
-  height: auto;
-  cursor: default;
-  pointer-events: none;
-}
-
-.field-guide-marker--static .field-guide-marker__number {
-  width: 22px;
-  height: 22px;
-  font-size: var(--fs-meta);
-  background: var(--ink);
-  color: var(--bg);
-  box-shadow:
-    0 0 0 2px var(--bg),
-    0 1px 3px rgba(33, 28, 22, 0.35);
 }
 
 /* THE SELECTED MARKER.

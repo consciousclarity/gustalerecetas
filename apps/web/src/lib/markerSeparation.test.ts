@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  MARKER_CLEAR_SPACE_PX,
   MARKER_MAX_PUSH_PX,
   MARKER_TARGET_MIN_PX,
   MARKER_TARGET_PX,
@@ -136,66 +135,6 @@ describe("separateMarkers", () => {
     assert.equal(points[1].x, 110);
   });
 
-  it("separates the real Chongqing markers at a phone's width", () => {
-    // The real positions from the live API, and the drawing's size on
-    // a 320px screen.
-    //
-    // The drawing is 1600x1000 -- NOT square -- and it is placed in
-    // the page's 288px-wide column. So it is 288 x 180 on the screen,
-    // and the y-positions scale by a DIFFERENT factor from the
-    // x-positions. Getting that wrong makes the markers look far
-    // closer together than they are, and it is the reason this test
-    // has its own geometry rather than reusing the component's.
-    const drawW = 288;
-    const drawH = 180;
-    const parts = [
-      { id: "1", xPct: 19.81, yPct: 41 },
-      { id: "2", xPct: 29.25, yPct: 33 },
-      { id: "3", xPct: 35, yPct: 51 },
-      { id: "4", xPct: 40.75, yPct: 57.6 },
-      { id: "5", xPct: 20.7, yPct: 65.16 },
-      { id: "6", xPct: 48.2, yPct: 72 },
-      { id: "7", xPct: 81.25, yPct: 15.6 },
-      { id: "8", xPct: 85.88, yPct: 65.8 },
-    ];
-    const points = parts.map((p) => ({
-      id: p.id,
-      x: (p.xPct / 100) * drawW,
-      y: (p.yPct / 100) * drawH,
-    }));
-
-    // THE GEOMETRY SAYS NO.
-    //
-    // On a phone the drawing is 288x180, and eight markers cannot each
-    // have 24px of clear space: the tightest cluster needs 48px
-    // between centres and the drawing only offers 47.5px even after
-    // every marker has been pushed as far as the allowance allows.
-    //
-    // That is arithmetic, not a bug, and no amount of pushing fixes
-    // it. So the plan says the markers are an ILLUSTRATION there, and
-    // the legend beside the drawing carries the interaction. The
-    // reader still gets every part, named and numbered.
-    const plan = planMarkers(points);
-    assert.equal(
-      plan.interactive,
-      false,
-      "the markers must not be interactive on a phone: the drawing is too small for compliant targets",
-    );
-
-    // The separation still happens, so the indicators do not sit on
-    // top of each other -- they just cannot reach the clear space.
-    const out = separateMarkers(points, MARKER_TARGET_MIN_PX);
-    for (let i = 0; i < out.length; i += 1) {
-      for (let j = i + 1; j < out.length; j += 1) {
-        const distance = Math.hypot(out[j].x - out[i].x, out[j].y - out[i].y);
-        assert.ok(
-          distance > 0,
-          `markers ${out[i].id} and ${out[j].id} are on top of each other`,
-        );
-      }
-    }
-  });
-
   it("separates the real Chongqing markers at a desktop's width", () => {
     // On a wide screen the target is 44px and the drawing is 720px
     // wide, so the markers are comfortably far apart and nothing needs
@@ -218,7 +157,7 @@ describe("separateMarkers", () => {
       y: (p.yPct / 100) * drawH,
     }));
 
-    const need = MARKER_TARGET_PX + MARKER_CLEAR_SPACE_PX;
+    const need = MARKER_TARGET_PX;
     const out = separateMarkers(points, need);
     for (let i = 0; i < out.length; i += 1) {
       for (let j = i + 1; j < out.length; j += 1) {
@@ -252,19 +191,24 @@ describe("planMarkers", () => {
       y: (p.yPct / 100) * drawH,
     }));
 
-  it("makes the markers interactive at the house target on a desktop", () => {
+  it("uses the house target on a desktop", () => {
     const plan = planMarkers(at(720, 450));
-    assert.equal(plan.interactive, true);
     assert.equal(plan.target, MARKER_TARGET_PX);
   });
 
-  it("makes the markers an illustration on a phone", () => {
-    // The drawing is 280x176 on a 320px screen, and eight markers
-    // cannot all be separated at any compliant size within the
-    // allowance. So they are indicators and the legend carries the
-    // interaction.
-    const plan = planMarkers(at(280, 176));
-    assert.equal(plan.interactive, false);
+  it("uses the minimum target on a phone", () => {
+    // 24px targets that do not overlap meet SC 2.5.8 by their size.
+    assert.equal(planMarkers(at(280, 176)).target, MARKER_TARGET_MIN_PX);
+  });
+
+  it("keeps the house target for a pair that only needs a small push", () => {
+    // Sabich on a 572px drawing: the closest two parts are 37px apart.
+    // 3.5px each makes room for two 44px targets.
+    const pair = [
+      { id: "5", x: 100, y: 100 },
+      { id: "6", x: 137, y: 100 },
+    ];
+    assert.equal(planMarkers(pair).target, MARKER_TARGET_PX);
   });
 
   it("never goes below the WCAG minimum", () => {
@@ -278,12 +222,6 @@ describe("planMarkers", () => {
   });
 
   it("decides on the geometry, not on the width alone", () => {
-    // Two drawings of the SAME width, with different spacing.
-    //
-    // The roomy pair is already further apart than the house target,
-    // so it keeps the 44px target with nothing moved. The crowded
-    // pair needs more than the allowance allows, so the markers stop
-    // being interactive.
     const roomy = [
       { id: "a", x: 0, y: 0 },
       { id: "b", x: 200, y: 0 },
@@ -292,13 +230,12 @@ describe("planMarkers", () => {
       { id: "a", x: 0, y: 0 },
       { id: "b", x: 5, y: 0 },
     ];
-    assert.equal(planMarkers(roomy).interactive, true);
     assert.equal(planMarkers(roomy).target, MARKER_TARGET_PX);
-    assert.equal(planMarkers(crowded).interactive, false);
+    assert.equal(planMarkers(crowded).target, MARKER_TARGET_MIN_PX);
   });
 
-  it("makes a single marker interactive", () => {
+  it("gives a single marker the house target", () => {
     const plan = planMarkers([{ id: "a", x: 1, y: 1 }]);
-    assert.equal(plan.interactive, true);
+    assert.equal(plan.target, MARKER_TARGET_PX);
   });
 });
