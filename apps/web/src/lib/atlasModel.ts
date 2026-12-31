@@ -236,6 +236,16 @@ function recordOf(beat: DiffusionBeat): AtlasRecord {
   };
 }
 
+/** The years in order, a record without one last. */
+function byYear(a: DiffusionBeat, b: DiffusionBeat): number {
+  if (a.year !== b.year) {
+    if (a.year === null) return 1;
+    if (b.year === null) return -1;
+    return a.year - b.year;
+  }
+  return a.seq - b.seq;
+}
+
 /** A place's dishes, each once: one may stand under two relationships. */
 function dishesOnce(groups: PlaceResponse["groups"]): PlaceDish[] {
   const once = new Map<string, PlaceDish>();
@@ -400,7 +410,7 @@ export function buildAtlasModel(input: AtlasInput): AtlasModel {
         name: capitalised(node.name),
         records: input.graph.beats
           .filter((beat) => beat.dish === node.slug)
-          .sort((a, b) => a.seq - b.seq)
+          .sort(byYear)
           .map(recordOf),
       }))
       .filter((j) => j.records.some((r) => r.point !== null))

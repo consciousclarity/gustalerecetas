@@ -152,6 +152,7 @@ function start() {
         height / view.k,
       ].join(" "),
     );
+    map.style.setProperty("--atlas-px", String(1 / view.k));
     if (settled) drawMarks();
     else for (const [mark, point] of markPoints) placeMark(mark, point);
   }
@@ -344,6 +345,21 @@ function start() {
     }
   }
 
+  /** The keyboard reaches a country the zoom or the panel hides. */
+  function bringIntoView(country: BrowserCountry) {
+    const shown = frame();
+    const [x, y] = onScreen(country.point, view, shown);
+    const free = shown.width - shown.covered;
+    if (x > 20 && x < free - 20 && y > 20 && y < shown.height - 20) return;
+    cancelAnimationFrame(animation);
+    view = {
+      k: view.k,
+      x: country.point[0] + shown.covered / 2 / view.k,
+      y: country.point[1],
+    };
+    paint(true);
+  }
+
   function showTip(country: BrowserCountry) {
     const count = dishesOf(country).length;
     if (narrow.matches || mode !== "place" || dragged || count === 0) return;
@@ -505,6 +521,14 @@ function start() {
 
   // ─── The search ───────────────────────────────────────────────────────
 
+  /** The chosen type of dish stays, unless it would hide what was found. */
+  function openFound(country: BrowserCountry, dish?: string) {
+    if (dish ? !wanted(dish) : dishesOf(country).length === 0) {
+      family.value = "";
+    }
+    pick(country, dish);
+  }
+
   function closeResults() {
     results.hidden = true;
     search.setAttribute("aria-expanded", "false");
@@ -524,6 +548,7 @@ function start() {
       open: () => void;
     }[] = [];
     for (const country of data.countries) {
+      const count = dishesOf(country).length || country.dishes.length;
       const ranks = [country.name, country.localName ?? ""]
         .map((name) => matchRank(name, text))
         .filter((rank) => rank !== null);
@@ -531,8 +556,8 @@ function start() {
         found.push({
           rank: Math.min(...ranks),
           name: country.name,
-          note: dishCountText(country.dishes.length),
-          open: () => pick(country),
+          note: dishCountText(count),
+          open: () => openFound(country),
         });
       }
       const regions = new Map(
@@ -545,7 +570,7 @@ function start() {
             rank,
             name: region.name,
             note: `region, ${country.name}`,
-            open: () => pick(country),
+            open: () => openFound(country),
           });
         }
       }
@@ -565,7 +590,7 @@ function start() {
             .slice(0, 2)
             .map((c) => c.name)
             .join(", ") + (homes.length > 2 ? " and more" : ""),
-        open: () => pick(first, slug),
+        open: () => openFound(first, slug),
       });
     }
     found.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, "en"));
@@ -577,8 +602,6 @@ function start() {
         ]);
         button.type = "button";
         button.addEventListener("click", () => {
-          // A dish of another type would stay hidden behind the filter.
-          family.value = "";
           search.value = item.name;
           clear.hidden = false;
           closeResults();
@@ -776,7 +799,10 @@ function start() {
     node.addEventListener("dragstart", (event) => event.preventDefault());
     node.addEventListener("pointerenter", () => showTip(country));
     node.addEventListener("pointerleave", hideTip);
-    node.addEventListener("focus", () => showTip(country));
+    node.addEventListener("focus", () => {
+      if (node.matches(":focus-visible")) bringIntoView(country);
+      showTip(country);
+    });
     node.addEventListener("blur", hideTip);
   }
 

@@ -179,6 +179,22 @@ test("a dish without a located record cannot be chosen", () => {
   );
 });
 
+test("the records follow the years, and one without a year comes last", () => {
+  const graph = {
+    nodes: [{ slug: "ramen", name: "Ramen" }],
+    beats: [
+      beat({ seq: 1, year: null, title: "Undated" }),
+      beat({ seq: 2, year: 1785, title: "1785" }),
+      beat({ seq: 3, year: 1768, title: "1768" }),
+      beat({ seq: 5, year: 1785, title: "1785, later in the record" }),
+    ],
+  } as unknown as DiffusionGraph;
+  assert.deepEqual(
+    buildAtlasModel(input({ graph })).journeys[0]?.records.map((r) => r.title),
+    ["1768", "1785", "1785, later in the record", "Undated"],
+  );
+});
+
 test("a record keeps its source, and says when it is not Documented", () => {
   const graph = {
     nodes: [{ slug: "ramen", name: "Ramen" }],
