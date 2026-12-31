@@ -1586,6 +1586,14 @@ if ! grep -qE 'skipped cleanly|GUS293_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passe
   fail=1
 fi
 
+step "gus-294 the researched ingredient pages"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-294-ingredient-pages.sql" > /tmp/repro_gus294.log 2>&1 \
+  || { echo "  FAILED: gus-294"; grep -E 'ERROR' /tmp/repro_gus294.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS294_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus294.log; then
+  echo "  FAILED: the gus-294 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
 # this database it changes nothing or only the seed rows, and must prove itself.
 step "gus-275 the families from the own text"

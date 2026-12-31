@@ -195,6 +195,28 @@ box above the similar names: "“‹word›” is not in the atlas yet." with th
 when the server saved it. Finished searches are counted per word, language and day, with nothing about the reader; one
 sentence under the field says so. The admin sees the list at `/admin/wanted`.
 
+## Ingredients `/ingredients`
+Approved by Alejandro, 2026-12-31, from a clickable prototype. A reader looks for an ingredient where it stands in a
+kitchen, not in a list from A to Z.
+
+1. **Head.** H1, one sentence with the count, and the search field. It finds the other names of a researched ingredient
+   too ("pomodoro", "大蒜"). Below it "By shelf" and "A to Z".
+2. **The tiles.** One for each shelf that holds something: a drawing from that shelf, its name, how many. Four in a row,
+   two on a phone. A tile leads to its shelf.
+3. **The shelves.** Ingredients with a drawing are cards: the drawing, the name, one sentence and "Travel map" once it is
+   researched. The others are names beside the cards. Both by name. Each new drawing turns a name into a card.
+
+**No category name and no dish count is shown.** The shelf comes from the category (`lib/ingredientShelves.ts`), so a new
+ingredient finds its place by itself. An ingredient that a cook looks for elsewhere has a line of its own there. What has
+no kitchen shelf stands under "More ingredients", never nowhere.
+
+| The rule | The implementation | Held by |
+| --- | --- | --- |
+| Every category has a shelf | `shelfOf()`, checked against all 380 FoodOn categories of migration 0020 | `ingredientShelves.test.ts` |
+| Every ingredient is on one shelf, and no shelf is empty | `fillShelves()` | `ingredientShelves.test.ts` |
+| The search knows other names, accents and scripts | `searchWords()`, `matchesSearch()` | `ingredientShelves.test.ts` |
+| Every link without JavaScript | The search and "A to Z" appear only when the script runs | the page itself |
+
 ## Ingredient `/ingredients/<slug>`
 Approved by Alejandro, 2026-12-31, from a clickable prototype. Everything but the dishes comes from one researched and
 checked document per ingredient (`ingredient_pages`, contract: `apps/api/src/lib/ingredient-page-schema.ts`).
