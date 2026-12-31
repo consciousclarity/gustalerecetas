@@ -237,8 +237,8 @@
 
 /* On a phone, a card alone in its row has its words beside the drawing. */
 @media (max-width: 899px) {
-  .shelf-card:nth-last-child(2):nth-child(odd),
-  .shelf-card:last-child:nth-child(odd) {
+  .shelf-card:nth-last-child(2):nth-child(odd):not([hidden]),
+  .shelf-card:last-child:nth-child(odd):not([hidden]) {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
