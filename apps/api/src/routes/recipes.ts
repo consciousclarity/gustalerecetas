@@ -55,12 +55,18 @@ import { sql } from "drizzle-orm";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
+import { notArchivalScanSql } from "../lib/provenance-columns.js";
 import {
+  difficultyFromInt,
   readRecipeIngredients,
   readRecipeKitchenTested,
+  readRecipeLayout,
   readRecipeSentences,
   readRecipeSources,
+  readRecipeSubstitutes,
+  shapeDishCover,
 } from "../lib/recipes/detail.js";
+import { readKitchenTested } from "../lib/recipes/kitchenTested.js";
 
 // ── The query schemas ────────────────────────────────────────────────────
 
@@ -103,15 +109,25 @@ interface RecipeListRow {
   dish_id: string;
   dish_slug: string;
   dish_name: string;
+  family_slug: string | null;
+  family_name: string | null;
   content_type: string;
   servings: number | null;
   prep_minutes: number | null;
   cook_minutes: number | null;
+  difficulty: number | null;
+  layout_total_min: number | null;
+  kitchen_tested: unknown;
   confidence: string | null;
   // A timestamptz comes back as a string OR a Date, depending on the
   // driver's parser -- so it is typed as `string | Date` and normalised
   // by `isoOrNull`, exactly as the dish list does for `updated_at`.
   published_at: string | Date | null;
+  cover_storage_key: string | null;
+  cover_variants: Record<string, string> | null;
+  cover_alt_text: string | null;
+  cover_width: number | null;
+  cover_height: number | null;
 }
 
 /**
@@ -127,9 +143,9 @@ function isoOrNull(value: string | Date | null): string | null {
   return value.toISOString();
 }
 
-// The LIST query. It reads the VIEW, and it selects the dish's name and
-// slug alongside the recipe's, because every card in the feed shows
-// which dish the recipe belongs to.
+// The LIST query. It reads the VIEW, and it selects the dish's name,
+// slug, primary listed family, and cover alongside the recipe's scalar
+// and D4 summary metadata, so the /recipes grid needs no N+1 queries.
 const LIST_COLUMNS = sql`
   p.id,
   p.slug,
@@ -137,13 +153,63 @@ const LIST_COLUMNS = sql`
   p.dish_id,
   d.slug AS dish_slug,
   d.canonical_name AS dish_name,
+  fam.slug AS family_slug,
+  fam.name AS family_name,
   p.content_type,
   p.servings,
   p.prep_minutes,
   p.cook_minutes,
+  r.difficulty,
+  CASE
+    WHEN (r.recipe_layout ->> 'total_min') ~ '^[0-9]+$'
+      THEN (r.recipe_layout ->> 'total_min')::int
+    ELSE NULL
+  END AS layout_total_min,
+  r.recipe_layout -> 'kitchen_tested' AS kitchen_tested,
   p.confidence,
-  p.published_at
+  p.published_at,
+  cov.cover_storage_key,
+  cov.cover_variants,
+  cov.cover_alt_text,
+  cov.cover_width,
+  cov.cover_height
 `;
+
+function recipeListJoins(notArchival: SQL): SQL {
+  return sql`
+    JOIN public.recipes r ON r.id = p.id
+    JOIN public.dishes d ON d.id = p.dish_id
+    LEFT JOIN LATERAL (
+      SELECT f.slug, f.name
+        FROM public.dish_dish_families df
+        JOIN public.dish_families f ON f.id = df.value_id
+       WHERE df.dish_id = d.id
+         AND df.status = 'active'
+         AND f.listed
+       ORDER BY df.is_primary DESC, f.slug, f.id
+       LIMIT 1
+    ) fam ON true
+    LEFT JOIN LATERAL (
+      SELECT
+        m.storage_key AS cover_storage_key,
+        m.variants    AS cover_variants,
+        m.alt_text    AS cover_alt_text,
+        m.width       AS cover_width,
+        m.height      AS cover_height
+      FROM public.media_attachments ma
+      JOIN public.media m ON m.id = ma.media_id
+      WHERE ma.target_type = 'dish'
+        AND ma.target_id = d.id
+        AND ma.role = 'cover'
+        AND ${notArchival}
+      ORDER BY
+        (m.storage_key LIKE 'dishes/%')::int DESC,
+        (m.width IS NOT NULL AND m.height IS NOT NULL)::int DESC,
+        ma.id
+      LIMIT 1
+    ) cov ON true
+  `;
+}
 
 /**
  * Shape one row for the response.
@@ -153,6 +219,14 @@ const LIST_COLUMNS = sql`
  * reads for the Atlas, and the same `total`/`hasMore` pair.
  */
 function shapeRecipe(row: RecipeListRow) {
+  const sumMinutes = (row.prep_minutes ?? 0) + (row.cook_minutes ?? 0);
+  const totalMinutes =
+    row.layout_total_min && row.layout_total_min > 0
+      ? row.layout_total_min
+      : sumMinutes > 0
+        ? sumMinutes
+        : null;
+
   return {
     id: row.id,
     slug: row.slug,
@@ -161,6 +235,8 @@ function shapeRecipe(row: RecipeListRow) {
     dish: {
       slug: row.dish_slug,
       name: row.dish_name,
+      familySlug: row.family_slug,
+      familyName: row.family_name,
     },
     contentType: row.content_type as
       | "recipe"
@@ -171,6 +247,10 @@ function shapeRecipe(row: RecipeListRow) {
     servings: row.servings,
     prepMinutes: row.prep_minutes,
     cookMinutes: row.cook_minutes,
+    totalMinutes,
+    difficulty: difficultyFromInt(row.difficulty),
+    kitchenTested: readKitchenTested(row.kitchen_tested),
+    cover: shapeDishCover(row),
     // The COMPUTED confidence. null means "not computed" — the recipe
     // has never been through the publish path.
     confidence: row.confidence as "high" | "medium" | "low" | null,
@@ -225,6 +305,9 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
         ? sql.join(whereFragments, sql` AND `)
         : (whereFragments[0] ?? sql`TRUE`);
 
+    const notArchival = await notArchivalScanSql("m");
+    const joins = recipeListJoins(notArchival);
+
     // Raw SQL, to match the dish list: Drizzle's postgres-js prepared
     // statements do not play well with a scalar subquery in .select().
     // Every value is parameterised through ${}, so there is no
@@ -232,7 +315,7 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
     const rows = (await db.execute(sql`
       SELECT ${LIST_COLUMNS}
         FROM public.recipe_published p
-        JOIN public.dishes d ON d.id = p.dish_id
+        ${joins}
        WHERE ${where}
        ORDER BY p.published_at DESC NULLS LAST, p.title ASC
        LIMIT ${limit}
@@ -313,10 +396,13 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
         ? sql.join(whereFragments, sql` AND `)
         : whereFragments[0]!;
 
+    const notArchival = await notArchivalScanSql("m");
+    const joins = recipeListJoins(notArchival);
+
     const rows = (await db.execute(sql`
       SELECT ${LIST_COLUMNS}
         FROM public.recipe_published p
-        JOIN public.dishes d ON d.id = p.dish_id
+        ${joins}
        WHERE ${where}
        ORDER BY p.published_at DESC NULLS LAST, p.title ASC
        LIMIT ${limit}
@@ -413,27 +499,18 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
     }
     const { slug } = params.data;
 
+    const notArchival = await notArchivalScanSql("m");
+    const joins = recipeListJoins(notArchival);
+
     // The recipe, read through the VIEW. A recipe that is not published
     // is simply not there — the same 404 as a slug that does not exist,
     // so the endpoint does not leak the existence of a draft.
     const recipeRows = (await db.execute(sql`
-      SELECT
-        p.id,
-        p.slug,
-        p.title,
-        p.dish_id,
-        d.slug AS dish_slug,
-        d.canonical_name AS dish_name,
-        p.content_type,
-        p.servings,
-        p.prep_minutes,
-        p.cook_minutes,
-        p.confidence,
-        p.published_at
-      FROM public.recipe_published p
-      JOIN public.dishes d ON d.id = p.dish_id
-      WHERE p.slug = ${slug}
-      LIMIT 1
+      SELECT ${LIST_COLUMNS}
+        FROM public.recipe_published p
+        ${joins}
+       WHERE p.slug = ${slug}
+       LIMIT 1
     `)) as unknown as RecipeListRow[];
 
     if (recipeRows.length === 0) {
@@ -470,21 +547,22 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
 
     const confidenceRow = confidenceRows[0] ?? null;
 
-    // Whether a PERSON has cooked this exact recipe (recipe style v3,
-    // decision D7, 2026-12-16). Gustale builds its recipes from several
-    // sources, so a recipe is published before anyone has cooked it, and
-    // the page says so: "not yet cooked by Gustale, needs review".
-    //
-    // A missing layout, a missing status or anything unexpected reads as
-    // NOT cooked: the label may only ever err towards "needs review".
-    //
-    // The sentences, the ingredients and the sources come from
-    // lib/recipes/detail.ts, which the admin preview reads too.
-    const [kitchenTested, sentences, ingredients, sources] = await Promise.all([
+    // The sentences, ingredients, substitutes, D4 layout, and sources
+    // come from lib/recipes/detail.ts, shared with the admin preview.
+    const [
+      kitchenTested,
+      sentences,
+      ingredients,
+      sources,
+      substitutes,
+      layoutInfo,
+    ] = await Promise.all([
       readRecipeKitchenTested(recipe.id),
       readRecipeSentences(recipe.id),
       readRecipeIngredients(recipe.id),
       readRecipeSources(recipe.id),
+      readRecipeSubstitutes(recipe.id),
+      readRecipeLayout(recipe.id),
     ]);
 
     return {
@@ -492,6 +570,8 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
         ...shapeRecipe(recipe),
         sentences,
         ingredients,
+        substitutes,
+        layout: layoutInfo.layout,
       },
       // The sources behind the recipe's lines, so a reader can check them.
       sources,

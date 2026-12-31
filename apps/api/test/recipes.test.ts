@@ -55,6 +55,11 @@ const SENTENCE_PUBLISHED = "f0000000-0000-0000-0000-000000000004";
 const SENTENCE_DRAFT = "f0000000-0000-0000-0000-000000000005";
 const STATEMENT_PUBLISHED = "f0000000-0000-0000-0000-000000000006";
 const STATEMENT_DRAFT = "f0000000-0000-0000-0000-000000000007";
+const ING_PUBLISHED = "f0000000-0000-0000-0000-000000000008";
+const ING_UNPUBLISHED = "f0000000-0000-0000-0000-000000000009";
+const LINE_PUBLISHED = "f0000000-0000-0000-0000-00000000000a";
+const LINE_UNPUBLISHED = "f0000000-0000-0000-0000-00000000000b";
+const SUBSTITUTE_SOURCE = "f0000000-0000-0000-0000-00000000000c";
 
 async function cleanFixtures() {
   // ONE transaction, because `SET CONSTRAINTS` is a transaction-control
@@ -102,6 +107,14 @@ async function cleanFixtures() {
         sql`, `,
       )})
     `);
+    // After the recipe: its lines and their substitutions go with it.
+    await tx.execute(sql`
+      DELETE FROM public.ingredients
+       WHERE id IN (${sql.join([ING_PUBLISHED, ING_UNPUBLISHED], sql`, `)})
+    `);
+    await tx.execute(sql`
+      DELETE FROM public.sources WHERE id = ${SUBSTITUTE_SOURCE}
+    `);
   });
 }
 
@@ -135,6 +148,29 @@ async function makeFixtures() {
     INSERT INTO public.recipes (id, dish_id, slug, title, status, review_state)
     VALUES (${RECIPE_PUBLISHED}, ${dishId}, 'the-test-published-recipe', 'the test published recipe', 'draft', 'approved'),
            (${RECIPE_DRAFT}, ${dishId}, 'the-test-draft-recipe', 'the test draft recipe', 'draft', 'unreviewed')
+  `);
+
+  // Two ingredients, one of them still a draft, and one substitution of
+  // each status: what is not published must not reach a reader.
+  await db.execute(sql`
+    INSERT INTO public.ingredients (id, slug, canonical_name, short_description, status)
+    VALUES (${ING_PUBLISHED}, 'the-test-published-ingredient', 'the test published ingredient', 'a published description', 'published'),
+           (${ING_UNPUBLISHED}, 'the-test-draft-ingredient', 'the test draft ingredient', 'a draft description', 'draft')
+  `);
+  await db.execute(sql`
+    INSERT INTO public.recipe_ingredients (id, recipe_id, ingredient_id, quantity, unit, position)
+    VALUES (${LINE_PUBLISHED}, ${RECIPE_PUBLISHED}, ${ING_PUBLISHED}, '100', 'g', 1),
+           (${LINE_UNPUBLISHED}, ${RECIPE_PUBLISHED}, ${ING_UNPUBLISHED}, '1', 'g', 2)
+  `);
+  await db.execute(sql`
+    INSERT INTO public.sources (id, title, source_type)
+    VALUES (${SUBSTITUTE_SOURCE}, 'the substitution test source', 'book')
+  `);
+  await db.execute(sql`
+    INSERT INTO public.recipe_ingredient_substitutes
+      (recipe_ingredient_id, substitute_ingredient_id, suitability, change_note, source_id, status)
+    VALUES (${LINE_PUBLISHED}, ${ING_UNPUBLISHED}, 'approximate', 'a published note', ${SUBSTITUTE_SOURCE}, 'published'),
+           (${LINE_UNPUBLISHED}, ${ING_PUBLISHED}, 'not_suitable', 'a draft note', ${SUBSTITUTE_SOURCE}, 'draft')
   `);
 
   await db.execute(sql`
@@ -315,6 +351,34 @@ describe("GET /api/recipes/:slug — one recipe", () => {
       status: "not_cooked",
       cookedOn: null,
     });
+  });
+
+  it("keeps drafts back: substitutions and descriptions of a published recipe", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/recipes/the-test-published-recipe",
+    });
+    const { recipe } = res.json();
+
+    // Publishing a recipe does not publish its draft substitutions.
+    expect(
+      recipe.substitutes.map((s: { changeNote: string }) => s.changeNote),
+    ).toEqual(["a published note"]);
+
+    // The unpublished ingredient is in the list by name -- the recipe needs
+    // it -- but the description its own page withholds is not sent.
+    expect(
+      recipe.ingredients.map(
+        (i: {
+          ingredient: { hasPage: boolean; shortDescription: string | null };
+        }) => [i.ingredient.hasPage, i.ingredient.shortDescription],
+      ),
+    ).toEqual([
+      [true, "a published description"],
+      [false, null],
+    ]);
+    expect(res.body).not.toContain("a draft description");
+    expect(res.body).not.toContain("a draft note");
   });
 
   it("404s for the DRAFT recipe -- it does not exist to a reader", async () => {

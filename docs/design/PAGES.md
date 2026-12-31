@@ -354,7 +354,7 @@ diffusion map's hidden box.
 
 ## Recipes `/recipes` and a recipe page — herb-green theme only here
 **Hub:** H1 "Cook it", lede, Sabi ("I can't cook, I'm a bird. So every recipe says so until a person has made it and
-confirmed it."), filters (dish family, time, "easy to source where I live"), cards with "Not yet cooked by Gustale ·
+confirmed it."), filters (dish family, time, "easy to source where I live", shown once a recipe has a sourcing rating), cards with "Not yet cooked by Gustale ·
 needs review", and a "Have you cooked one?" card.
 **Recipe:** title, one-line description, the review label and "Built from ‹n› sources", serves / prep / cooking. A
 sticky ingredient list with a servings stepper and each ingredient's **sourcing rating for the reader's country**

@@ -119,6 +119,9 @@ describe("the admin's recipes", () => {
       slug: "the-admin-recipes-rice",
       name: "the admin recipes rice",
       hasPage: false,
+      // A draft ingredient: its description stays with its draft page.
+      shortDescription: null,
+      categoryName: null,
     });
     expect(recipe.sentences.map((s: { text: string }) => s.text)).toEqual([
       "uno",

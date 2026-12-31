@@ -3,9 +3,10 @@
  * THE RECIPES HUB — `/recipes` (WP-V4 Step 6, docs/design/PAGES.md).
  *
  * Herb-green theme (`theme="recipes"`), H1 "Cook it", Sabi's guide line,
- * filters (dish family, time, easy to source), cards carrying the honest
- * review label, honest empty state (`noindex={empty}`), and the
- * "Have you cooked one?" contribution card.
+ * filters (search, dish family, time, difficulty, easy to source), cards
+ * carrying a quiet dish photo when available and the honest review label,
+ * balanced empty state (`noindex={empty}`), and the "Have you cooked one?"
+ * contribution card.
  */
 import "../../styles/recipes.css";
 import SabiNote from "../../components/dish/SabiNote.astro";
@@ -75,11 +76,17 @@ const hubRecipes: HubRecipeItem[] = recipes.map((r) => ({
   dish: {
     slug: r.dish.slug,
     name: r.dish.name,
+    familySlug: r.dish.familySlug ?? null,
+    familyName: r.dish.familyName ?? null,
   },
   contentType: r.contentType,
   servings: r.servings,
   prepMinutes: r.prepMinutes,
   cookMinutes: r.cookMinutes,
+  totalMinutes: r.totalMinutes ?? null,
+  difficulty: r.difficulty ?? null,
+  kitchenTested: r.kitchenTested,
+  cover: r.cover ?? null,
   confidence: r.confidence,
 }));
 
@@ -114,28 +121,42 @@ const seoDescription = empty
       </header>
 
       {empty ? (
-        <section class="rc-empty" role="status" aria-labelledby="rc-empty-title">
-          <h2 id="rc-empty-title" class="rc-empty__title">
-            {feedFailed ? RECIPES_EMPTY_FAILED_TITLE : RECIPES_EMPTY_TITLE}
-          </h2>
-          <p class="rc-empty__body">
-            {feedFailed ? RECIPES_EMPTY_FAILED_BODY : RECIPES_EMPTY_BODY}
-          </p>
-          <a href="/dishes" class="rc-empty__link">Browse the dishes →</a>
-        </section>
-      ) : (
-        <RecipesHubFiltersIsland recipes={hubRecipes} client:load />
-      )}
+        <div class="rc-empty-grid">
+          <section class="rc-empty" role="status" aria-labelledby="rc-empty-title">
+            <h2 id="rc-empty-title" class="rc-empty__title">
+              {feedFailed ? RECIPES_EMPTY_FAILED_TITLE : RECIPES_EMPTY_TITLE}
+            </h2>
+            <p class="rc-empty__body">
+              {feedFailed ? RECIPES_EMPTY_FAILED_BODY : RECIPES_EMPTY_BODY}
+            </p>
+            <a href="/dishes" class="rc-empty__link">Browse the dishes →</a>
+          </section>
 
-      <aside class="rc-contribute" aria-labelledby="rc-cooked-one">
-        <h2 id="rc-cooked-one" class="rc-contribute__title">
-          {RECIPES_HAVE_YOU_COOKED_TITLE}
-        </h2>
-        <p class="rc-contribute__body">{RECIPES_HAVE_YOU_COOKED_BODY}</p>
-        <a href="/contribute" class="rc-contribute__cta">
-          {RECIPES_HAVE_YOU_COOKED_CTA}
-        </a>
-      </aside>
+          <aside class="rc-contribute" aria-labelledby="rc-cooked-one">
+            <h2 id="rc-cooked-one" class="rc-contribute__title">
+              {RECIPES_HAVE_YOU_COOKED_TITLE}
+            </h2>
+            <p class="rc-contribute__body">{RECIPES_HAVE_YOU_COOKED_BODY}</p>
+            <a href="/contribute" class="rc-contribute__cta">
+              {RECIPES_HAVE_YOU_COOKED_CTA}
+            </a>
+          </aside>
+        </div>
+      ) : (
+        <>
+          <RecipesHubFiltersIsland recipes={hubRecipes} client:load />
+
+          <aside class="rc-contribute" aria-labelledby="rc-cooked-one">
+            <h2 id="rc-cooked-one" class="rc-contribute__title">
+              {RECIPES_HAVE_YOU_COOKED_TITLE}
+            </h2>
+            <p class="rc-contribute__body">{RECIPES_HAVE_YOU_COOKED_BODY}</p>
+            <a href="/contribute" class="rc-contribute__cta">
+              {RECIPES_HAVE_YOU_COOKED_CTA}
+            </a>
+          </aside>
+        </>
+      )}
     </div>
   </div>
 </Layout>

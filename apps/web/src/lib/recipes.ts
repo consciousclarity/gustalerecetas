@@ -56,6 +56,72 @@ export type RecipeContentType =
 /** The confidence level the DATABASE computed. Never set by the API. */
 export type RecipeConfidenceLevel = "high" | "medium" | "low";
 
+export type RecipeDifficulty = "simple" | "moderate" | "demanding";
+
+export interface RecipeCover {
+  publicUrl: string;
+  variantsUrls: Record<string, string>;
+  width: number | null;
+  height: number | null;
+  altText: string | null;
+}
+
+export interface RecipeTimelineSegment {
+  key: string;
+  minutes: number;
+  mode: "active" | "waiting";
+  label: string | null;
+}
+
+export interface RecipeLayoutStep {
+  key: string;
+  position: number | null;
+  section: string | null;
+  keyMoment: boolean;
+  cueMissing: boolean;
+  timeMin: number | null;
+  timeMax: number | null;
+  dispute: string | null;
+  cue: Record<string, string | null>;
+}
+
+export interface RecipeLayoutEquipment {
+  key: string;
+  label: string;
+  size: string | null;
+}
+
+export interface RecipeMethodDecision {
+  key: string;
+  topic: string;
+  choice: string;
+  basis: string;
+  reason: string;
+  alternatives: { text: string }[];
+}
+
+export interface RecipeLayout {
+  totalMin: number | null;
+  activeMin: number | null;
+  yieldPieces: number | null;
+  piecesApprox: boolean;
+  timeline: RecipeTimelineSegment[];
+  equipment: RecipeLayoutEquipment[];
+  steps: RecipeLayoutStep[];
+  methodDecisions: RecipeMethodDecision[];
+}
+
+export interface RecipeSubstitute {
+  id: string;
+  forIngredientSlug: string;
+  forIngredientName: string;
+  substituteSlug: string | null;
+  substituteName: string | null;
+  substituteForm: string | null;
+  suitability: "suitable" | "approximate" | "not_suitable";
+  changeNote: string | null;
+}
+
 /**
  * A recipe in a list — the feed, or a dish's hub.
  *
@@ -69,11 +135,17 @@ export interface RecipeSummary {
   dish: {
     slug: string;
     name: string;
+    familySlug?: string | null;
+    familyName?: string | null;
   };
   contentType: RecipeContentType;
   servings: number | null;
   prepMinutes: number | null;
   cookMinutes: number | null;
+  totalMinutes?: number | null;
+  difficulty?: RecipeDifficulty | null;
+  kitchenTested?: RecipeKitchenTested;
+  cover?: RecipeCover | null;
   /**
    * The COMPUTED confidence.
    *
@@ -155,10 +227,15 @@ export interface RecipeIngredient {
     name: string;
     /** Whether the ingredient has a page of its own to link to. */
     hasPage?: boolean;
+    /** Short Atlas summary for the in-page preview popover. */
+    shortDescription?: string | null;
+    /** Human-readable ingredient category for the preview popover. */
+    categoryName?: string | null;
   };
   quantity: string | null;
   unit: string | null;
   isOptional: boolean;
+  isKey?: boolean;
   preparationNote: string | null;
   position: number;
 }
@@ -210,6 +287,8 @@ export interface RecipeDetailResponse {
   recipe: RecipeSummary & {
     sentences: RecipeSentence[];
     ingredients: RecipeIngredient[];
+    substitutes?: RecipeSubstitute[];
+    layout?: RecipeLayout | null;
   };
   sources?: RecipeSource[];
   /** `null` when it has never been computed — NOT "low". */

@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
 import {
+  buildCoverSrcSet,
   filterHubRecipes,
+  formatDuration,
   type HubRecipeItem,
+  hasSourcingData,
   totalRecipeMinutes,
 } from "../lib/recipesModel";
-import { RECIPES_REVIEW_BADGE_UNCOOKED } from "../lib/recipesStrings";
+import {
+  DIFFICULTY_LABELS,
+  RECIPES_REVIEW_BADGE_COOKED_PREFIX,
+  RECIPES_REVIEW_BADGE_UNCOOKED,
+} from "../lib/recipesStrings";
 
 export interface RecipesHubFiltersIslandProps {
   recipes: HubRecipeItem[];
@@ -13,27 +20,53 @@ export interface RecipesHubFiltersIslandProps {
 export default function RecipesHubFiltersIsland({
   recipes,
 }: RecipesHubFiltersIslandProps) {
+  const [query, setQuery] = useState<string>("");
   const [family, setFamily] = useState<string>("");
   const [maxMinutes, setMaxMinutes] = useState<string>("");
+  const [difficulty, setDifficulty] = useState<string>("");
   const [easyOnly, setEasyOnly] = useState<boolean>(false);
 
   const families = useMemo(() => {
-    const set = new Set<string>();
+    const map = new Map<string, string>();
     for (const r of recipes) {
-      if (r.dish.familySlug) set.add(r.dish.familySlug);
+      if (r.dish.familySlug) {
+        map.set(
+          r.dish.familySlug,
+          r.dish.familyName ?? r.dish.familySlug.replace(/-/g, " "),
+        );
+      }
     }
-    return [...set].sort();
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [recipes]);
+
+  const hasDifficulties = useMemo(
+    () => recipes.some((r) => Boolean(r.difficulty)),
+    [recipes],
+  );
+
+  // A filter that can only answer "nothing" is not offered. This one comes
+  // back by itself with the first recipe that carries a sourcing rating.
+  const hasSourcing = useMemo(() => hasSourcingData(recipes), [recipes]);
 
   const filtered = useMemo(
     () =>
       filterHubRecipes(recipes, {
+        query,
         family,
         maxMinutes: maxMinutes ? Number(maxMinutes) : null,
+        difficulty,
         easyOnly,
       }),
-    [recipes, family, maxMinutes, easyOnly],
+    [recipes, query, family, maxMinutes, difficulty, easyOnly],
   );
+
+  function clearFilters() {
+    setQuery("");
+    setFamily("");
+    setMaxMinutes("");
+    setDifficulty("");
+    setEasyOnly(false);
+  }
 
   return (
     <div>
@@ -42,6 +75,20 @@ export default function RecipesHubFiltersIsland({
         aria-label="Filter recipes"
         onSubmit={(e) => e.preventDefault()}
       >
+        <div className="rc-filter-field rc-filter-field--search">
+          <label htmlFor="rc-filter-search" className="rc-filter-label">
+            Search
+          </label>
+          <input
+            id="rc-filter-search"
+            type="search"
+            className="rc-input"
+            placeholder="Dish or recipe name"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+
         <div className="rc-filter-field">
           <label htmlFor="rc-filter-family" className="rc-filter-label">
             Dish family
@@ -53,9 +100,9 @@ export default function RecipesHubFiltersIsland({
             onChange={(e) => setFamily(e.target.value)}
           >
             <option value="">All families</option>
-            {families.map((fam) => (
-              <option key={fam} value={fam}>
-                {fam.replace(/-/g, " ")}
+            {families.map(([slug, name]) => (
+              <option key={slug} value={slug}>
+                {name}
               </option>
             ))}
           </select>
@@ -78,14 +125,35 @@ export default function RecipesHubFiltersIsland({
           </select>
         </div>
 
-        <label className="rc-check-label">
-          <input
-            type="checkbox"
-            checked={easyOnly}
-            onChange={(e) => setEasyOnly(e.target.checked)}
-          />
-          <span>Easy to source where I live</span>
-        </label>
+        {hasDifficulties && (
+          <div className="rc-filter-field">
+            <label htmlFor="rc-filter-difficulty" className="rc-filter-label">
+              Difficulty
+            </label>
+            <select
+              id="rc-filter-difficulty"
+              className="rc-select"
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value)}
+            >
+              <option value="">Any</option>
+              <option value="simple">{DIFFICULTY_LABELS.simple}</option>
+              <option value="moderate">{DIFFICULTY_LABELS.moderate}</option>
+              <option value="demanding">{DIFFICULTY_LABELS.demanding}</option>
+            </select>
+          </div>
+        )}
+
+        {hasSourcing && (
+          <label className="rc-check-label">
+            <input
+              type="checkbox"
+              checked={easyOnly}
+              onChange={(e) => setEasyOnly(e.target.checked)}
+            />
+            <span>Easy to source where I live</span>
+          </label>
+        )}
 
         <p className="rc-filter-count" aria-live="polite">
           {filtered.length} of {recipes.length} recipe
@@ -99,15 +167,7 @@ export default function RecipesHubFiltersIsland({
           <p className="rc-empty__body">
             Clear a filter to see the full published list.
           </p>
-          <button
-            type="button"
-            className="rc-step__btn"
-            onClick={() => {
-              setFamily("");
-              setMaxMinutes("");
-              setEasyOnly(false);
-            }}
-          >
+          <button type="button" className="rc-step__btn" onClick={clearFilters}>
             Clear filters
           </button>
         </div>
@@ -117,21 +177,54 @@ export default function RecipesHubFiltersIsland({
             const total = totalRecipeMinutes(
               recipe.prepMinutes,
               recipe.cookMinutes,
+              recipe.totalMinutes,
             );
+            const isCooked =
+              recipe.kitchenTested?.status === "cooked" &&
+              Boolean(recipe.kitchenTested.cookedOn);
+            const statusText = isCooked
+              ? `${RECIPES_REVIEW_BADGE_COOKED_PREFIX}${recipe.kitchenTested?.cookedOn}`
+              : RECIPES_REVIEW_BADGE_UNCOOKED;
+            const srcSet = buildCoverSrcSet(recipe.cover?.variantsUrls);
             return (
               <li key={recipe.id}>
                 <a href={`/recipes/${recipe.slug}`} className="rc-card">
-                  <p className="rc-card__dish">{recipe.dish.name}</p>
-                  <h2 className="rc-card__title">{recipe.title}</h2>
-                  <p className="rc-card__meta">
-                    {recipe.servings != null
-                      ? `Serves ${recipe.servings}`
-                      : "Servings not listed"}
-                    {total != null ? ` · ${total} min` : ""}
-                  </p>
-                  <p className="rc-card__badge">
-                    {RECIPES_REVIEW_BADGE_UNCOOKED}
-                  </p>
+                  {recipe.cover?.publicUrl && (
+                    <div className="rc-card__media">
+                      <img
+                        src={recipe.cover.publicUrl}
+                        srcSet={srcSet}
+                        sizes="(min-width: 1080px) 360px, (min-width: 680px) 50vw, 100vw"
+                        alt={recipe.cover.altText ?? recipe.dish.name}
+                        width={recipe.cover.width ?? undefined}
+                        height={recipe.cover.height ?? undefined}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  )}
+                  <div className="rc-card__body">
+                    <p className="rc-card__dish">{recipe.dish.name}</p>
+                    <h2 className="rc-card__title">{recipe.title}</h2>
+                    <p className="rc-card__meta">
+                      {recipe.servings != null
+                        ? `Serves ${recipe.servings}`
+                        : "Servings not listed"}
+                      {total != null ? ` · ${formatDuration(total)}` : ""}
+                      {recipe.difficulty
+                        ? ` · ${DIFFICULTY_LABELS[recipe.difficulty]}`
+                        : ""}
+                    </p>
+                    <p
+                      className={
+                        isCooked
+                          ? "rc-card__badge rc-card__badge--cooked"
+                          : "rc-card__badge"
+                      }
+                    >
+                      {statusText}
+                    </p>
+                  </div>
                 </a>
               </li>
             );
