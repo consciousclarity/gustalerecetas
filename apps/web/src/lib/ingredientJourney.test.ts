@@ -84,3 +84,55 @@ test("only a step too small for the phone gets a map of its own", () => {
   assert.deepEqual(crowdedSteps(stepsOf("potato")), [4]);
   assert.deepEqual(crowdedSteps(stepsOf("stone-flower")), []);
 });
+
+test("a long name at the edge of the map is not cut off", () => {
+  const at = (place: string, lng: number, lat: number): JourneyStep => ({
+    kind: "recorded",
+    date: "About 900",
+    place,
+    text: "It was there.",
+    certainty: "documented",
+    source: 0,
+    points: [{ at: [lng, lat] }],
+    countries: [],
+    roads: [],
+  });
+  const { pins } = layoutJourney(
+    [
+      at("Eastern Mediterranean", 35.5, 34),
+      at("Iran", 54, 32.5),
+      at("Japan", 138, 36),
+    ],
+    WIDE_FRAME,
+  );
+  const label = pins[0]?.label;
+  assert.equal(label?.anchor, "middle");
+  assert.ok((label?.x ?? 0) - (21 * 7.4) / 2 >= 0);
+});
+
+test("a close-up leaves out the places that lie outside it", () => {
+  const step = (
+    place: string,
+    at: [number, number],
+    from?: [number, number],
+  ): JourneyStep => ({
+    kind: from ? "carried" : "recorded",
+    date: "About 900",
+    place,
+    text: "It was there.",
+    certainty: "likely",
+    source: 0,
+    points: [{ at }],
+    countries: [],
+    roads: from ? [{ from, to: at }] : [],
+  });
+  const steps = [
+    step("China", [103.9, 36.6]),
+    step("Eastern and northern Europe", [28, 50], [53, 33]),
+  ];
+  const { pins } = layoutJourney(steps, PHONE_FRAME, 2);
+  assert.deepEqual(
+    pins.map((pin) => pin.step),
+    [2],
+  );
+});
