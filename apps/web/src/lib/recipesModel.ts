@@ -418,6 +418,11 @@ export function normaliseSourcingRating(raw?: string | null): SourcingRating {
   return "unknown";
 }
 
+/** Whether any recipe says if it is easy to source, yes or no. */
+export function hasSourcingData(recipes: readonly HubRecipeItem[]): boolean {
+  return recipes.some((r) => typeof r.sourcingEasy === "boolean");
+}
+
 /** Filter recipes on the Recipes hub without making extra network calls. */
 export function filterHubRecipes<T extends HubRecipeItem>(
   recipes: readonly T[],

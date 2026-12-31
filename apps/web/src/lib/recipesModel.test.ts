@@ -13,6 +13,7 @@ import {
   formatShoppingList,
   formatTimerClock,
   type HubRecipeItem,
+  hasSourcingData,
   highlightKeyQuantities,
   highlightStepText,
   isoDuration,
@@ -146,6 +147,26 @@ describe("recipesModel — pure cooking helpers (WP-V4 Step 6)", () => {
       filterHubRecipes(items, { family: "", maxMinutes: null, easyOnly: true })
         .length,
       1,
+    );
+  });
+
+  it("offers the sourcing filter only when a recipe carries a rating", () => {
+    const plain = {
+      id: "1",
+      slug: "paella-valenciana",
+      title: "Paella valenciana",
+      dish: { slug: "paella-valenciana", name: "Paella valenciana" },
+      contentType: "recipe",
+      servings: 4,
+      prepMinutes: null,
+      cookMinutes: 60,
+      confidence: "medium",
+    };
+    assert.equal(hasSourcingData([]), false);
+    assert.equal(hasSourcingData([plain]), false);
+    assert.equal(
+      hasSourcingData([plain, { ...plain, sourcingEasy: false }]),
+      true,
     );
   });
 

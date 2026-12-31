@@ -4,6 +4,7 @@ import {
   filterHubRecipes,
   formatDuration,
   type HubRecipeItem,
+  hasSourcingData,
   totalRecipeMinutes,
 } from "../lib/recipesModel";
 import {
@@ -42,6 +43,10 @@ export default function RecipesHubFiltersIsland({
     () => recipes.some((r) => Boolean(r.difficulty)),
     [recipes],
   );
+
+  // A filter that can only answer "nothing" is not offered. This one comes
+  // back by itself with the first recipe that carries a sourcing rating.
+  const hasSourcing = useMemo(() => hasSourcingData(recipes), [recipes]);
 
   const filtered = useMemo(
     () =>
@@ -139,14 +144,16 @@ export default function RecipesHubFiltersIsland({
           </div>
         )}
 
-        <label className="rc-check-label">
-          <input
-            type="checkbox"
-            checked={easyOnly}
-            onChange={(e) => setEasyOnly(e.target.checked)}
-          />
-          <span>Easy to source where I live</span>
-        </label>
+        {hasSourcing && (
+          <label className="rc-check-label">
+            <input
+              type="checkbox"
+              checked={easyOnly}
+              onChange={(e) => setEasyOnly(e.target.checked)}
+            />
+            <span>Easy to source where I live</span>
+          </label>
+        )}
 
         <p className="rc-filter-count" aria-live="polite">
           {filtered.length} of {recipes.length} recipe
