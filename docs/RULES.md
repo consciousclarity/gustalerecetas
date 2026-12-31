@@ -56,7 +56,7 @@ defect found *after* the apply is repaired by a **new** migration, never
 by editing the applied file. 0069 exists for exactly that reason — see
 `docs/MIGRATION-RECEIPT-0067.md`.
 
-### Rule 1 — The superuser is used only when the owner names it, for that one write
+### Rule 1b — The superuser is used only when the owner names it, for that one write
 
 **Owner, 2026-12-31.**
 
@@ -436,6 +436,7 @@ which Rule 2 forbids; only the owner can decide on that exception
 |---|---|
 | Rule 1 | `docs/DATABASE-SAFETY.md` §1, `docs/ADR-005-live-approval-gate.md` |
 | Rule 1a | `docs/AGENT-RUNBOOK.md` step 5, `scripts/check-migrations-do-not-write-the-ledger.py` |
+| Rule 1b | this file only — **new**; `docs/MIGRATION-RECEIPT-gus-263.md` carries the correction it prompted |
 | Rule 2 | `docs/OPERATIONS-RUNBOOK.md` §1, §1a |
 | Rule 3 | this file only — **new** |
 | Rule 5 | `docs/OPERATIONS-RUNBOOK.md` §12 |

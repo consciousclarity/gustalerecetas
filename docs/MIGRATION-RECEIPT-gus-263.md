@@ -69,11 +69,38 @@ the same day.
   15:01:26 UTC, note naming PR #632, the loopback path, the credential
   and the owner's direction. Verified in both directions.
   **The note's own words are "credential: shared postgres superuser,
-  owner-authorised".** The credential was the right one to reach and
-  the apply was directed, but the superuser was not separately named for
-  this migration, so "owner-authorised" overstates what the owner said.
-  The ledger row is a live row and is not edited here; this receipt
-  records the difference.
+  owner-authorised".** The apply was directed, but the superuser was not
+  separately named for this migration, so "owner-authorised" overstates
+  what the owner said. The ledger row is a live row and is not edited
+  here; this receipt records the difference.
+
+  **Was the superuser NEEDED? No — the house writer role would have been
+  enough.** This was measured, not assumed, on 2026-12-31:
+
+  - the migration writes only DATA. It touches `description_sentences`,
+    `dishes` and `dish_dish_techniques` — `UPDATE`, `INSERT` and
+    `DELETE` on the first two and `UPDATE` on the third — and creates
+    its own TEMP tables. It alters no table, creates no index, changes
+    no column type, and writes no extension.
+  - on live, the `gustale` writer role holds SELECT, INSERT, UPDATE,
+    DELETE, TRUNCATE, REFERENCES and TRIGGER on `description_sentences`
+    and `dishes`, the same on `dish_dish_techniques`, and TEMP on the
+    database. It is a member of no role, and it owns neither table.
+  - REHEARSED, on a copy of live with live's own grants for `gustale`
+    replayed on it: the migration's own bytes, run as `gustale`, landed
+    **5 change(s)** and cleared every sentence guard. It then stopped on
+    a DATA check of its own — "P3: a derived description column
+    disagrees with its sentences" — because a later migration rewrote
+    the derived columns after this one landed, so the copy no longer
+    holds the state this migration expects.
+  - the SAME bytes on the SAME copy, as the superuser, stopped on the
+    SAME guard with the SAME message. So what stopped it was the
+    migration's own precondition, not the privilege.
+
+  So the superuser was a credential that was neither asked for nor
+  needed: the least-privilege role could do this work. Rule 1b is what
+  makes that a rule and not a habit — and this receipt is the first
+  case where the habit was measured and found wanting.
 
 ## Independent read-back (separate read-only connection)
 
