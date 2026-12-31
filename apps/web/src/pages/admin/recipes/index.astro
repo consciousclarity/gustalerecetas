@@ -1,0 +1,28 @@
+---
+/**
+ * /admin/recipes: read a recipe that is not public yet, and publish it.
+ *
+ * The page is static; the island asks the API with the browser's own session,
+ * as every admin page does.
+ */
+import { AdminRecipes } from "../../../components/admin/AdminRecipes";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+---
+
+<AdminLayout
+  title="Admin · Recipes — Gustale"
+  pageTitle="Recipes"
+  active="recipes"
+  crumbs={[{ href: '/admin', label: 'Admin' }, { label: 'Recipes' }]}
+  description="Read recipe drafts and publish them"
+>
+  <header class="a-pagehead">
+    <h1 class="a-pagehead__title">Recipes</h1>
+    <p class="a-pagehead__sub">
+      Read a draft here before it goes public. It shows the same lines,
+      ingredients and sources as the recipe page.
+    </p>
+  </header>
+
+  <AdminRecipes client:load />
+</AdminLayout>

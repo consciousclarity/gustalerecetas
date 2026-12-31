@@ -13,11 +13,18 @@ import type {
   RecipeIngredient,
   RecipeKitchenTested,
   RecipeSentence,
+  RecipeSource,
 } from "../lib/recipes";
-import { totalRecipeMinutes } from "../lib/recipesModel";
+import { pickRecipeLines, totalRecipeMinutes } from "../lib/recipesModel";
 import {
   builtFromSourcesLine,
+  RECIPE_BEFORE_TITLE,
+  RECIPE_CONDITION_TEXT,
+  RECIPE_FAILURES_TITLE,
+  RECIPE_KEEPING_TITLE,
+  RECIPE_KEY_MOMENTS_TITLE,
   RECIPE_SOURCES_HEADING,
+  RECIPE_VARIATIONS_TITLE,
   RECIPES_REVIEW_BADGE_COOKED_PREFIX,
   RECIPES_REVIEW_BADGE_UNCOOKED,
 } from "../lib/recipesStrings";
@@ -39,6 +46,7 @@ export interface RecipePageProps {
   ingredients: RecipeIngredient[];
   confidence: RecipeConfidence | null;
   kitchenTested?: RecipeKitchenTested;
+  sources?: RecipeSource[];
 }
 
 const {
@@ -52,6 +60,7 @@ const {
   ingredients,
   confidence,
   kitchenTested,
+  sources = [],
 } = Astro.props;
 
 const isCooked =
@@ -59,73 +68,40 @@ const isCooked =
 const reviewBadge = isCooked
   ? `${RECIPES_REVIEW_BADGE_COOKED_PREFIX}${kitchenTested?.cookedOn}`
   : RECIPES_REVIEW_BADGE_UNCOOKED;
-const sourcesLine = builtFromSourcesLine(confidence?.sourceCount ?? 0);
+const sourcesLine = builtFromSourcesLine(
+  sources.length || (confidence?.sourceCount ?? 0),
+);
 
 const atlasDishHref = `/dishes/${dish.slug}`;
 const READER_LOCALE = "en";
 
-type SentenceField = "intro" | "step" | "note";
+const sourceList: RecipeSource[] = sources;
+const { lines, otherLocales } = pickRecipeLines(sentences, READER_LOCALE);
+const intro = lines("intro");
+const steps = lines("step");
+const evidence = lines("evidence");
+const before = lines("precondition");
+const keyMoments = lines("key_moment");
 
-interface RenderedSentence {
-  text: string;
-  locale: string;
-  isOriginal: boolean;
-}
-
-function pickSentences(all: RecipeSentence[]): {
-  intro: RenderedSentence[];
-  steps: RenderedSentence[];
-  notes: RenderedSentence[];
-  otherLocales: string[];
-} {
-  const byField = new Map<SentenceField, RecipeSentence[]>();
-  for (const s of all) {
-    const field = (s.field ?? "note") as SentenceField;
-    const list = byField.get(field) ?? [];
-    list.push(s);
-    byField.set(field, list);
-  }
-
-  const otherLocales = new Set<string>();
-
-  const chooseFor = (
-    list: RecipeSentence[] | undefined,
-  ): RenderedSentence[] => {
-    if (!list || list.length === 0) return [];
-    const byPosition = new Map<number, RecipeSentence[]>();
-    for (const s of list) {
-      const at = byPosition.get(s.position) ?? [];
-      at.push(s);
-      byPosition.set(s.position, at);
-    }
-    const positions = [...byPosition.keys()].sort((a, b) => a - b);
-    const chosen: RenderedSentence[] = [];
-    for (const position of positions) {
-      const candidates = byPosition.get(position)!;
-      const pick =
-        candidates.find((s) => s.locale === READER_LOCALE) ??
-        candidates.find((s) => s.isOriginal) ??
-        candidates[0];
-      if (!pick) continue;
-      if (pick.locale !== READER_LOCALE) otherLocales.add(pick.locale);
-      chosen.push({
-        text: pick.text,
-        locale: pick.locale,
-        isOriginal: pick.isOriginal,
-      });
-    }
-    return chosen;
-  };
-
-  return {
-    intro: chooseFor(byField.get("intro")),
-    steps: chooseFor(byField.get("step")),
-    notes: chooseFor(byField.get("note")),
-    otherLocales: [...otherLocales],
-  };
-}
-
-const { intro, steps, notes, otherLocales } = pickSentences(sentences);
+// The parts under the method, in the order of RECIPE-STYLE.md section 2.
+const textSections = [
+  {
+    id: "recipe-failures",
+    title: RECIPE_FAILURES_TITLE,
+    items: lines("failure"),
+  },
+  {
+    id: "recipe-variations",
+    title: RECIPE_VARIATIONS_TITLE,
+    items: lines("variation"),
+  },
+  { id: "recipe-note", title: "Notes", items: lines("note") },
+  {
+    id: "recipe-keeping",
+    title: RECIPE_KEEPING_TITLE,
+    items: lines("keeping"),
+  },
+].filter((section) => section.items.length > 0);
 const totalMinutes = totalRecipeMinutes(prepMinutes, cookMinutes);
 
 const failingConditions = (() => {
@@ -137,7 +113,9 @@ const failingConditions = (() => {
     if (entry.met === true) continue;
     out.push({
       id,
-      detail: typeof entry.detail === "string" ? entry.detail : "",
+      detail:
+        RECIPE_CONDITION_TEXT[id] ??
+        (typeof entry.detail === "string" ? entry.detail : ""),
     });
   }
   return out;
@@ -203,6 +181,29 @@ const confidenceLabel = confidence ? confidence.level : null;
       </dl>
     )}
 
+    {(before.length > 0 || keyMoments.length > 0) && (
+      <section class="rc-section" aria-labelledby="recipe-before">
+        <h2 id="recipe-before" class="rc-section-title">
+          {RECIPE_BEFORE_TITLE}
+        </h2>
+        <ul class="rc-prose rc-list">
+          {before.map((item) => (
+            <li>{item.text}</li>
+          ))}
+        </ul>
+        {keyMoments.length > 0 && (
+          <>
+            <h3 class="rc-conditions__title">{RECIPE_KEY_MOMENTS_TITLE}</h3>
+            <ul class="rc-prose rc-list">
+              {keyMoments.map((item) => (
+                <li>{item.text}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    )}
+
     {(ingredients.length > 0 || steps.length > 0) ? (
       <RecipeCookIsland
         baseServings={servings}
@@ -230,21 +231,47 @@ const confidenceLabel = confidence ? confidence.level : null;
       </section>
     )}
 
-    {notes.length > 0 && (
-      <section class="rc-section" aria-labelledby="recipe-note">
-        <h2 id="recipe-note" class="rc-section-title">Notes</h2>
+    {textSections.map((section) => (
+      <section class="rc-section" aria-labelledby={section.id}>
+        <h2 id={section.id} class="rc-section-title">{section.title}</h2>
         <div class="rc-prose">
-          {notes.map((item) => (
+          {section.items.map((item) => (
             <p>{item.text}</p>
           ))}
         </div>
       </section>
-    )}
+    ))}
 
     <section class="rc-section" aria-labelledby="recipe-confidence-title">
       <h2 id="recipe-confidence-title" class="rc-section-title">
         {RECIPE_SOURCES_HEADING}
       </h2>
+
+      {evidence.length > 0 && (
+        <div class="rc-prose">
+          {evidence.map((item) => (
+            <p>{item.text}</p>
+          ))}
+        </div>
+      )}
+
+      {sources.length > 0 && (
+        <ul class="rc-prose rc-list">
+          {sourceList.map((source) => (
+            <li>
+              {source.publisher ? `${source.publisher}: ` : ""}
+              {source.url ? (
+                <a href={source.url} rel="noopener noreferrer">
+                  {source.title}
+                </a>
+              ) : (
+                source.title
+              )}
+              {source.year ? `, ${source.year}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {confidence ? (
         <>
@@ -263,7 +290,7 @@ const confidenceLabel = confidence ? confidence.level : null;
           <dl class="rc-confidence-meta">
             <div class="rc-fact">
               <dt>Sources</dt>
-              <dd>{confidence.sourceCount}</dd>
+              <dd>{sources.length || confidence.sourceCount}</dd>
             </div>
             <div class="rc-fact">
               <dt>Ingredients</dt>
@@ -281,7 +308,7 @@ const confidenceLabel = confidence ? confidence.level : null;
               <ul class="rc-conditions__list">
                 {failingConditions.map((c) => (
                   <li>
-                    <strong>Condition {c.id}:</strong> {c.detail || "not met"}
+                    {c.detail || `Condition ${c.id} is not met`}
                   </li>
                 ))}
               </ul>

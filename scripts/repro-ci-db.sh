@@ -1554,6 +1554,22 @@ if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
   fail=1
 fi
 
+step "0086 the owner's publish step for recipes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0086_recipe_owner_publish.sql" > /tmp/repro_0086.log 2>&1 \
+  || { echo "  FAILED: 0086_recipe_owner_publish"; grep -E 'ERROR' /tmp/repro_0086.log | head -8; fail=1; }
+if ! grep -qE 'RECIPE_OWNER_PUBLISH_0086_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0086.log; then
+  echo "  FAILED: the 0086 proofs did not run."
+  fail=1
+fi
+
+step "gus-292 the recipe for paella valenciana, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/gus-292-paella-valenciana-recipe-draft.sql" > /tmp/repro_gus292.log 2>&1 \
+  || { echo "  FAILED: gus-292"; grep -E 'ERROR' /tmp/repro_gus292.log | head -8; fail=1; }
+if ! grep -qE 'skipped cleanly|GUS292_PAELLA_RECIPE_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_gus292.log; then
+  echo "  FAILED: the gus-292 migration reported nothing -- it did not run."
+  fail=1
+fi
+
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
 # this database it changes nothing or only the seed rows, and must prove itself.
 step "gus-275 the families from the own text"
