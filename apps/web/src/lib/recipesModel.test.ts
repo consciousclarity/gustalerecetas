@@ -11,6 +11,7 @@ import {
   type HubRecipeItem,
   highlightKeyQuantities,
   normaliseSourcingRating,
+  pickRecipeLines,
   scaleQuantity,
   totalRecipeMinutes,
 } from "./recipesModel.ts";
@@ -162,5 +163,52 @@ describe("recipesModel — pure cooking helpers (WP-V4 Step 6)", () => {
     );
     assert.ok(!islandSrc.includes("PUBLIC_API_BASE"));
     assert.ok(islandSrc.includes("/api/ingredients/"));
+  });
+});
+
+describe("pickRecipeLines — one line per place, in the reader's language", () => {
+  const s = (
+    field: string,
+    position: number,
+    locale: string,
+    text: string,
+    isOriginal = false,
+  ) => ({ field, position, locale, text, isOriginal });
+
+  it("prefers the reader's language and keeps the order of the steps", () => {
+    const { lines, otherLocales } = pickRecipeLines(
+      [
+        s("step", 2, "es", "dos", true),
+        s("step", 1, "es", "uno", true),
+        s("step", 1, "en", "one"),
+        s("step", 2, "en", "two"),
+        s("variation", 1, "en", "another way"),
+      ],
+      "en",
+    );
+    assert.deepEqual(
+      lines("step").map((l) => l.text),
+      ["one", "two"],
+    );
+    assert.equal(lines("variation").length, 1);
+    assert.deepEqual(lines("failure"), []);
+    assert.deepEqual(otherLocales, []);
+  });
+
+  it("shows an untranslated line in its original language and names it", () => {
+    const { lines, otherLocales } = pickRecipeLines(
+      [
+        s("step", 1, "es", "uno", true),
+        s("step", 1, "en", "one"),
+        s("step", 2, "de", "zwei"),
+        s("step", 2, "es", "dos", true),
+      ],
+      "en",
+    );
+    assert.deepEqual(
+      lines("step").map((l) => l.text),
+      ["one", "dos"],
+    );
+    assert.deepEqual(otherLocales, ["es"]);
   });
 });

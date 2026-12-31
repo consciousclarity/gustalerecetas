@@ -277,12 +277,16 @@ export default function RecipeCookIsland({
                         {ing.unit ? ` ${ing.unit}` : ""}
                       </span>
                     )}
-                    <a
-                      href={`/ingredients/${ing.ingredient.slug}`}
-                      className="rc-ing-link"
-                    >
-                      {ing.ingredient.name}
-                    </a>
+                    {ing.ingredient.hasPage === false ? (
+                      <span>{ing.ingredient.name}</span>
+                    ) : (
+                      <a
+                        href={`/ingredients/${ing.ingredient.slug}`}
+                        className="rc-ing-link"
+                      >
+                        {ing.ingredient.name}
+                      </a>
+                    )}
                     {ing.preparationNote && (
                       <span className="rc-ing-note">{ing.preparationNote}</span>
                     )}

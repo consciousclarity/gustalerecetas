@@ -33,6 +33,26 @@ export const RECIPE_SERVINGS_LABEL = "Servings";
 export const RECIPE_SOURCING_HEADING = "Sourcing in";
 export const RECIPE_SOURCES_HEADING = "Sources & confidence";
 
+export const RECIPE_BEFORE_TITLE = "Before you start";
+export const RECIPE_KEY_MOMENTS_TITLE = "What decides it";
+export const RECIPE_FAILURES_TITLE = "Where this goes wrong";
+export const RECIPE_VARIATIONS_TITLE = "Variations and disputes";
+export const RECIPE_KEEPING_TITLE = "Keeping";
+
+/**
+ * What a failed condition of the publishing check means for a READER. The
+ * database's own wording is for editors ("a contributing source is S6/S7").
+ */
+export const RECIPE_CONDITION_TEXT: Record<string, string> = {
+  "1": "The dish itself is not published yet.",
+  "2": "Some ingredients do not have a page of their own yet.",
+  "4": "Some lines are not tied to a source yet.",
+  "5": "No strong source stands behind it yet.",
+  "5a": "Some of the sources are newspapers or blogs, which count for less.",
+  "6": "It does not rest on two independent sources yet.",
+  "7": "For some lines, the exact place in the source is not named yet.",
+};
+
 export type SourcingRating = "easy" | "moderate" | "hard" | "unknown";
 
 export const SOURCING_LABELS: Record<SourcingRating, string> = {
