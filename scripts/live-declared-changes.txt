@@ -794,6 +794,38 @@ a188a921b0349830a0ef41001330135f28922e9246554ec3d0fb236f5303ebe6  dishes +0
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dish_names -28
 962855ee68000f75a4498ea073545a4f0b4f65996fe564979906251f59a6b572  dishes +0
 
+# ── 0085_ingredient_pages.sql ────────────────────────────────
+#
+# The table for the researched ingredient pages. It creates one empty table and
+# touches no existing row, so the delta is +0: the table must exist and hold
+# no rows. Measured on a throwaway database. NOT measured on a copy of live:
+# that is the dry run of the apply procedure.
+62c95b8ebccc426d772ff6d97704e03c55d041201dbd5fd95e55e2bc636ae6b3  ingredient_pages +0
+
+# ── 0086_recipe_owner_publish.sql ────────────────────────────────
+#
+# The owner's publish step for recipes: functions, one trigger, and one new row
+# in predicates (recipe_instruction). Its proof recipe is rolled back. Measured
+# on a throwaway database. NOT measured on a copy of live: that is the dry run
+# of the apply procedure.
+00eb1cc50fe500acfba3cedbf7fd95f3c61f6747b69bfa3399c7f03e9420b5d3  predicates +1
+
+# ── gus-292-paella-valenciana-recipe-draft.sql ────────────────────────────────
+#
+# The recipe for paella valenciana, a draft: nothing becomes visible. Apply it
+# after 0086. Measured on a throwaway database that holds the dish and the 13
+# ingredients under their live ids. NOT measured on a copy of live: that is the
+# dry run of the apply procedure.
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  sources +11
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipes +1
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipe_translations +2
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipe_ingredients +14
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipe_ingredient_substitutes +1
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipe_sentences +64
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  statements +32
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  recipe_claims +64
+f68f6626575c596b78d8d97db0d1b95670c7cb7fd625ec23c0d94907eb20e33f  claim_citations +83
+
 # ── gus-291-four-dishes-from-israel-drafts.sql ────────────────────────────────
 #
 # Ptitim, sabich, Jerusalem mixed grill and ziva, all four as drafts:
