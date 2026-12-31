@@ -1,0 +1,171 @@
+slug: whole-egg
+name: Whole egg
+category: whole-eggs
+scientificName: null
+checkedOn: '2026-12-31'
+short: A hen's egg, white and yolk together. It binds, it thickens, and it is a meal of its own.
+about:
+- The story of the egg is the story of the hen. Wild junglefowl probably came down from the trees because people stored rice and millet.
+- Buy eggs with a whole shell. A cook in Betanzos, where tortilla is served very soft, only takes eggs that are two or three days old.
+names:
+- name: huevo
+  lang: es
+- name: uovo
+  lang: it
+- name: 卵
+  lang: ja
+- name: telur
+  lang: id
+forms:
+- name: Fresh, in the shell
+  text: For everything. The fresher, the better for soft dishes.
+- name: Hard-boiled
+  text: White and yolk firm. Chopped over gazpacho.
+- name: Pasteurised
+  text: Heated just enough to be safe raw. For mayonnaise and soft tortilla.
+- name: Salted
+  text: Cured in salt, mostly duck eggs, with a rich, oily yolk.
+kitchens:
+- name: Spain
+  text: Beaten with fried potatoes for tortilla. Chopped over gazpacho.
+- name: Indonesia
+  text: Boiled, in a bowl of soto ayam.
+- name: China
+  text: Duck eggs are kept in salt until the yolk turns oily.
+notTheSameAs:
+- name: salted duck egg
+  text: Firm, oily and salty. It cannot stand in for a fresh egg.
+safety: 'Raw and soft eggs can carry Salmonella. Keep eggs in the fridge, and do not wash them before: that takes away the layer that protects them. For mayonnaise and runny tortilla, health authorities advise pasteurised egg.'
+journey:
+  lede: Hens came out of Southeast Asia, and it took them about a thousand years to reach the Rhine.
+  gap: The roads the hen took out of Asia are still disputed, so I draw no arrows there.
+  steps:
+  - research: 1
+    kind: home
+    date: About 1650 to 1250 BCE
+    place: Ban Non Wat, Thailand
+    text: The oldest bones that are surely from tame hens were found here.
+    certainty: documented
+    source: eg-02
+    points:
+    - place: Ban Non Wat
+      label: Ban Non Wat
+    roads: []
+    shade: []
+  - research: 2
+    kind: recorded
+    date: Late second millennium BCE
+    place: China, South Asia, Mesopotamia
+    text: Hens did not arrive here any earlier. By which way they came is still disputed.
+    certainty: documented
+    source: eg-02
+    points:
+    - place: Central China
+      label: Central China
+    - place: South Asia
+      label: South Asia
+    - place: Mesopotamia
+      label: Mesopotamia
+    roads: []
+    shade: []
+  - research: 3
+    kind: recorded
+    date: About 800 BCE
+    place: Ethiopia
+    text: Now there are hens in Ethiopia and on the European side of the Mediterranean.
+    certainty: documented
+    source: eg-02
+    points:
+    - Ethiopia
+    roads: []
+    shade: []
+  - research: 4
+    kind: recorded
+    date: 776 to 540 BCE
+    place: Southern Italy and southern Spain
+    text: Greek sailors brought hens to Italy, and Phoenician traders to the Balearic Islands and southern Spain.
+    certainty: documented
+    source: eg-02
+    points:
+    - place: Southern Italy
+      label: Southern Italy
+    - place: Southern Spain
+      label: Southern Spain
+    roads: []
+    shade: []
+  - research: 5
+    kind: carried
+    date: Around 500 BCE
+    place: Upper Rhine
+    text: Trade between the western Mediterranean and the Celts took hens north, to the Rhine, the Danube and the southeast of England.
+    certainty: documented
+    source: eg-02
+    points:
+    - Upper Rhine
+    roads:
+    - - Western Mediterranean
+      - Upper Rhine
+    shade: []
+  - research: 6
+    kind: recorded
+    date: About the year 1
+    place: Southwest Sweden
+    text: On the coast, hens arrive around the beginning of our calendar.
+    certainty: documented
+    source: eg-02
+    points:
+    - Southwest Sweden
+    roads: []
+    shade: []
+sources:
+- key: eg-01
+  title: 'GBIF Backbone Taxonomy: Gallus gallus (Linnaeus, 1758)'
+  url: https://api.gbif.org/v1/species/match?name=Gallus%20gallus
+- key: eg-02
+  title: The biocultural origins and dispersal of domestic chickens (PNAS, 2022)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9214543/
+- key: eg-03
+  title: Lipidome analysis reveals the salting-induced lipid liberation in duck egg yolk (2026)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13226906/
+- key: eg-05
+  title: Natural History, Book 10 (77 CE; trans. H. Rackham)
+  url: https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_10
+- key: eg-06
+  title: 齊民要術・卷第九（雞子） (Qimin Yaoshu, c. 544 CE)
+  url: https://zh.wikisource.org/wiki/%E9%BD%8A%E6%B0%91%E8%A6%81%E8%A1%93/%E5%8D%B7%E7%AC%AC%E4%B9%9D
+- key: eg-07
+  title: 'Diccionario de la lengua española (DLE): huevo'
+  url: https://dle.rae.es/huevo
+- key: eg-08
+  title: 'Vocabolario Treccani: uovo'
+  url: https://www.treccani.it/vocabolario/uovo/
+- key: eg-09
+  title: コトバンク（デジタル大辞泉）：卵
+  url: https://kotobank.jp/word/%E5%8D%B5
+- key: eg-10
+  title: 'KBBI VI Daring: telur'
+  url: https://kbbi.kemendikdasmen.go.id/entri/telur
+- key: eg-11
+  title: 'A Comprehensive Persian-English Dictionary (1892): tukhm'
+  url: https://dsal.uchicago.edu/cgi-bin/app/steingass_query.py?qs=tukhm&searchhws=yes
+- key: tp-01
+  title: Tortilla de patata
+  url: https://realacademiadegastronomia.com/recetas/tortilla-de-patata/
+- key: tp-02
+  title: Cómo hacer la tortilla de Betanzos según Carmen Carro
+  url: https://www.directoalpaladar.com/cultura-gastronomica/como-hacer-la-tortilla-de-betanzos-segun-carmen-carro-maestra-absoluta-de-la-jugosidad
+- key: tp-03
+  title: Precauciones con las tortillas
+  url: https://www.comunidad.madrid/servicios/salud/precauciones-tortillas
+- key: tp-04
+  title: ¿Quién inventó la tortilla de patatas?
+  url: https://realacademiadegastronomia.com/quien-invento-la-tortilla-de-patatas/
+- key: cm-05
+  title: Cocido madrileño
+  url: https://realacademiadegastronomia.com/recetas/cocido-madrileno/
+- key: gz-02
+  title: Gazpacho andaluz
+  url: https://realacademiadegastronomia.com/recetas/gazpacho-andaluz/
+- key: so-14
+  title: 'Mustikarasa (1967): Resep Masakan Indonesia Warisan Sukarno'
+  url: https://archive.org/details/Mustikarasa/page/n360

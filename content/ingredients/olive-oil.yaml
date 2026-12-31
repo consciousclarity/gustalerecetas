@@ -1,0 +1,174 @@
+slug: olive-oil
+name: Olive oil
+category: vegetable-fats-and-oils-edible
+scientificName: null
+checkedOn: '2026-12-31'
+short: Oil pressed from olives, fruity, with a little bitterness and a bite in the throat.
+about:
+- Bitterness and a peppery bite are signs of a good extra virgin oil, not faults. It should smell fruity, and never musty or rancid.
+- Air and light spoil it. Dark glass or a tin protects it better than clear plastic.
+- In old Arabic, whoever said only “oil” meant olive oil. The Spanish word aceite comes from that Arabic word.
+names:
+- name: زيت الزيتون
+  lang: ar
+- name: שמן זית
+  lang: he
+- name: ελαιόλαδο
+  lang: el
+- name: olio d'oliva
+  lang: it
+- name: aceite de oliva
+  lang: es
+- name: huile d'olive
+  lang: fr
+- name: zeytinyağı
+  lang: tr
+forms:
+- name: Extra virgin
+  text: Pressed by machine only, with low acidity and without any fault in taste.
+- name: Virgin
+  text: Made the same way, with a little more acidity.
+- name: Olive oil
+  text: A mix of refined oil and virgin oil, the everyday one.
+- name: Pomace oil
+  text: Taken from the pressed-out remains with a solvent, then refined.
+- name: From green olives
+  text: A bitter oil that old Greek, Roman and Jewish writers knew well.
+kitchens:
+- name: Spain
+  text: A full glass goes into the pan for a paella for four. Over boiled octopus it comes last.
+- name: Italy
+  text: Drop by drop into raw egg yolk for mayonnaise, in a cookbook from Florence.
+- name: Greece
+  text: In the meat sauce of moussaka.
+- name: Provence
+  text: In the broth of bouillabaisse, with garlic, onion, tomato and saffron.
+- name: Turkey
+  text: With vegetables and pulses, above all on the coast.
+notTheSameAs: []
+safety: null
+journey:
+  lede: From the Levant across the Mediterranean, with Phoenicians, Greeks, Romans and Muslims.
+  gap: I have not yet found an old record of how the Spanish took their olive trees to Peru and Mexico.
+  steps:
+  - research: 1
+    kind: home
+    date: 6,500 to 7,000 years ago
+    place: Levant
+    text: People here were already making olive oil in an organised way. Later, presses and crushed stones show a whole industry.
+    certainty: documented
+    source: oo-10
+    points:
+    - Levant
+    roads: []
+    shade: []
+  - research: 3
+    kind: carried
+    date: From the Phoenicians to the Muslims
+    place: Spain
+    text: They brought trees and know-how from the eastern Mediterranean, one after the other. A few olives may have grown here before.
+    certainty: documented
+    source: oo-13
+    points:
+    - Spain
+    roads:
+    - - Eastern Mediterranean
+      - Spain
+    shade: []
+  - research: 4
+    kind: recorded
+    date: 77 CE
+    place: Rome
+    text: Pliny sets the oil of southern Spain equal to that of Istria. The first place he keeps for Italy.
+    certainty: documented
+    source: oo-06
+    points:
+    - Rome
+    roads: []
+    shade: []
+  - research: 5
+    kind: carried
+    date: After a drought, 6th to 8th century
+    place: Al-Andalus
+    text: A long drought had killed the groves. Ships brought new olive trees from North Africa.
+    certainty: documented
+    source: oo-13
+    points:
+    - Al-Andalus
+    roads:
+    - - North Africa
+      - Al-Andalus
+    shade: []
+sources:
+- key: oo-02
+  title: Bioactive Compounds and Quality of Extra Virgin Olive Oil
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7466243/
+- key: oo-03
+  title: 'Vocabolario Treccani: òlio'
+  url: https://www.treccani.it/vocabolario/olio/
+- key: oo-04
+  title: 'Diccionario de la lengua española (DLE): aceite'
+  url: https://dle.rae.es/aceite
+- key: oo-05
+  title: 'TDK Güncel Türkçe Sözlük: zeytinyağı'
+  url: https://sozluk.gov.tr/gts?ara=zeytinya%C4%9F%C4%B1
+- key: oo-06
+  title: Natural History, Book 15 (trans. Rackham, Jones & Eichholz)
+  url: https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_15
+- key: oo-07
+  title: كتاب الأم — باب ما يجامع التمر وما يخالفه
+  url: https://ar.wikisource.org/wiki/%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D8%A3%D9%85/%D9%83%D8%AA%D8%A7%D8%A8_%D8%A7%D9%84%D8%A8%D9%8A%D9%88%D8%B9/%D8%A8%D8%A7%D8%A8_%D9%85%D8%A7_%D9%8A%D8%AC%D8%A7%D9%85%D8%B9_%D8%A7%D9%84%D8%AA%D9%85%D8%B1_%D9%88%D9%85%D8%A7_%D9%8A%D8%AE%D8%A7%D9%84%D9%81%D9%87
+- key: oo-08
+  title: 'Λεξικό της κοινής νεοελληνικής: ελαιόλαδο'
+  url: https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CE%B5%CE%BB%CE%B1%CE%B9%CF%8C%CE%BB%CE%B1%CE%B4%CE%BF
+- key: oo-09
+  title: 'La scienza in cucina e l''arte di mangiar bene: 126. Salsa Maionese'
+  url: https://www.pellegrinoartusi.it/126-salsa-maionese/
+- key: oo-10
+  title: Uncovering Hidden Genetic Diversity in Ancient Palestinian Olive Rootstocks and Insights into Levantine Domestication
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13611641/
+- key: oo-11
+  title: תלמוד בבלי, מסכת מנחות דף פו עמוד א
+  url: https://he.wikisource.org/wiki/%D7%9E%D7%A0%D7%97%D7%95%D7%AA_%D7%A4%D7%95_%D7%90
+- key: oo-12
+  title: 'Omphacinon (unripe olive oil) as a traditional Mediterranean medicinal carrier: an ethnopharmacological appraisal'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13485902/
+- key: oo-13
+  title: New insights in the Spanish gene pool of olive (Olea europaea L.) preserved ex situ and in situ based on high-throughput molecular markers
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10796691/
+- key: oo-14
+  title: 'Chemesthetic Perception in Extra Virgin Olive Oil and Olive Ripening Stage: A Sensory Perspective'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12896914/
+- key: oo-15
+  title: Evaluating the Effect of Packaging Materials on Extra Virgin Olive Oil Quality Under Simulated Household Use and Storage Conditions
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13257077/
+- key: oo-16
+  title: 'The Gut–Heart Axis in Cardiovascular Disease: Microbial Metabolites, Mediterranean and Traditional Turkish Dietary Patterns, and Personalized Medicine'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13607453/
+- key: bb-05
+  title: La bouillabaisse
+  url: https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse
+- key: pv-vv
+  title: Paella Valenciana recipe
+  url: https://www.visitvalencia.com/en/what-to-do-valencia/gastronomy/what-to-eat/paella-valenciana-recipe
+- key: pz-25
+  title: The Nutraceutical Properties of Pizza Napoletana Marinara TSG
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8004925/
+- key: mg-06
+  title: Mousaka (recipe)
+  url: https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka
+- key: ga-02
+  title: Gazpacho andaluz
+  url: https://realacademiadegastronomia.com/recetas/gazpacho-andaluz/
+- key: fa-04
+  title: Receta Fabada asturiana
+  url: https://asturias.com/receta-fabada-asturiana/
+- key: cm-05
+  title: Cocido madrileño
+  url: https://realacademiadegastronomia.com/recetas/cocido-madrileno/
+- key: tp-01
+  title: Tortilla de patata
+  url: https://realacademiadegastronomia.com/recetas/tortilla-de-patata/
+- key: pf-02
+  title: Pulpo a la gallega
+  url: https://realacademiadegastronomia.com/recetas/pulpo-a-feira/

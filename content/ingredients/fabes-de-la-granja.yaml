@@ -1,0 +1,100 @@
+slug: fabes-de-la-granja
+name: Fabes de la granja
+category: pulses-dried-legume-seeds
+scientificName: Phaseolus vulgaris
+checkedOn: '2026-12-31'
+short: The large white beans of Asturias, creamy when cooked. They are the beans of fabada.
+about:
+- The name comes from the Latin word for the broad bean. But fabes are another plant, and it came from America.
+- Dried ones are soaked in cold water overnight. Then they simmer slowly with chorizo, morcilla, lacón, tocino and a ham bone until the broth is thick.
+- Some cooks in Asturias prefer them fresh, even from the freezer, because they turn out creamier.
+names:
+- name: faba
+  lang: es
+forms:
+- name: Dried
+  text: The traditional ones. Soak them the night before.
+- name: Fresh or frozen
+  text: Creamier, and without soaking.
+- name: Faba Asturiana
+  text: The protected name. The European Union registered it in 1996.
+kitchens:
+- name: Asturias
+  text: For fabada asturiana, cooked slowly until the broth is very thick.
+notTheSameAs:
+- name: broad bean
+  text: The old bean of Europe, Vicia faba. It lent its name to the new one.
+safety: null
+journey:
+  lede: A bean of the Andes with an old European name.
+  gap: Nobody has shown me yet when the first fabes were planted in Asturias.
+  steps:
+  - research: 1
+    kind: home
+    date: Before Columbus
+    place: Andes and Mesoamerica
+    text: People made a garden plant out of the wild bean twice, in two places far apart.
+    certainty: documented
+    source: fg-02
+    points:
+    - place: Andes
+      label: Andes
+    - place: Mesoamerica
+      label: Mesoamerica
+    roads: []
+    shade: []
+  - research: 2
+    kind: carried
+    date: After 1529
+    place: Europe
+    text: The first beans that did well in Europe came from the Andes, after Pizarro's expedition to northern Peru. Their genes still show it.
+    certainty: documented
+    source: fg-02
+    points:
+    - Europe
+    roads:
+    - - Northern Peru
+      - Europe
+    shade: []
+  - research: 3
+    kind: recorded
+    date: '1996'
+    place: Asturias
+    text: The European Union protects the name Faba Asturiana.
+    certainty: documented
+    source: fg-09
+    points:
+    - Asturias
+    roads: []
+    shade: []
+sources:
+- key: fg-01
+  title: 'GBIF Backbone Taxonomy: Phaseolus vulgaris L.'
+  url: https://api.gbif.org/v1/species/match?name=Phaseolus%20vulgaris
+- key: fg-02
+  title: Selection and adaptive introgression guided the complex evolutionary history of the European common bean (Nature Communications, 2023)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10076260/
+- key: fg-03
+  title: 'Fatty Acids in Dry Beans (Phaseolus vulgaris L.): A Contribution to Their Analysis and the Characterization of a Diversity Panel (2024)'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11241050/
+- key: fg-06
+  title: 'Diccionario de la lengua española (DLE): faba'
+  url: https://dle.rae.es/faba
+- key: fg-07
+  title: 'Diccionario de la lengua española (DLE): alubia'
+  url: https://dle.rae.es/alubia
+- key: fg-08
+  title: 'Diccionario de la lengua española (DLE): judía'
+  url: https://dle.rae.es/jud%C3%ADa
+- key: fg-09
+  title: 'EU eAmbrosia Geographical Indications Register: Faba Asturiana (PGI-ES-0100)'
+  url: https://webgate.ec.europa.eu/eambrosia-api/api/v1/geographical-indications
+- key: fg-10
+  title: Comentarios reales de los Incas, Primera parte, cap. XXIV (1609)
+  url: https://es.wikisource.org/wiki/Comentarios_reales_(Primera_parte)/XXIV
+- key: fa-01
+  title: Fabada, from La Cocina Asturiana (La Voz de Asturias, 1995)
+  url: https://www.vivirasturias.com/amp/cocina-asturiana/c/0/i/54629173/fabada
+- key: fa-02
+  title: La receta de la fabada asturiana de Casa Gerardo
+  url: https://www.hola.com/cocina/recetas/20200331164533/fabada-asturiana

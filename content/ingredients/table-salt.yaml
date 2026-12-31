@@ -1,0 +1,144 @@
+slug: table-salt
+name: Salt
+category: seasonings
+scientificName: null
+checkedOn: '2026-12-31'
+short: Crystals from the sea or from the rock, in nearly every dish.
+about:
+- Sea salt is made in shallow pools, where the sun dries the water away. Rock salt comes out of mines and is mostly clear.
+- In 1637 the Chinese scholar Song Yingxing wrote that a person can go without sour, sweet, bitter and hot for a year. But after ten days without salt he is too weak to tie up a chicken.
+- Salt draws water from damp air and then clumps, so keep it dry.
+names:
+- name: sal
+  lang: es
+- name: sel
+  lang: fr
+- name: 鹽
+  lang: zh
+- name: tuz
+  lang: tr
+forms:
+- name: Coarse sea salt
+  text: Large crystals, sal gorda in Spain.
+- name: Rock salt
+  text: From the mine. A little iron makes the salt from Pakistan and from Kłodawa in Poland pink.
+- name: Fine table salt
+  text: Often with iodine added, and with something that stops it from clumping.
+kitchens:
+- name: Spain
+  text: Octopus is boiled without salt in Galicia. The salt comes at the end, on the plate.
+- name: Italy
+  text: Kneaded into the dough of a Neapolitan pizza.
+- name: India
+  text: Most of the salt people eat is added at home, in the pot or at the table.
+- name: Provence
+  text: In the broth of bouillabaisse.
+notTheSameAs:
+- name: soda
+  text: Pliny keeps them apart, although some bakers took soda instead of salt.
+safety: null
+journey:
+  lede: Salt did not start in one place. People found it in many, and in some they dug for centuries.
+  gap: The caravans through the Sahara and the salt wells of China are still missing here. I am looking for good sources.
+  steps:
+  - research: 1
+    kind: recorded
+    date: Since about 5000 BCE
+    place: Duzdagi, Azerbaijan
+    text: One of the oldest rock salt mines in the world.
+    certainty: documented
+    source: ts-01
+    points:
+    - place: Duzdagi
+      label: Duzdagi
+    roads: []
+    shade: []
+  - research: 2
+    kind: recorded
+    date: Bronze Age to 18th century
+    place: Hallstatt, Austria
+    text: The salt in these mines even preserved what the miners left behind. That is how we know what they ate.
+    certainty: documented
+    source: ts-04
+    points:
+    - place: Hallstatt
+      label: Hallstatt
+    roads: []
+    shade: []
+  - research: 4
+    kind: carried
+    date: 77 CE
+    place: Rome
+    text: Pliny writes of salt that was brought from Cappadocia in little bricks. That one was for the skin. The best sea salt, he says, comes from Cyprus.
+    certainty: documented
+    source: ts-02
+    points:
+    - Rome
+    roads:
+    - - Cappadocia
+      - Rome
+    shade: []
+  - research: 5
+    kind: recorded
+    date: 1380s to 1996
+    place: Wieliczka, Poland
+    text: For six hundred years, miners dug salt here. Today it comes from the water in the old mine.
+    certainty: documented
+    source: ts-01
+    points:
+    - place: Wieliczka
+      label: Wieliczka
+    roads: []
+    shade: []
+sources:
+- key: ts-01
+  title: Sodium Chloride in Food
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12345736/
+- key: ts-02
+  title: Natural History, Book 31 (trans. Rackham, Jones & Eichholz)
+  url: https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_31
+- key: ts-03
+  title: 'India''s tryst with salt: Dandi march to low sodium salts'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10720971/
+- key: ts-04
+  title: Hallstatt miners consumed blue cheese and beer during the Iron Age and retained a non-Westernized gut microbiome until the Baroque period
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8660109/
+- key: ts-05
+  title: 'Archaeomagnetic dating as a tool to overcome the Hallstatt plateau: A combined chronological approach at the salt production site of Piscina Torta (Rome, Italy)'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13345286/
+- key: ts-06
+  title: 天工開物 — 作咸第五
+  url: https://zh.wikisource.org/wiki/%E5%A4%A9%E5%B7%A5%E9%96%8B%E7%89%A9/%E4%BD%9C%E5%92%B8%E7%AC%AC%E4%BA%94
+- key: ts-08
+  title: 'TDK Güncel Türkçe Sözlük: tuz'
+  url: https://sozluk.gov.tr/gts?ara=tuz
+- key: bb-05
+  title: La bouillabaisse
+  url: https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse
+- key: pv-vv
+  title: Paella Valenciana recipe
+  url: https://www.visitvalencia.com/en/what-to-do-valencia/gastronomy/what-to-eat/paella-valenciana-recipe
+- key: pz-25
+  title: The Nutraceutical Properties of Pizza Napoletana Marinara TSG
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8004925/
+- key: mg-06
+  title: Mousaka (recipe)
+  url: https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka
+- key: ga-01
+  title: 'El Practicón: receta del verdadero gazpacho andaluz, pp. 132-134'
+  url: https://archive.org/details/elpracticntrat00muro
+- key: fa-04
+  title: Receta Fabada asturiana
+  url: https://asturias.com/receta-fabada-asturiana/
+- key: cm-05
+  title: Cocido madrileño
+  url: https://realacademiadegastronomia.com/recetas/cocido-madrileno/
+- key: tp-01
+  title: Tortilla de patata
+  url: https://realacademiadegastronomia.com/recetas/tortilla-de-patata/
+- key: pf-01
+  title: Las siete claves del mejor pulpeiro de Galicia para hacer un pulpo á feira perfecto
+  url: https://www.directoalpaladar.com/ingredientes-y-alimentos/siete-claves-para-hacer-un-pulpo-a-feira-perfecto-y-por-que-se-llama-asi
+- key: pf-02
+  title: Pulpo a la gallega
+  url: https://realacademiadegastronomia.com/recetas/pulpo-a-feira/
