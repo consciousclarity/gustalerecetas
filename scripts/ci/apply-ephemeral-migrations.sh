@@ -652,6 +652,30 @@ else
   fi
 fi
 
+# gus-293 the researched ingredient pages. Needs 0085. It skips cleanly or proves itself.
+require_file "db/migrations/gus-293-ingredient-pages.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-293-ingredient-pages.sql (the researched ingredient pages)"
+else
+  run_psql -f db/migrations/gus-293-ingredient-pages.sql 2>&1 | tee "$LOG_DIR/mgus293.log"
+  if ! grep -qE 'skipped cleanly|GUS293_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus293.log"; then
+    echo "::error::the gus-293 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
+# gus-294 the researched ingredient pages. Needs 0085. It skips cleanly or proves itself.
+require_file "db/migrations/gus-294-ingredient-pages.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-294-ingredient-pages.sql (the researched ingredient pages)"
+else
+  run_psql -f db/migrations/gus-294-ingredient-pages.sql 2>&1 | tee "$LOG_DIR/mgus294.log"
+  if ! grep -qE 'skipped cleanly|GUS294_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus294.log"; then
+    echo "::error::the gus-294 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 apply_sql_marker "Apply the families from the own text (gus-275)" "db/migrations/gus-275-families-from-own-text.sql" "mgus275.log" "the families from the own text" "GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS" 1
 apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1
 # gus-272 corrects the rows that 0079 wrote. Here it must prove itself or

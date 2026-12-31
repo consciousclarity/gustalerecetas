@@ -19,8 +19,17 @@ the same day.
   no ruling; the case remains pending, so the hedged wording shipped by
   this migration is still the correct one.
 - Applier: Hermes, over the loopback psql path, in ONE transaction
-  (`-X -v ON_ERROR_STOP=1`), shared `postgres` superuser at the owner's
-  direction (the docker gate is unavailable to the agent's account).
+  (`-X -v ON_ERROR_STOP=1`), shared `postgres` superuser (the docker gate
+  is unavailable to the agent's account).
+  **The owner did NOT name the superuser for this migration.** His
+  direction was "Apply #632, with the same steps as #630", which names
+  the STEPS — the backup, the dry runs, the single transaction, the
+  ledger row, the receipt, the production check — and the credential was
+  carried over from #630's precedent instead of being asked for. That
+  carry-over is recorded here because the earlier wording of this line
+  read as though the credential had been authorised, and it had not
+  been: "same steps as before" does not carry the credential. See Rule 1
+  in `docs/RULES.md`.
 
 ## Backup
 
@@ -59,6 +68,39 @@ the same day.
   `def44c440bed…`, `applied_by='Hermes'`, applied_at 2026-12-26
   15:01:26 UTC, note naming PR #632, the loopback path, the credential
   and the owner's direction. Verified in both directions.
+  **The note's own words are "credential: shared postgres superuser,
+  owner-authorised".** The apply was directed, but the superuser was not
+  separately named for this migration, so "owner-authorised" overstates
+  what the owner said. The ledger row is a live row and is not edited
+  here; this receipt records the difference.
+
+  **Was the superuser NEEDED? No — the house writer role would have been
+  enough.** This was measured, not assumed, on 2026-12-31:
+
+  - the migration writes only DATA. It touches `description_sentences`,
+    `dishes` and `dish_dish_techniques` — `UPDATE`, `INSERT` and
+    `DELETE` on the first two and `UPDATE` on the third — and creates
+    its own TEMP tables. It alters no table, creates no index, changes
+    no column type, and writes no extension.
+  - on live, the `gustale` writer role holds SELECT, INSERT, UPDATE,
+    DELETE, TRUNCATE, REFERENCES and TRIGGER on `description_sentences`
+    and `dishes`, the same on `dish_dish_techniques`, and TEMP on the
+    database. It is a member of no role, and it owns neither table.
+  - REHEARSED, on a copy of live with live's own grants for `gustale`
+    replayed on it: the migration's own bytes, run as `gustale`, landed
+    **5 change(s)** and cleared every sentence guard. It then stopped on
+    a DATA check of its own — "P3: a derived description column
+    disagrees with its sentences" — because a later migration rewrote
+    the derived columns after this one landed, so the copy no longer
+    holds the state this migration expects.
+  - the SAME bytes on the SAME copy, as the superuser, stopped on the
+    SAME guard with the SAME message. So what stopped it was the
+    migration's own precondition, not the privilege.
+
+  So the superuser was a credential that was neither asked for nor
+  needed: the least-privilege role could do this work. Rule 1b is what
+  makes that a rule and not a habit — and this receipt is the first
+  case where the habit was measured and found wanting.
 
 ## Independent read-back (separate read-only connection)
 

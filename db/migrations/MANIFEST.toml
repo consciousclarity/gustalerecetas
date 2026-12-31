@@ -595,6 +595,14 @@ file = "db/migrations/gus-292-paella-valenciana-recipe-draft.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-293-ingredient-pages.sql"
+phase = "chain"
+
+[[migration]]
+file = "db/migrations/gus-294-ingredient-pages.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-275-families-from-own-text.sql"
 phase = "chain"
 

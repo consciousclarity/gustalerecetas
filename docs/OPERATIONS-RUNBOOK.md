@@ -382,6 +382,9 @@ bash scripts/hermes/check-rebuild-script-drift.sh
 
 Exit `0` = in sync, `1` = drift, `2` = a file was missing so the check could not run.
 
+Every successful deploy runs this check by itself. If the copies are old, the Telegram deploy
+message says so. It installs nothing and cannot fail the deploy.
+
 **This check exists because the drift was invisible for eight days.** PR #408 (`3820a18`,
 2026-12-05) gave `rebuild-web-live.sh` its `/api/content-version` read, so the timer can see a
 DEPTH write — a bundle that adds journey beats to a dish does not move `dishes.updated_at`, so

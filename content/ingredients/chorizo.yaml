@@ -1,0 +1,103 @@
+slug: chorizo
+name: Chorizo
+category: preserved-or-partly-preserved-sausages
+scientificName: null
+checkedOn: '2026-12-31'
+short: A cured sausage of coarse pork and fat, red from paprika.
+about:
+- 'In Spain the law says what a chorizo is: minced meat and fat, usually pork, with paprika, stuffed into a casing and cured. It may be smoked, but it does not have to be.'
+- A good one holds together when you slice it.
+- For a cocido madrileño it is boiled in a pot of its own, in a little of the broth.
+names: []
+forms:
+- name: Smoked, from Asturias
+  text: Smoked over wood. It belongs in fabada.
+- name: Dry-cured
+  text: With or without smoke. The chorizo from La Rioja has had a protected name since 2007.
+- name: With chilli and vinegar
+  text: Here the vinegar comes through after about two weeks.
+kitchens:
+- name: Asturias
+  text: Washed in hot water, then simmered with fabes, morcilla and cured pork belly.
+- name: Madrid
+  text: Boiled apart in cocido broth, then served with the meat and the chickpeas.
+- name: Mexico
+  text: 'In a book of 1845: cooked with pork and hen, then fried in lard with tomato, garlic and pickled chillies.'
+notTheSameAs:
+- name: chouriço
+  text: The sausage of Portugal, with red pepper paste and smoke from cork and holm oak.
+safety: null
+journey:
+  lede: A Spanish sausage that stood in a Mexican cookbook by 1845.
+  gap: When did paprika get into the sausage, and when did chorizo cross the ocean? I have no old source for either yet.
+  steps:
+  - research: 1
+    kind: home
+    date: No date known
+    place: Spain
+    text: It is a traditional sausage of Spain. How old it is, none of our sources says.
+    certainty: documented
+    source: ch-01
+    points:
+    - Spain
+    roads: []
+    shade: []
+  - research: 2
+    kind: recorded
+    date: '1845'
+    place: Mexico
+    text: A Mexican cookbook cooks chorizos with pork and hen.
+    certainty: documented
+    source: ch-11
+    points:
+    - Mexico
+    roads: []
+    shade: []
+  - research: 3
+    kind: recorded
+    date: '1894'
+    place: Canary Islands
+    text: A cookbook printed in Madrid puts three chorizos into a great stew from the islands.
+    certainty: documented
+    source: ch-09
+    points:
+    - Canary Islands
+    roads: []
+    shade: []
+sources:
+- key: ch-01
+  title: Use of Different O/W or W/O Emulsions as Functional Ingredients to Reduce Fat Content and Improve Lipid Profile in Spanish Cured Processed Meat Product ('Chorizo') (2024)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11275596/
+- key: ch-02
+  title: Changes in the Sensory Odor Profile during Chorizo Maturation and Their Relationship with Volatile Compound Patterns (2023)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10000412/
+- key: ch-03
+  title: Microbial spoilage of portuguese chouriço along shelf life period (2013)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3804184/
+- key: ch-04
+  title: 'EU eAmbrosia Register: Chorizo Riojano (PGI-ES-0654)'
+  url: https://webgate.ec.europa.eu/eambrosia-api/api/v1/geographical-indications
+- key: ch-05
+  title: 'Diccionario de la lengua española (DLE): chorizo'
+  url: https://dle.rae.es/chorizo
+- key: ch-06
+  title: 'Dicionário Priberam da Língua Portuguesa: chouriço'
+  url: https://dicionario.priberam.org/chouri%C3%A7o
+- key: ch-09
+  title: 'El Practicón: Tratado completo de cocina (Madrid, 1894)'
+  url: https://archive.org/details/elpracticntrat00muro
+- key: ch-11
+  title: Diccionario de cocina, o El nuevo Cocinero mexicano (1845)
+  url: https://archive.org/details/bub_gb_NdQqAAAAYAAJ
+- key: fa-01
+  title: Fabada, from La Cocina Asturiana (La Voz de Asturias, 1995)
+  url: https://www.vivirasturias.com/amp/cocina-asturiana/c/0/i/54629173/fabada
+- key: fa-02
+  title: La receta de la fabada asturiana de Casa Gerardo
+  url: https://www.hola.com/cocina/recetas/20200331164533/fabada-asturiana
+- key: cm-03
+  title: Cocido madrileño clásico, según el chef Juanjo López
+  url: https://www.hola.com/cocina/noticias/20190319747334/cocido-madrileno-receta-cocina-frente-chef-juanjo-lopez/
+- key: cm-05
+  title: Cocido madrileño
+  url: https://realacademiadegastronomia.com/recetas/cocido-madrileno/

@@ -1,0 +1,212 @@
+slug: cucumber
+name: Cucumber
+category: cucurbits-fruiting-vegetables
+scientificName: Cucumis sativus
+checkedOn: '2026-12-31'
+short: A crisp, watery fruit that we eat green, before it is ripe.
+about:
+- A good one is firm, slim and green. When it turns yellow or swells in the middle, it is past its best. If one is bitter, it is most bitter at the stem end.
+- 'What the old Romans called cucumis was something else: a young melon with fine hairs. Real cucumbers are smooth, and they only came to Europe after Roman times.'
+- In Iran the ripe yellow ones are picked too, but only for their seeds.
+names:
+- name: खीरा
+  lang: hi
+- name: کھیرا
+  lang: ur
+- name: வெள்ளரி
+  lang: ta
+- name: خیار
+  lang: fa
+- name: 胡瓜
+  lang: zh
+- name: きゅうり
+  lang: ja
+- name: αγγούρι
+  lang: el
+- name: hıyar
+  lang: tr
+- name: concombre
+  lang: fr
+- name: pepino
+  lang: es
+- name: cetriolo
+  lang: it
+- name: mentimun
+  lang: id
+forms:
+- name: Slicing cucumber
+  text: Smooth, dark green, with large seeds. In North America often waxed, so people peel it.
+- name: English cucumber
+  text: Long and thin-skinned, mild, with soft seeds.
+- name: Pickling cucumber
+  text: Short, bumpy and crunchy.
+- name: Lemon cucumber
+  text: Round, yellow and sweet.
+- name: Baram
+  text: From Gilan in northern Iran, thick and up to a metre long.
+kitchens:
+- name: Iran
+  text: Raw with salt, pickled, or chopped into yoghurt as māst-o-khiār.
+- name: India
+  text: Peeled and cooked in a curry, in a recipe from Calcutta in 1869.
+- name: China
+  text: A farm manual of the 6th century keeps it in fragrant bean paste.
+- name: Korea
+  text: Fermented as kimchi, oi sobagi.
+- name: Poland
+  text: Fermented in brine with garlic, dill, horseradish and a leaf of oak, cherry or blackcurrant.
+- name: France
+  text: The small ones become cornichons in vinegar, for cold meat.
+notTheSameAs:
+- name: snake melon
+  text: Also sold as “Armenian cucumber”. It is a melon, long, ribbed and not sweet.
+safety: null
+journey:
+  lede: East to China first. The way west took centuries longer, and it had two roads.
+  gap: How it came from China to Korea and Japan, I have not found out yet.
+  steps:
+  - research: 1
+    kind: home
+    date: Before written records
+    place: Indian subcontinent
+    text: It is native here. Its closest wild relative grows in Southeast Asia.
+    certainty: documented
+    source: cu-01
+    points:
+    - Indian subcontinent
+    roads: []
+    shade: []
+  - research: 2
+    kind: carried
+    date: 2,000 years ago or earlier
+    place: China
+    text: It was carried east, and 2,000 years ago it was grown in China.
+    certainty: documented
+    source: cu-01
+    points:
+    - China
+    roads:
+    - - Indian subcontinent
+      - China
+    shade: []
+  - research: 3
+    kind: recorded
+    date: 6th or 7th century
+    place: Iran, Iraq and Turkey
+    text: Syriac, Persian and Greek writings speak of it in this region.
+    certainty: likely
+    source: cu-01
+    points:
+    - Iran
+    roads: []
+    shade:
+    - IQ
+    - TR
+  - research: 5
+    kind: recorded
+    date: Mid-9th century
+    place: Spain
+    text: Arabic medical books point to cucumbers in Spain. A hundred years later they are described in Andalusia.
+    certainty: likely
+    source: cu-01
+    points:
+    - Spain
+    roads: []
+    shade: []
+  - research: 6
+    kind: recorded
+    date: Late 11th century
+    place: Southern Italy
+    text: Books translated from Arabic into Latin show that it was known here.
+    certainty: documented
+    source: cu-01
+    points:
+    - Southern Italy
+    roads: []
+    shade: []
+  - research: 4
+    kind: carried
+    date: Before 1300
+    place: Eastern and northern Europe
+    text: The other road seems to have gone over land, from Persia into the east and north of Europe.
+    certainty: likely
+    source: cu-01
+    points:
+    - Eastern Europe
+    roads:
+    - - Persia
+      - Eastern Europe
+    shade: []
+sources:
+- key: cu-01
+  title: 'Occidental diffusion of cucumber (Cucumis sativus) 500–1300 CE: two routes to Europe'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3241595/
+- key: cu-02
+  title: Cucumber (Cucumis sativus) and melon (C. melo) have numerous wild relatives in Asia and Australia
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2922565/
+- key: cu-03
+  title: CUCUMBER — Encyclopaedia Iranica (Vol. VI, Fasc. 5, pp. 450–452)
+  url: https://www.iranicaonline.org/articles/cucumber/
+- key: cu-04
+  title: 齊民要術・卷第二（種越瓜、胡瓜法）
+  url: https://zh.wikisource.org/wiki/%E9%BD%8A%E6%B0%91%E8%A6%81%E8%A1%93/%E5%8D%B7%E7%AC%AC%E4%BA%8C
+- key: cu-05
+  title: Safarnama, section 58 (Mecca)
+  url: https://ganjoor.net/naserkhosro/safarname/sh58
+- key: cu-06
+  title: 'The Indian Cookery Book: A Practical Handbook (Calcutta, 1869)'
+  url: https://archive.org/details/b2152824x
+- key: cu-07
+  title: 'A Dictionary of Urdu, Classical Hindi, and English: khīrā (p. 886)'
+  url: https://dsal.uchicago.edu/cgi-bin/app/platts_query.py?qs=khira&searchhws=yes
+- key: cu-08
+  title: 'Tamil Lexicon: வெள்ளரி (p. 3792)'
+  url: https://dsal.uchicago.edu/cgi-bin/app/tamil-lex_query.py?qs=%E0%AE%B5%E0%AF%86%E0%AE%B3%E0%AF%8D%E0%AE%B3%E0%AE%B0%E0%AE%BF&searchhws=yes
+- key: cu-09
+  title: レファレンス協同データベース：『きゅうり』という言葉の語源（1000343107）
+  url: https://crd.ndl.go.jp/reference/detail?page=ref_view&id=1000343107
+- key: cu-10
+  title: レファレンス協同データベース：なにわの伝統野菜「毛馬胡瓜」（1000362100）
+  url: https://crd.ndl.go.jp/reference/detail?page=ref_view&id=1000362100
+- key: cu-11
+  title: 'FoodLink: Cucumber'
+  url: https://extension.purdue.edu/foodlink/food.php?food=cucumber
+- key: cu-12
+  title: 'Wild vascular plants gathered for consumption in the Polish countryside: a review'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1859986/
+- key: cu-13
+  title: 'Kimchi throughout millennia: a narrative review on the early and modern history of kimchi'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10068239/
+- key: cu-14
+  title: 'Etymologisches Wörterbuch des Deutschen (DWDS): Gurke'
+  url: https://www.dwds.de/wb/etymwb/Gurke
+- key: cu-15
+  title: 'Trésor de la langue française informatisé (CNRTL): concombre'
+  url: https://www.cnrtl.fr/definition/concombre
+- key: cu-16
+  title: 'Trésor de la langue française informatisé (CNRTL): cornichon'
+  url: https://www.cnrtl.fr/definition/cornichon
+- key: cu-17
+  title: 'Diccionario de la lengua española (DLE): pepino'
+  url: https://dle.rae.es/pepino
+- key: cu-18
+  title: 'Vocabolario Treccani: cetrïòlo'
+  url: https://www.treccani.it/vocabolario/cetriolo/
+- key: cu-19
+  title: 'TDK Güncel Türkçe Sözlük: hıyar'
+  url: https://sozluk.gov.tr/gts?ara=h%C4%B1yar
+- key: cu-20
+  title: 'Λεξικό της κοινής νεοελληνικής: αγγούρι'
+  url: https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CE%B1%CE%B3%CE%B3%CE%BF%CF%8D%CF%81%CE%B9
+- key: cu-21
+  title: 'KBBI VI Daring: mentimun'
+  url: https://kbbi.kemendikdasmen.go.id/entri/mentimun
+- key: cu-22
+  title: 'A Comprehensive Persian-English Dictionary: khiyār (p. 490)'
+  url: https://dsal.uchicago.edu/cgi-bin/app/steingass_query.py?qs=khiyar&searchhws=yes
+- key: hc-03
+  title: How Chicken Rice Became Singapore's National Dish
+  url: https://eatbook.sg/chicken-rice-history/
+- key: s10
+  title: Acculturation of Peranakan Culture in the Diversity of Laksa Menu in Southeast Asia
+  url: https://scholarhub.ui.ac.id/irhs/vol7/iss2/18

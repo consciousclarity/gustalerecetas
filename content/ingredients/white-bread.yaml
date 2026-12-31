@@ -1,0 +1,135 @@
+slug: white-bread
+name: White bread
+category: leavened-bread-and-similar
+scientificName: null
+checkedOn: '2026-12-31'
+short: A loaf of fine wheat flour with a pale crumb and a golden crust.
+about:
+- For white flour, the bran and the germ of the wheat are milled away. Water, salt and yeast or sourdough do the rest.
+- A good crust is crisp and the crumb a little chewy. Sourdough gives more taste and a light acidity.
+- Old bread is an ingredient of its own. In Spain, the crumb of yesterday's loaf thickens gazpacho and holds the little dumplings of a cocido together.
+names:
+- name: pan
+  lang: es
+- name: pane
+  lang: it
+- name: ekmek
+  lang: tr
+forms:
+- name: Baguette
+  text: Flour, water, salt and yeast or leaven, and nothing else.
+- name: Sourdough loaf
+  text: Raised slowly, with more taste and a darker crumb.
+- name: Sliced bread
+  text: Soft and even, from the factory.
+- name: Day-old crumb
+  text: Miga in Spanish, without the crust, for soaking.
+kitchens:
+- name: Spain
+  text: Crumb from the day before is soaked in cold water and blended into gazpacho.
+- name: France
+  text: The baguette is the bread people eat most, all year round.
+- name: Italy
+  text: Pliny already praised the fine flour from Campania and Pisa.
+- name: Greece
+  text: In old Greece there were many breads, sweet ones and savoury ones.
+notTheSameAs:
+- name: wholegrain bread
+  text: There, the bran and the germ stay in the flour.
+safety: null
+journey:
+  lede: Perhaps from Egypt to Greece and Rome. But the oldest loaf was found somewhere else.
+  gap: How wheat bread came to America, I cannot show you yet.
+  steps:
+  - research: 1
+    kind: home
+    date: Ancient times
+    place: Egypt
+    text: Sourdough bread is believed to have begun here, with a dough that somebody left standing. The Egyptians also used the foam of beer.
+    certainty: likely
+    source: wb-06
+    points:
+    - Egypt
+    roads: []
+    shade: []
+  - research: 2
+    kind: recorded
+    date: More than 5,000 years ago
+    place: Switzerland
+    text: The oldest leavened bread that anybody has dug up comes from here.
+    certainty: documented
+    source: wb-06
+    points:
+    - Switzerland
+    roads: []
+    shade: []
+  - research: 3
+    kind: carried
+    date: About 800 BCE
+    place: Greece
+    text: From Egypt, the knowledge of sourdough spread to Greece and later through the Roman Empire.
+    certainty: likely
+    source: wb-06
+    points:
+    - Greece
+    roads:
+    - - Egypt
+      - Greece
+    shade: []
+  - research: 4
+    kind: recorded
+    date: 77 CE
+    place: Rome
+    text: Pliny writes that flour from common wheat makes the best bread and the most famous pastry.
+    certainty: documented
+    source: wb-01
+    points:
+    - Rome
+    roads: []
+    shade: []
+  - research: 5
+    kind: recorded
+    date: 77 CE
+    place: Gaul and Spain
+    text: Here people raise their dough with the foam of beer, writes Pliny. That is why their bread is lighter than elsewhere.
+    certainty: documented
+    source: wb-01
+    points:
+    - place: Gaul
+      label: Gaul
+    - place: Spain
+      label: Spain
+    roads: []
+    shade:
+    - FR
+sources:
+- key: wb-01
+  title: Natural History, Book 18 (trans. Rackham, Jones & Eichholz)
+  url: https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_18
+- key: wb-02
+  title: Artisanal know-how and culture of baguette bread
+  url: https://ich.unesco.org/en/RL/artisanal-know-how-and-culture-of-baguette-bread-01883
+- key: wb-03
+  title: 'Vocabolario Treccani: pane'
+  url: https://www.treccani.it/vocabolario/pane/
+- key: wb-04
+  title: 'TDK Güncel Türkçe Sözlük: ekmek'
+  url: https://sozluk.gov.tr/gts?ara=ekmek
+- key: wb-05
+  title: Separating Myths From Facts About Bread and Health
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12930236/
+- key: wb-06
+  title: 'From Ancient Fermentations to Modern Biotechnology: Historical Evolution, Microbial Mechanisms, and the Role of Natural and Commercial Starter Cultures in Shaping Organic and Sustainable Food Systems'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12731747/
+- key: wb-07
+  title: Quantitative Assessment of Volatile Profile and Sensory Perception of Artisan Bread Made in the City of Valencia
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11640285/
+- key: ga-01
+  title: 'El Practicón: receta del verdadero gazpacho andaluz, pp. 132-134'
+  url: https://archive.org/details/elpracticntrat00muro
+- key: ga-02
+  title: Gazpacho andaluz
+  url: https://realacademiadegastronomia.com/recetas/gazpacho-andaluz/
+- key: cm-05
+  title: Cocido madrileño
+  url: https://realacademiadegastronomia.com/recetas/cocido-madrileno/

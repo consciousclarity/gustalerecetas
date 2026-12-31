@@ -427,6 +427,9 @@ jobs:
             || python3 -m pip install --quiet --disable-pip-version-check pyyaml
           python3 scripts/ci/test-deploy-rollback.py
 
+      - name: A deploy says when the server's rebuild copies are old
+        run: python3 scripts/ci/test-rebuild-copies-note.py
+
       # The CSS-token gate, in the job that ALWAYS runs.
       #
       # The lint job is skipped for a docs-only pull request, and a
@@ -3044,11 +3047,42 @@ jobs:
               fi
               bash "$VERIFY_SCRIPT"
 
+        # The 30-minute rebuild timer runs COPIES of our scripts, and only
+        # install-rebuild-timer.sh refreshes them. Old copies are invisible:
+        # once they stayed eight days while every deploy reported success.
+        # So compare them after each good deploy and say it in the Telegram
+        # message. It reads only, installs nothing, and cannot fail a deploy.
+        - name: Are the server's rebuild copies current?
+          id: rebuild_copies
+          continue-on-error: true
+          uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+          with:
+            version: 1.8.2
+            host: ${{ secrets.HOSTINGER_HOST }}
+            username: ${{ secrets.HOSTINGER_USER }}
+            key: ${{ secrets.HOSTINGER_SSH_KEY }}
+            command_timeout: 1m
+            capture_stdout: true
+            envs: DEPLOY_BUILD_DIR
+            # The answer line is put together at run time, so that the text
+            # of this script can never be mistaken for the answer.
+            script: |
+              rc=0
+              GUSTALE_SRC_DIR="$DEPLOY_BUILD_DIR" bash "$DEPLOY_BUILD_DIR/scripts/hermes/check-rebuild-script-drift.sh" || rc=$?
+              case "$rc" in
+                0) state=current ;;
+                1) state=old ;;
+                *) state=unknown ;;
+              esac
+              echo "REBUILD_COPIES=$state"
+
         # ── Post-deploy notification ──────────────────────────────────
         # Runs always (success + failure) and posts a Telegram message.
         # Silently no-ops if TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is unset.
         - name: Notify Telegram (deploy outcome)
           if: always()
+          env:
+            REBUILD_COPIES: ${{ steps.rebuild_copies.outputs.stdout }}
           run: |
             SHORT_SHA="${GITHUB_SHA::8}"
             REPO_NAME="${{ github.repository }}"
@@ -3069,6 +3103,14 @@ jobs:
             # 'unexpected EOF while looking for matching `"' and the
             # whole step exits 2. Keep the message one line.
             MSG="${EMOJI} *${HEAD}* Repo: \`${REPO_NAME}\` Commit: \`${SHORT_SHA}\` Branch: \`${{ github.ref_name }}\` Author: ${{ github.actor }} View run: ${RUN_URL}"
+            case "$REBUILD_COPIES" in
+              *REBUILD_COPIES=old*)
+                echo "::warning::The server's rebuild copies are older than the repo. Run scripts/hermes/install-rebuild-timer.sh on the server."
+                MSG="${MSG} ⚠️ The server's rebuild scripts are older than the repo. Hostibot can update them with \`install-rebuild-timer.sh\`."
+                ;;
+              *REBUILD_COPIES=current*) echo "The server's rebuild copies are current." ;;
+              *) echo "The server's rebuild copies were not compared." ;;
+            esac
 
             if [ -z "${{ secrets.TELEGRAM_BOT_TOKEN }}" ] || [ -z "${{ secrets.TELEGRAM_CHAT_ID }}" ]; then
               echo "::notice::TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set — skipping Telegram notification (deploy ${{ job.status }})"
