@@ -1,125 +1,237 @@
 ---
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
 /**
- * /ingredients — Recipes-domain encyclopedia index.
- * Geo builds drop this tree in post-build.mjs.
+ * THE INGREDIENTS, ON THEIR SHELVES — docs/design/PAGES.md "Ingredients".
+ *
+ * A reader looks for an ingredient where it stands in a kitchen. The
+ * shelves come from the ingredients' categories (lib/ingredientShelves).
+ * One with a drawing is a card, one without is a name, so the page fills
+ * up by itself.
+ *
+ * Every link is in the HTML. JavaScript adds the search field and the
+ * A to Z, and shows both only then.
  */
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SabiNote from "../../components/dish/SabiNote.astro";
 import Layout from "../../layouts/Layout.astro";
-import { type IngredientListItem, listAllIngredients } from "../../lib/api";
+import { getIngredient, listAllIngredients } from "../../lib/api";
 import { buildAbort } from "../../lib/buildFailure";
 import { propertyName } from "../../lib/domain";
-import { ingredientCategoryLabel } from "../../lib/entityModel";
+import {
+  INGREDIENTS_ALL_SHELVES,
+  INGREDIENTS_BY_LETTER,
+  INGREDIENTS_BY_SHELF,
+  INGREDIENTS_FIND,
+  INGREDIENTS_FIND_EXAMPLE,
+  INGREDIENTS_HAS_MAP,
+  INGREDIENTS_ORDER,
+  INGREDIENTS_SABI_NOT_FOUND,
+  ingredientsLede,
+} from "../../lib/entityStrings";
+import { srcSetFromVariants } from "../../lib/imageSrcSet";
+import { ingredientDrawing } from "../../lib/ingredientDrawings";
+import {
+  byLetter,
+  fillShelves,
+  type ShelfItem,
+  searchWords,
+} from "../../lib/ingredientShelves";
+import "../../styles/entities.css";
+import "../../styles/ingredient-shelves.css";
 
-let ingredients: IngredientListItem[] = [];
-// PR 2 — the eyebrow and title must name THIS property, not the other
-// one. Computed in the frontmatter so the value is available to both
-// the <Layout> props and the template.
-const property = propertyName();
-
+let items: ShelfItem[] = [];
 try {
-  ingredients = await listAllIngredients();
+  items = await Promise.all(
+    (await listAllIngredients()).map(async (ingredient) => {
+      const drawn = ingredientDrawing(ingredient.slug) !== null;
+      // A researched page goes live with its drawing, so only a drawn
+      // ingredient can have a sentence and other names.
+      const page = drawn ? (await getIngredient(ingredient.slug)).page : null;
+      return {
+        slug: ingredient.slug,
+        name: ingredient.canonicalName,
+        category: ingredient.category,
+        short: page?.short ?? null,
+        names: page?.names.map((n) => n.name) ?? [],
+        drawn,
+      };
+    }),
+  );
 } catch (err) {
   // A broken API must not bake an EMPTY ingredient list into the site.
   // The page would render as "no ingredients", the build would succeed,
-  // and the deploy would go green -- with the pantry index broken and
-  // nothing in the pipeline objecting. See lib/buildFailure.ts.
+  // and the deploy would go green. See lib/buildFailure.ts.
   throw buildAbort("GET /api/ingredients", err);
 }
+const shelves = fillShelves(items);
+const letters = byLetter(items);
+
+const picture = (slug: string) => {
+  const drawing = ingredientDrawing(slug);
+  return drawing
+    ? {
+        src: drawing.variantsUrls["680"],
+        srcset: srcSetFromVariants(drawing.variantsUrls),
+        width: drawing.width,
+        height: drawing.height,
+        alt: drawing.altText,
+      }
+    : null;
+};
 ---
 
 <Layout
-  title={`Ingredients — ${property}`}
-  description="Browse the Gustale ingredient encyclopedia — the pantry behind world dishes."
+  title={`Ingredients — ${propertyName()}`}
+  description="Every ingredient in the atlas, sorted like a kitchen: what it is, how it travelled, and the dishes that use it."
 >
   <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'Ingredients' }]} />
 
-  <article class="wrap page ingredients-index">
-    <header class="ing-hero">
-      <p class="eyebrow">{property}</p>
-      <h1>Ingredients</h1>
-      <p class="lede">
-        The pantry behind the atlas — open entries that link dishes across regions.
-        Pick an ingredient to see which published dishes use it.
-      </p>
+  <article class="wrap shelves" data-shelves>
+    <header class="shelves__head">
+      <div>
+        <h1 class="ent-head__title">Ingredients</h1>
+        <p class="ent-head__definition">{ingredientsLede(items.length, shelves.length)}</p>
+      </div>
+      <div class="shelves__find" data-find hidden>
+        <label class="shelves__label" for="find-ingredient">{INGREDIENTS_FIND}</label>
+        <input
+          class="search-field__input shelves__input"
+          id="find-ingredient"
+          type="search"
+          placeholder={INGREDIENTS_FIND_EXAMPLE}
+          autocomplete="off"
+        />
+        <div class="shelves__order" role="group" aria-label={INGREDIENTS_ORDER}>
+          <button type="button" data-order="shelf" aria-pressed="true">{INGREDIENTS_BY_SHELF}</button>
+          <button type="button" data-order="letter" aria-pressed="false">{INGREDIENTS_BY_LETTER}</button>
+        </div>
+      </div>
     </header>
 
-    {ingredients.length === 0 ? (
-      <p class="alert alert-warning">No published ingredients yet.</p>
-    ) : (
-      <ul class="ing-list" aria-label="Ingredients">
-        {ingredients.map((ing) => (
-          <li>
-            <a class="ing-row" href={`/ingredients/${ing.slug}`}>
-              <span class="ing-name">{ing.canonicalName}</span>
-              <span class="ing-meta">
-                {ing.category ? <span>{ing.categoryName ?? ingredientCategoryLabel(ing.category)}</span> : null}
-                <span class="mono-sub">
-                  {ing.dishCount} {ing.dishCount === 1 ? 'dish' : 'dishes'}
-                </span>
-              </span>
-            </a>
-          </li>
-        ))}
+    <nav aria-label="Shelves" id="shelves" class="shelves__nav">
+      <ul class="shelves__tiles">
+        {shelves.map((shelf) => {
+          const face = shelf.face ? picture(shelf.face) : null;
+          return (
+            <li>
+              <a class="shelf-tile" href={`#shelf-${shelf.id}`}>
+                {face && <img {...face} alt="" sizes="(min-width: 900px) 300px, 50vw" />}
+                <span class="shelf-tile__name">{shelf.name}</span>
+                <span class="shelf-tile__count">{shelf.cards.length + shelf.names.length}</span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
-    )}
+    </nav>
+
+    <div role="status">
+      <div class="shelves__none" data-none hidden>
+        <SabiNote text={INGREDIENTS_SABI_NOT_FOUND} pose="perched" />
+      </div>
+    </div>
+
+    <div data-by="shelf">
+      {shelves.map((shelf) => (
+        <section class="shelf" aria-labelledby={`shelf-${shelf.id}`} data-group>
+          <div class="shelf__head">
+            <h2 id={`shelf-${shelf.id}`} class="dp-section__title dp-ink-rule">{shelf.name}</h2>
+            <a class="shelf__up" href="#shelves">{INGREDIENTS_ALL_SHELVES}</a>
+          </div>
+          <div class="shelf__body">
+            {shelf.cards.map((item) => {
+              const image = picture(item.slug);
+              return (
+                <a class="shelf-card" href={`/ingredients/${item.slug}`} data-words={searchWords(item)}>
+                  {image && <img {...image} sizes="(min-width: 900px) 300px, 50vw" loading="lazy" decoding="async" />}
+                  <span class="shelf-card__name">{item.name}</span>
+                  {item.short && <span class="shelf-card__short">{item.short}</span>}
+                  {item.short && <span class="shelf-card__map">{INGREDIENTS_HAS_MAP}</span>}
+                </a>
+              );
+            })}
+            {shelf.names.length > 0 && (
+              <ul class="shelf__names" data-group>
+                {shelf.names.map((item) => (
+                  <li data-words={searchWords(item)}>
+                    <a href={`/ingredients/${item.slug}`}>{item.name}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="shelves__letters" data-by="letter" hidden>
+      {letters.map(({ letter, items: list }) => (
+        <section class="shelf-letter" data-group aria-label={letter}>
+          <h2 class="shelf-letter__name">{letter}</h2>
+          <ul class="shelf__names">
+            {list.map((item) => (
+              <li data-words={searchWords(item)}>
+                <a href={`/ingredients/${item.slug}`}>{item.name}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </article>
 </Layout>
 
-<style>
-  .ingredients-index {
-    padding-block: 2rem 4rem;
-    max-width: 42rem;
+<script>
+  import { matchesSearch } from "../../lib/ingredientShelves";
+
+  const root = document.querySelector<HTMLElement>("[data-shelves]");
+  const find = root?.querySelector<HTMLElement>("[data-find]");
+  const field = root?.querySelector<HTMLInputElement>("input");
+  if (root && find && field) {
+    const all = (selector: string) => [
+      ...root.querySelectorAll<HTMLElement>(selector),
+    ];
+    const entries = all("[data-words]");
+    const groups = all("[data-group]");
+    const views = all("[data-by]");
+    const buttons = all("[data-order]");
+    const up = all('[href="#shelves"]');
+    const tiles = root.querySelector<HTMLElement>("#shelves");
+    const none = root.querySelector<HTMLElement>("[data-none]");
+    let order = "shelf";
+
+    const show = () => {
+      const query = field.value;
+      let found = false;
+      for (const entry of entries) {
+        entry.hidden = !matchesSearch(entry.dataset.words ?? "", query);
+        if (!entry.hidden) found = true;
+      }
+      for (const group of groups) {
+        group.hidden = !group.querySelector("[data-words]:not([hidden])");
+      }
+      for (const view of views) view.hidden = view.dataset.by !== order;
+      for (const button of buttons) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.order === order),
+        );
+      }
+      // The tiles lead to shelves; a search or the alphabet has none.
+      const searching = query.trim() !== "";
+      if (tiles) tiles.hidden = order !== "shelf" || searching;
+      for (const link of up) link.hidden = searching;
+      if (none) none.hidden = found;
+    };
+
+    find.hidden = false;
+    field.addEventListener("input", show);
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        order = button.dataset.order ?? "shelf";
+        show();
+      });
+    }
+    // A browser that goes back keeps what was typed.
+    if (field.value) show();
   }
-  .ing-hero {
-    margin-bottom: 1.75rem;
-  }
-  .eyebrow {
-    margin: 0 0 0.5rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--sub);
-  }
-  h1 {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-display, var(--display));
-    font-size: clamp(1.85rem, 4vw, 2.45rem);
-    line-height: 1.15;
-  }
-  .lede {
-    margin: 0;
-    color: var(--sub);
-    line-height: 1.55;
-  }
-  .ing-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .ing-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    align-items: baseline;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    color: inherit;
-  }
-  .ing-row:hover .ing-name {
-    color: var(--accent);
-  }
-  .ing-name {
-    font-size: 1.05rem;
-    font-weight: 500;
-  }
-  .ing-meta {
-    display: flex;
-    gap: 0.75rem;
-    color: var(--sub);
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-</style>
+</script>
