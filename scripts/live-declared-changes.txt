@@ -988,6 +988,14 @@ e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dishes +0
 8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  dish_sensory_profiles +0
 8e7b87b3efad474aad014f95ecd1b501d3f9a1984aaafaf29541e668aecc35b0  dishes +0
 
+# ── gus-293-ingredient-pages.sql ────────────────────────────────
+#
+# The researched pages of 2 ingredients, 0 of them new to the
+# catalogue. Counted by the tool that wrote it. NOT measured on a copy of
+# live: that is the dry run of the apply procedure.
+6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredient_pages +2
+6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredients +0
+
 # The SHAKSHUKA bundle -- the reuse dish's authoring (§9.6).
 #
 # This bundle is NOT published to live. It is bound here because the
@@ -1849,11 +1857,3 @@ bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_jou
 bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_journey_movements +1 +0 +0
 bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_culture_items +12 +0 +0
 bundle:0113059aac9cc3373a6056992b8df6f5662eaed616f03b8b81a069be84f769bb dish_practice_notes +2 +0 +0
-
-# ── gus-293-ingredient-pages.sql ────────────────────────────────
-#
-# The researched pages of 2 ingredients, 0 of them new to the
-# catalogue. Counted by the tool that wrote it. NOT measured on a copy of
-# live: that is the dry run of the apply procedure.
-6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredient_pages +2
-6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredients +0
