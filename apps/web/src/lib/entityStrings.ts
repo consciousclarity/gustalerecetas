@@ -284,6 +284,40 @@ export const NOSCRIPT_DIRECTORIES: Array<{ href: string; label: string }> = [
 ];
 
 /* ────────────────────────────────────────────────────────────────────────
+   THE INGREDIENTS, ON THEIR SHELVES.
+   ──────────────────────────────────────────────────────────────────────── */
+
+const NUMBERS = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+];
+
+export function ingredientsLede(ingredients: number, shelves: number): string {
+  const word = NUMBERS[shelves] ?? String(shelves);
+  return `${ingredients} ingredients on ${word} ${shelves === 1 ? "shelf" : "shelves"}, the way you would look for them in a kitchen.`;
+}
+export const INGREDIENTS_FIND = "Find an ingredient";
+export const INGREDIENTS_FIND_EXAMPLE = "Tahini, pomodoro, 大蒜 …";
+export const INGREDIENTS_ORDER = "How to sort";
+export const INGREDIENTS_BY_SHELF = "By shelf";
+export const INGREDIENTS_BY_LETTER = "A to Z";
+export const INGREDIENTS_ALL_SHELVES = "All shelves";
+export const INGREDIENTS_HAS_MAP = "Travel map";
+export const INGREDIENTS_SABI_NOT_FOUND =
+  "I have nothing by that name on my shelves yet.";
+
+/* ────────────────────────────────────────────────────────────────────────
    THE INGREDIENT PAGE.
    ──────────────────────────────────────────────────────────────────────── */
 
