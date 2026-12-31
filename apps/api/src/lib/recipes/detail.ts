@@ -108,19 +108,25 @@ export async function readRecipeSentences(recipeId: string) {
  * The NAME of an unpublished ingredient is part of the recipe. Its
  * DESCRIPTION is not: it is a draft that the ingredient's own page still
  * withholds, so it is sent only once the ingredient is published.
+ *
+ * The text is the first line of the ingredient's researched page (0085),
+ * the same words its own page opens with; `short_description` is the older
+ * column and only stands in where there is no such page yet.
  */
 export async function readRecipeIngredients(recipeId: string) {
   const rows = (await db.execute(sql`
     SELECT ri.id, ri.quantity, ri.unit, ri.is_optional, ri.is_key,
            ri.preparation_note, ri.position,
            i.slug, i.canonical_name,
-           CASE WHEN i.status = 'published' THEN i.short_description END
-             AS short_description,
+           CASE WHEN i.status = 'published'
+             THEN coalesce(ip.content ->> 'short', i.short_description)
+           END AS short_description,
            ic.name AS category_name,
            (i.status = 'published') AS has_page
       FROM public.recipe_ingredients ri
       JOIN public.ingredients i ON i.id = ri.ingredient_id
       LEFT JOIN public.ingredient_categories ic ON ic.slug = i.category
+      LEFT JOIN public.ingredient_pages ip ON ip.ingredient_id = i.id
      WHERE ri.recipe_id = ${recipeId}
      ORDER BY ri.position ASC
   `)) as unknown as {
