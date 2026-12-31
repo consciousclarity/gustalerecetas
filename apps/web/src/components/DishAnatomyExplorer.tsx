@@ -104,7 +104,6 @@ import {
   markerPosition,
 } from "../lib/fieldGuide";
 import {
-  MARKER_CLEAR_SPACE_PX,
   MARKER_TARGET_MIN_PX,
   planMarkers,
   separateMarkers,
@@ -317,7 +316,6 @@ function AnatomyInteractive({
     if (!box) {
       return {
         target: MARKER_TARGET_MIN_PX,
-        interactive: false,
         markers: [] as Array<{
           part: DepthAnatomyPart;
           at: { left: number; top: number };
@@ -362,29 +360,21 @@ function AnatomyInteractive({
     if (!drawingWidthPx || !stageHeight) {
       return {
         target: MARKER_TARGET_MIN_PX,
-        interactive: false,
         markers: raw.map(({ part, at }) => ({ part, at })),
       };
     }
 
-    // THE PLAN.
-    //
-    // Whether the drawing's markers can be interactive buttons at
-    // all, and at what size. On a phone the drawing is too small
-    // for eight compliant targets, and the markers become an
-    // ILLUSTRATION while the legend beside them carries the
-    // interaction. See ../lib/markerSeparation.ts.
-    const plan = planMarkers(raw.map((r) => r.px));
-    const target = plan.target;
+    // THE PLAN: how big the targets can be at this size. See
+    // ../lib/markerSeparation.ts.
+    const { target } = planMarkers(raw.map((r) => r.px));
     const separated = separateMarkers(
       raw.map((r) => r.px),
-      target + MARKER_CLEAR_SPACE_PX,
+      target,
     );
     const byId = new Map(separated.map((s) => [s.id, s]));
 
     return {
       target,
-      interactive: plan.interactive,
       markers: raw.map(({ part, at }) => {
         const moved = byId.get(part.id);
         if (!moved) return { part, at };
@@ -526,84 +516,42 @@ function AnatomyInteractive({
             />
 
             {/* The markers. They are positioned inside the IMAGE's box,
-                not the element's, so letterboxing cannot move them.
-
-                And whether they are BUTTONS or INDICATORS is decided by
-                the geometry, not by a guess. On a phone the drawing is
-                too small for eight compliant touch targets, and a 20px
-                dot that looks like a button but is not one is worse than
-                no dot at all -- so there the markers are indicators and
-                the LEGEND beside the drawing carries the interaction.
-
-                See ../lib/markerSeparation.ts. */}
+                not the element's, so letterboxing cannot move them. They
+                are buttons at every size. */}
             {box && placed.markers ? (
               <div
                 className="field-guide-anatomy__markers"
-                data-interactive={placed.interactive ? "true" : "false"}
                 style={
                   {
                     "--marker-target": `${placed.target ?? 24}px`,
                   } as React.CSSProperties
                 }
               >
-                {placed.markers.map(({ part, at }) =>
-                  placed.interactive ? (
-                    <button
-                      key={part.id}
-                      type="button"
-                      className="field-guide-marker"
-                      data-selected={
-                        part.id === active?.id ? "true" : undefined
-                      }
-                      style={
-                        {
-                          "--marker-left": `${at.left * 100}%`,
-                          "--marker-top": `${at.top * 100}%`,
-                        } as React.CSSProperties
-                      }
-                      aria-label={`${part.number}. ${part.label}`}
-                      aria-pressed={part.id === active?.id}
-                      aria-controls={panelId}
-                      onClick={() => select(part.id)}
-                    >
-                      <span
-                        className="field-guide-marker__number"
-                        aria-hidden="true"
-                      >
-                        {part.number}
-                      </span>
-                    </button>
-                  ) : (
-                    /* NOT A BUTTON.
-                     *
-                     * The drawing is too small here for the markers to be
-                     * compliant touch targets. The marker still shows
-                     * where the part is, and it still carries the part's
-                     * name for a screen reader -- but it is not a
-                     * control, so it is a span and not a button, and the
-                     * legend beside the drawing is what a reader
-                     * operates. */
+                {placed.markers.map(({ part, at }) => (
+                  <button
+                    key={part.id}
+                    type="button"
+                    className="field-guide-marker"
+                    data-selected={part.id === active?.id ? "true" : undefined}
+                    style={
+                      {
+                        "--marker-left": `${at.left * 100}%`,
+                        "--marker-top": `${at.top * 100}%`,
+                      } as React.CSSProperties
+                    }
+                    aria-label={`${part.number}. ${part.label}`}
+                    aria-pressed={part.id === active?.id}
+                    aria-controls={panelId}
+                    onClick={() => select(part.id)}
+                  >
                     <span
-                      key={part.id}
-                      className="field-guide-marker field-guide-marker--static"
-                      style={
-                        {
-                          "--marker-left": `${at.left * 100}%`,
-                          "--marker-top": `${at.top * 100}%`,
-                        } as React.CSSProperties
-                      }
-                      role="img"
-                      aria-label={`${part.number}. ${part.label}`}
+                      className="field-guide-marker__number"
+                      aria-hidden="true"
                     >
-                      <span
-                        className="field-guide-marker__number"
-                        aria-hidden="true"
-                      >
-                        {part.number}
-                      </span>
+                      {part.number}
                     </span>
-                  ),
-                )}
+                  </button>
+                ))}
               </div>
             ) : null}
           </div>
