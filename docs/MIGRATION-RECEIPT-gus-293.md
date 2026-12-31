@@ -14,9 +14,9 @@ same day.
   2026-12-31T11:39:33Z (merge commit `9566fcb58c4900e3c34f2589e7c5396705d7d5a8`).
   The deploy run on that merge commit concluded `success` before this
   apply began.
-- Applier: Hermes, over the loopback psql path, in ONE transaction
-  (`-X -v ON_ERROR_STOP=1`), using the least-privilege `gustale` writer
-  role. **No superuser was involved in this write** — the owner did not
+- Applier: Hermes — **this agent**, over the loopback psql path, in ONE
+  transaction (`-X -v ON_ERROR_STOP=1`), using the least-privilege
+  `gustale` writer role. **No superuser was involved in this write** — the owner did not
   name one, so none was used (Rule 1).
 - The migration writes no ledger row (docs/RULES.md Rule 1a); the
   procedure wrote it.
@@ -88,6 +88,10 @@ same day.
   published its build at 12:02:50 UTC, which the watcher recorded as the
   transition from `content=absent` to `content=PRESENT` between 12:02:23
   and 12:02:53 UTC.
+- The pages are still served: `https://gustale.com/ingredients/garlic`
+  returns 200 (185,112 bytes) and `/ingredients/eggplant` returns 200
+  (161,272 bytes), both carrying the new body, re-checked after the
+  later rebuild of `fe40a393` that published the gus-294 pages.
 
 ## The teardown
 
