@@ -263,7 +263,6 @@ test("the parser reads the repo's own map, and every entry in it is valid", () =
     { from: "goulash", to: "goulash-hungarian" },
     { from: "hamburger", to: "hamburger-american" },
     { from: "moussaka", to: "moussaka-greek" },
-    { from: "paella", to: "paella-valenciana" },
     { from: "ramen-japanese", to: "ramen" },
     { from: "tagine", to: "tagine-moroccan" },
     { from: "nasi-campur", to: "nasi-campur-bali" },
