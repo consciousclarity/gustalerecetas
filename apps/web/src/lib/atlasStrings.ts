@@ -1,119 +1,44 @@
 /**
- * THE ATLAS PAGE'S STRINGS.
- *
- * Every piece of copy the atlas page shows, in one place, so the page
- * and the tests read the same words.
- *
- * WHY A STRINGS MODULE
- * --------------------
- *
- * The site's own pages do this (`homeStrings.ts`, `dishStrings.ts`),
- * and the reason is the same: a page's copy is part of its contract,
- * and a test can only assert a sentence that lives somewhere it can
- * read.
+ * THE ATLAS PAGE'S STRINGS — every piece of copy the page shows, in one
+ * place, so the page, its script and the tests read the same words.
  */
 
 /** THE SABI'S LINE — the guide, not a fact. */
 export const ATLAS_SABI = "Not sure where to start? Pick a place you know.";
 
-/** THE PAGE'S TITLE. */
 export const ATLAS_TITLE = "The atlas";
 
-/**
- * THE LEDE.
- *
- * The spec's own clause: "…at the precision its source gives. An
- * area stays an area." The first sentence says what the atlas is; the
- * second says the promise the map keeps.
- */
-export const ATLAS_LEDE =
-  "Where the catalogue's dishes are associated with, and what each association rests on — at the precision its source gives. An area stays an area.";
+/** The one instruction the page opens with. */
+export const ATLAS_LEDE = "Choose a country to see its dishes.";
+export const ATLAS_LEDE_TIME = "Choose a dish and follow it from year to year.";
 
-/** THE PAGE'S DESCRIPTION. */
 export const ATLAS_DESCRIPTION =
-  "The places the catalogue's dishes are associated with, what each association rests on, and how the places relate.";
+  "A map of the world's dishes. Choose a country to see its dishes, or follow one dish through time.";
 
-/**
- * THE FILTERS' HEADING.
- *
- * "Filters" and not "Find a place", because "Find a place" is the
- * SEARCH FIELD's label and the card carries both. A heading that
- * repeats a field's own label is a heading that says nothing.
- */
-export const ATLAS_FILTERS_HEADING = "Filters";
+export const ATLAS_MODE_PLACE = "Dishes by country";
+export const ATLAS_MODE_TIME = "A dish through time";
 
-/** THE SEARCH FIELD'S LABEL. */
-export const ATLAS_SEARCH_LABEL = "Find a place";
+export const ATLAS_SEARCH_LABEL = "Find a country or a dish";
+export const ATLAS_NO_MATCH = "Nothing found. Try a country or a dish name.";
+export const ATLAS_FAMILY_LABEL = "Type of dish";
+export const ATLAS_FAMILY_ALL = "All types of dish";
+export const ATLAS_CLEAR = "Clear";
+export const ATLAS_JOURNEY_LABEL = "Choose a dish";
 
-/** THE SEARCH FIELD'S PLACEHOLDER. */
-export const ATLAS_SEARCH_PLACEHOLDER = "A place's name, or its country code";
+export const ATLAS_MAP_LABEL = "Map of the world";
+export const ATLAS_MAP_SKIP = "Skip the map";
+export const ATLAS_WORLD = "Whole world";
 
-/** THE FAMILY FILTER'S LABEL. */
-export const ATLAS_FAMILY_LABEL = "Family";
+/** The key says what each mark claims, and nothing else. */
+export const ATLAS_KEY_SHADE =
+  "Darker means more dishes. The number says how many.";
+export const ATLAS_KEY_PIN =
+  "A town or region that a source names. Every other dish belongs to the whole country.";
+export const ATLAS_KEY_STEP =
+  "The numbers follow the years. Where records lie close together, “1 +6” stands for seven of them.";
 
-/** THE FAMILY FILTER'S EMPTY OPTION. */
-export const ATLAS_FAMILY_ALL = "Every family";
+export const ATLAS_VERSIONS_HEADING = "Local versions on the map";
+export const ATLAS_NOT_ON_MAP = "Not on the map";
 
-/** THE TASTE & DIVERGENCE PROGRESSIVE DISCLOSURE SUMMARY. */
-export const ATLAS_TASTE_DISCLOSURE = "Taste & divergence";
-
-/** THE FLAVOR FILTER'S LABEL & EMPTY OPTION. */
-export const ATLAS_FLAVOR_LABEL = "Flavor";
-export const ATLAS_FLAVOR_ALL = "Every flavor";
-
-/** THE HEAT LEVEL FILTER'S LABEL & EMPTY OPTION. */
-export const ATLAS_HEAT_LABEL = "Heat level";
-export const ATLAS_HEAT_ALL = "Any heat level";
-
-/** THE DIVERGENCE FILTER'S LABEL & EMPTY OPTION. */
-export const ATLAS_DIVERGENCE_LABEL = "Divergence";
-export const ATLAS_DIVERGENCE_ALL = "All places";
-
-/** THE EVIDENCE FILTER'S LABEL. */
-export const ATLAS_EVIDENCE_LABEL = "Evidence labels";
-
-/** THE LAYER SWITCHES' HEADING. */
-export const ATLAS_LAYERS_HEADING = "On the map";
-
-/** THE LAYER SWITCHES. */
-export const ATLAS_LAYERS: { id: string; label: string }[] = [
-  { id: "associated", label: "Associated places" },
-  { id: "venues", label: "Venues" },
-  { id: "movements", label: "Recorded movements" },
-  { id: "variations", label: "Regional variations" },
-];
-
-/** THE KEY'S HEADING. */
-export const ATLAS_KEY_HEADING = "The key";
-
-/** THE LIST'S HEADING. */
-export const ATLAS_LIST_HEADING = "Every place";
-
-/** THE LIST'S EMPTY STATE. */
-export const ATLAS_EMPTY = "No place matches that yet.";
-
-/** THE MAP'S LOADING COPY. */
-export const ATLAS_MAP_LOADING = "Loading the map…";
-
-/**
- * THE MAP'S FALLBACK COPY.
- *
- * The same sentence the dish page's map uses, and for the same
- * reason: it tells the reader that the LIST is the record, so a
- * failed map is not a hole in the page.
- */
-export const ATLAS_MAP_FALLBACK =
-  "The map couldn't load. Every place is listed below it.";
-
-/** THE MAP'S EMPTY COPY. */
-export const ATLAS_MAP_EMPTY = "There is nothing to draw on the map yet.";
-
-/** THE OSM CREDIT. */
-export const ATLAS_OSM_CREDIT = "© OpenStreetMap contributors";
-
-/** THE PLACE CARD'S HEADING. */
-export const ATLAS_CARD_HEADING = "The place";
-
-/** THE PLACE CARD'S EMPTY COPY — no place is selected. */
-export const ATLAS_CARD_EMPTY =
-  "Choose a place on the map, or pick one from the list.";
+/** The way to the places without the map. */
+export const ATLAS_PLACES_LINK = "Browse places without the map";

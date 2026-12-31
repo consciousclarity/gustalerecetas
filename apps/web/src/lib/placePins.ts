@@ -20,9 +20,26 @@
  */
 
 import placePoints from "../data/place-points.json" with { type: "json" };
-import { pinKind } from "./atlasPageModel.ts";
 
 const POINTS = placePoints as unknown as Record<string, [number, number]>;
+
+/**
+ * WHICH KIND OF PIN A PLACE GETS: solid when a source names the town or
+ * the region, hollow when the sources name only the country, and none
+ * when no source names the place at all.
+ */
+export type AtlasPinKind = "solid" | "hollow";
+
+export function pinKind(place: {
+  entityType: string | null | undefined;
+  evidence: string | null | undefined;
+}): AtlasPinKind | null {
+  if (place.evidence !== "evidenced") return null;
+  const type = (place.entityType ?? "").toLowerCase();
+  if (type === "country") return "hollow";
+  if (type === "continent" || type === "planet" || type === "") return null;
+  return "solid";
+}
 
 /** The fields the rules need from a place. */
 export interface PinnablePlace {

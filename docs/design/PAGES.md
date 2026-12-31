@@ -23,74 +23,37 @@ disclosure ("Taste & serving") carrying Flavor · Heat · Temp · Occasion when 
 < 900 px). "Load more" plus crawlable `?page=n` (`/dishes/page/<n>/`).
 
 ## Atlas `/atlas`
-H1 "The atlas", lede ("…at the precision its source gives. An area stays an area."), Sabi line. Left: filters (find a
-place, show associated / venues / recorded movements, family, evidence labels) and the key. Right: the map (MapLibre,
-etched-paper tint) with a place card on selection, and **every place in view listed as text** below it.
+**One map, one instruction** (owner's decision, 2026-12-31). H1 "The atlas", lede "Choose a country to see its dishes.",
+one Sabi line. Then one row of controls, the map with a panel beside it, and a key of two lines. Nothing else.
 
-### WP-V4 Step 3 — the implemented Atlas
+- **Two views, one switch:** "Dishes by country" and "A dish through time".
+- **Controls, by country:** one search field that finds countries, regions and dishes; "Type of dish" (the family); "Clear"
+  when either is in use. Everything acts at once, there is no "Apply".
+- **The map:** a country with dishes is shaded, darker with more dishes, and a number says how many. A country's dishes
+  include those of its regions. Choosing one zooms in and opens the panel; the reader stays on the map. A country opened
+  shows a solid pin for each town or region a source names.
+- **The panel:** beside the map from 900 px, under it on a phone. The country's dishes by name, each with one sentence,
+  its region when a source names one, and its evidence label unless it is Documented. Then the local versions, and a
+  link to the country's own page.
+- **A dish through time:** only dishes with at least one located record. The records are numbered in the order of their years, on
+  the map and in the panel, each with its source. A record without a place says "Not on the map".
+- **No list of every country on this page.** "Browse places without the map" leads to `/places`.
+- **Left out on purpose:** the evidence, flavor, heat and divergence filters, the four layer switches, the lines between
+  dishes and the era buttons. The lines are on the routes and on the dish pages.
 
-What the spec asks for, and where it is. Every row is a contract the tests or the
-guard hold, not a claim about the intent.
-
-| The spec | The implementation | Held by |
+| The rule | The implementation | Held by |
 | --- | --- | --- |
-| H1 "The atlas" | `pages/atlas.astro`, `ATLAS_TITLE` | `atlasPageModel.test.ts` |
-| Lede "…at the precision its source gives. An area stays an area." | `ATLAS_LEDE` — the spec's clause, word for word | `atlasPageModel.test.ts` |
-| A Sabi line | One `SabiNote`: "Not sure where to start? Pick a place you know." — a guide, never a fact | `atlasPageModel.test.ts` |
-| Two columns, stacked on a phone | `.atlas-page__columns` — `4fr`/`8fr` above 900 px, one column below | `atlas.css` |
-| The rail is first in the reading order | The rail is first in the **DOM**, and no rule reorders it | `atlasPageModel.test.ts` |
-| Left: find a place | `input[name=q]` — the name, the local name and the ISO code | `atlasPageModel.test.ts` |
-| Left: show associated / venues / recorded movements | Three map switches, owned by the map island — what the map draws is the map's business. Each carries the COUNT of what it turns on, so a switch that turns on nothing says zero | `atlasPageModel.test.ts` |
-| Left: family | A `select` of only the families the places carry | `atlasPageModel.test.ts` |
-| Left: evidence labels | The site's four, from `lib/evidenceLabel.ts` — one vocabulary | `atlasPageModel.test.ts` |
-| Left: the key | Four marks, each saying what it **claims** — the teal area is a centre, not a border | `atlasPageModel.test.ts` |
-| Right: the map (MapLibre, etched-paper tint) | `AtlasMapIsland.tsx` — the paper tint, `--bg` under the canvas | `atlas.css` |
-| Teal `--association` areas | The `circle` layer in `--association`, 0.18 opacity | `atlasPageModel.test.ts` |
-| Ink square venues | A real SQUARE — an ink square added as an image, because a MapLibre `circle` layer cannot draw one. The catalogue carries **no** place of that kind yet, and the key says so | `atlasPageModel.test.ts` |
-| Two kinds of pin, only when Documented (owner's decision, 2026-12-30) | `pinKind()` — solid when a source names the town or region, a hollow ring when the sources name only the country | `atlasPageModel.test.ts` |
-| A place's mark stands in the place | `pinPoint()` in `lib/placePins.ts` — a country at its label point, a region at its centre (Natural Earth), never at the point of one of its dishes | `placePins.test.ts` |
-| "Skip the map" link | First in the map frame, pointing at the list | `atlasPageModel.test.ts` |
-| OSM credit | Bottom-right of the frame | `atlasPageModel.test.ts` |
-| A WebGL fallback | "The map couldn't load. Every place is listed below it." | `atlasPageModel.test.ts` |
-| A place card on selection | `.atlas-card` — the server's, always present with its empty copy | `atlas.astro` |
-| **Every place in view listed as text below the map** | `AtlasPlacesList.astro` — every place, server-rendered | `atlasPageModel.test.ts` |
-| JS-off and screen readers reach every place | The list is in the HTML; the island only shows and hides rows | `atlasPageModel.test.ts` |
-| One request, not one per place | `GET /api/atlas/places` | `atlas-places.test.ts` |
-| Zero sideways scroll at 320 px | The 320 px rules; every long value wraps | the screenshot gate |
-| Touch targets ≥ 44 px | Every control is `min-height: 44px` | `atlasPageModel.test.ts` |
-| Direction 2 tokens only | No raw hex, no raw px font-size, no raw font-family | `check-design-css.mjs` |
-
-**THE LIST'S MEANING.** The site is static: nginx serves `dist/` with `try_files $uri
-$uri/index.html =404`, and a query string is not part of `$uri`. So the server cannot know
-which places the reader's map viewport holds, and the server renders **every** place of the
-page's set. "The places in view" means the places of the current set — and the map's
-fallback says so, and it is true.
-
-**THE VENUES ARE ZERO, AND THE PAGE SAYS SO.** The catalogue's places are
-countries and regions — there is no place of the kind a VENUE is — so the
-venue layer draws nothing today. The switch says **0**, and the key says
-"The catalogue carries none yet." A switch that turns on nothing and a
-key that promises a mark the reader will never see are both controls that
-lie.
-
-**THE MOVEMENTS ARE REAL — AND FOCUS-ON-DEMAND THROUGH TIME.** `GET /api/atlas/connections` gives each
-recorded relation between two dishes with BOTH endpoints' coordinates, rendered as muted curved ambient
-arcs until a place or arc is selected (avoiding a spaghetti web). Documented single-dish journeys from
-`diffusion-graph.json` (`dish_journey_movements` gated by `sourceClass` S1–S7 and `plotted`) are paired
-with an **Era Ribbon** (`All eras · Before 1600 · 1600–1850 · 1850–1950 · 1950–present · Undated`) and
-a **Dish Journey Focus Mode** (curved terracotta arcs with directional chevrons, numbered beats `1, 2, 3`,
-clickable movement inspection, and a synchronized chronological strip that still lists unplotted or undated
-beats honestly). A connection whose endpoint has no coordinates is never drawn as a half-line.
-
-**A COUNTRY IS SHADED WHOLE; A REGION IS A CENTRE.** (Owner's decision, 2026-12-23.) A
-country-level association is shaded as the whole country, from Natural Earth shapes keyed by
-ISO alpha-2 (`public/data/countries.json`, built by `scripts/build-country-shapes.mjs`). Before,
-it was a circle on the country's stored coordinate. That coordinate is often the capital
-(Jakarta, Beirut, Lima), so the circle read as "this dish comes from the capital".
-`geo_entities` carries no polygon for a sub-national region, so a region stays the translucent
-circle at its centre. A city stays a point. The key says "A country is shaded whole; a smaller
-region is drawn at its centre, so its area is approximate." A country with no shape in the file
-falls back to the circle.
+| The map is in the HTML | An SVG drawn at build time from `public/data/countries.json` (Natural Earth); no map library, no tiles | `validate-build.mjs` |
+| Every country is reachable without a mouse and without JavaScript | Each is a link to `/places/<slug>`, named "Indonesia, 20 dishes"; "Skip the map" comes first | `atlasPage.test.ts`, `validate-build.mjs`, the axe gate |
+| A country stands for its regions | `buildAtlasModel()` adds a region's dishes to its country and says "From Fukuoka" | `atlasModel.test.ts` |
+| A pin only where a source names the town or region (2026-12-30) | `pinKind()` in `lib/placePins.ts` | `atlasModel.test.ts` |
+| A country never borrows a dish's point | `pinPoint()` in `lib/placePins.ts` | `placePins.test.ts` |
+| Opening France shows France | `countryGeometry()` leaves far and small parts out of the zoom | `atlasModel.test.ts` |
+| Marks never cover each other | `drawMarks()` keeps the larger one; the other appears on a closer zoom | `scripts/atlasExplorer.ts` |
+| The page's scroll is never trapped | A wheel and one finger scroll the page; drag, two fingers and the buttons move the map | `atlasPage.test.ts` |
+| A state is an address | `?place=id`, `?family=curry`, `?journey=pizza`; Back closes the country | `scripts/atlasExplorer.ts` |
+| Reduced motion | The map jumps instead of flying | `scripts/atlasExplorer.ts` |
+| Tokens only, targets ≥ 44 px, no sideways scroll at 320 px | `styles/atlas.css` | `check-design-css.mjs`, `test-layout.mjs` |
 
 ## Route `/routes/<slug>` — the scroll story
 **Name (2026-12-24):** the section is **Routes** in the menu, the page title and the address. It used to be
