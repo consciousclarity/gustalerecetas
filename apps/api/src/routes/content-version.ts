@@ -256,6 +256,7 @@ async function practiceNotesHash(database: typeof db): Promise<string> {
       coalesce(to_jsonb(pn)->>'label_local','') || '|' ||
       coalesce(to_jsonb(pn)->>'what_changes','') || '|' ||
       coalesce(to_jsonb(pn)->>'how_achieved','') || '|' ||
+      coalesce(to_jsonb(pn)->>'mechanism_text','') || '|' ||
       coalesce(to_jsonb(pn)->>'what_is_perceived','') || '|' ||
       coalesce(to_jsonb(pn)->>'sensory_text','') || '|' ||
       coalesce(to_jsonb(pn)->>'instruction_text','') || '|' ||
