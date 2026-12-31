@@ -213,8 +213,10 @@ checked document per ingredient (`ingredient_pages`, contract: `apps/api/src/lib
 nobody says how it came. A country is shaded, a region or town is a point. The line is not the road, and the key says so.
 **No step is ever taken from a dish that uses the ingredient**, and two mentions are never joined into a movement.
 
-**The drawing.** Every ingredient gets one: archival ink like the anatomy plates, no text in the image. A researched page
-goes live together with its drawing. Until then there is no empty box.
+**The drawing.** Every ingredient gets one: archival ink like the anatomy plates, no text in the image, 4:3. It says that
+it is an AI-generated illustration. A researched page goes live together with its drawing; a drawing may come first. Until
+then there is no empty box. The drawings are files in `apps/web/src/assets/ingredients/`, so nobody uploads them: a merge
+puts them live.
 
 **Not researched yet:** H1, category, "Its journey has not been researched yet." with "Add a source", and the dishes.
 

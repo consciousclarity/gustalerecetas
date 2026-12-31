@@ -47,6 +47,7 @@ import {
   ingredientSourcesLabel,
 } from "../../lib/entityStrings";
 import { srcSetFromVariants } from "../../lib/imageSrcSet";
+import { ingredientDrawing } from "../../lib/ingredientDrawings";
 
 /*
    The stylesheet is imported BY THE PAGE that draws it, so the styles
@@ -97,7 +98,9 @@ if (!detail) {
   return new Response("Ingredient not found", { status: 404 });
 }
 
-const { ingredient, page = null, image = null } = detail;
+const { ingredient, page = null } = detail;
+// A drawing is a file of the site. A picture set in the database goes first.
+const image = detail.image ?? ingredientDrawing(ingredient.slug);
 
 /*
    The ingredient's own list gives a dish's slug and name. Its place and

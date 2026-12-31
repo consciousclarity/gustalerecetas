@@ -40,6 +40,7 @@
  *   GET /api/ingredients?limit=200&offset  the published ingredients
  *   GET /api/ingredients/<slug>           each one's page and drawing
  *   GET /api/recipes                      the published recipe feed
+ *   GET /api/recipes/<slug>               each published recipe
  *   GET /api/dishes/<slug>                every dish detail
  *   GET /api/dishes/<slug>/journey        every dish's journey
  *   GET /api/dishes/<slug>/atlas          every dish's associations
@@ -402,7 +403,19 @@ try {
     { cause: err },
   );
 }
-const recipesFeed = { recipes: recipeRows, total: recipesTotal };
+// Each recipe's own answer too: the recipe page is built from it. Without it
+// the build writes a page that says "Recipe not found".
+const recipeDetails = Object.fromEntries(
+  await pool(recipeRows, CONCURRENCY, async ({ slug }) => [
+    slug,
+    await get(`/api/recipes/${encodeURIComponent(slug)}`),
+  ]),
+);
+const recipesFeed = {
+  recipes: recipeRows,
+  total: recipesTotal,
+  details: recipeDetails,
+};
 log(`  ${recipeRows.length} recipes captured (total ${recipesTotal})`);
 
 // ── 3. the lineages, in the MOCK's shape ───────────────────────────────────
