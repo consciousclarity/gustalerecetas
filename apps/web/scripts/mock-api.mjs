@@ -1038,6 +1038,16 @@ function deriveAtlasPlaces() {
 // See the note above the declaration.
 const COUNTS = deriveCounts();
 
+// Researched ingredient pages (`ingredient_pages`, migration 0085), for the
+// ingredients that have a sample. Every other ingredient has none, which is
+// the state most of them are in on the live site.
+const INGREDIENT_PAGES = JSON.parse(
+  readFileSync(
+    new URL("./mock-ingredient-pages.json", import.meta.url),
+    "utf8",
+  ),
+).pages;
+
 // Ingredient encyclopedia stubs derived from dish detail payloads so
 // /ingredients and /ingredients/:slug SSG work offline in CI.
 const INGREDIENTS = (() => {
@@ -1554,6 +1564,18 @@ const server = http.createServer((req, res) => {
           shortDescription: null,
           longDescription: null,
         },
+        page: INGREDIENT_PAGES[ing.slug] ?? null,
+        image: INGREDIENT_PAGES[ing.slug]
+          ? {
+              publicUrl: "/assets/spot-ingredient.webp",
+              variantsUrls: {},
+              width: null,
+              height: null,
+              altText: `A drawing of ${ing.canonicalName}`,
+              credit: "Illustration · AI-assisted",
+              license: null,
+            }
+          : null,
         dishes,
       }),
     );

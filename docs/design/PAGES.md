@@ -196,9 +196,27 @@ when the server saved it. Finished searches are counted per word, language and d
 sentence under the field says so. The admin sees the list at `/admin/wanted`.
 
 ## Ingredient `/ingredients/<slug>`
-Breadcrumb, kicker, H1, other names in their scripts, intro, a fact list (category, in ‹n› dishes, families), a
-botanical plate (archival ink, no text). "Dishes with ‹ingredient›" card grid. "How it travelled": the ingredient's
-journey chapters, or Sabi's gap line with "Add a source".
+Approved by Alejandro, 2026-12-31, from a clickable prototype. Everything but the dishes comes from one researched and
+checked document per ingredient (`ingredient_pages`, contract: `apps/api/src/lib/ingredient-page-schema.ts`).
+
+1. **First screen.** H1, category and scientific name in one line, one sentence that says what it is, the drawing, a short
+   text, "What people call it" (names in their own scripts; six, then "‹n› more").
+2. **How it travelled.** The travel map: one map, one time slider with "Play", one to seven steps. Each step has a place, a
+   date as exact as the source, one or two sentences and one source. Then Sabi says what no source tells yet.
+3. **In the kitchen.** "What you can get" beside "How it is used", a warning where an official source gives one, and what it
+   is mixed up with.
+4. **Dishes with ‹ingredient›.** Cards with the dish's own photo. Dishes that cannot do without it come first; the others say
+   "optional".
+5. **Sources**, closed.
+
+**The map's rules.** An arrow only where a source says it was carried from there. A hollow mark where it was recorded and
+nobody says how it came. A country is shaded, a region or town is a point. The line is not the road, and the key says so.
+**No step is ever taken from a dish that uses the ingredient**, and two mentions are never joined into a movement.
+
+**The drawing.** Every ingredient gets one: archival ink like the anatomy plates, no text in the image. A researched page
+goes live together with its drawing. Until then there is no empty box.
+
+**Not researched yet:** H1, category, "Its journey has not been researched yet." with "Add a source", and the dishes.
 
 ## Family `/family/<slug>`
 H1, the definition and the fixed sentence "A family groups dishes by what they are. It says nothing about where they
@@ -232,17 +250,12 @@ no redirect at all — and there was no plural detail page to point at.
 | An empty group gets a Sabi suggestion | `SEARCH_GROUP_EMPTY` — one line per group, because "no threads" and "no places" are different gaps | `entityModel.test.ts` |
 | **THE SEARCH RESULTS ARE THE ISLAND'S WORK, AND THAT IS THE BUILD'S FACT.** The site is static: nginx serves `dist/` with `try_files`, and a query string is not part of the file path — so `/search?q=x` and `/search` are the SAME BYTES. The island therefore reads the query from the BROWSER'S url, not from the page's frontmatter | `SearchResultsIsland.tsx` — `urlParam()` | the axe gate |
 | The no-JS reader is told the truth | `SEARCH_NO_JS` says the grouped results need JavaScript, points at the field (which works) and at the five directories (which always do). The old version rendered six filter links with an EMPTY query — `/search?q=&type=dish`, six times, every one a dead end | `entityModel.test.ts` |
-| **INGREDIENT** | | |
-| Breadcrumb | `Breadcrumbs.astro` — `Home › Ingredients › ‹name›` | `validate-build.mjs` |
-| Kicker | `ingredientKicker()` — the category and the dish count are the RECORD's facts, so they are written where the facts are | `entityModel.test.ts` |
-| H1 | The ingredient's own name | `validate-build.mjs` |
-| Other names in their scripts | The ingredient's other names, each in its own script, with the script's own direction | `ingredients/[slug].astro` |
-| Intro | The record's own words | `ingredients/[slug].astro` |
-| A fact list (category, in ‹n› dishes, families) | `INGREDIENT_FACT_CATEGORY`, `INGREDIENT_FACT_DISHES`, `INGREDIENT_FACT_FAMILIES` — three facts, and a family the record does not carry says "No evidence" | `entityModel.test.ts` |
-| A botanical plate (archival ink, no text) | A `figure` with the archival frame and `aria-hidden` — a SILENT stand-in until a plate exists. It carries no caption, because a caption would claim a plate has been found | `ingredients/[slug].astro` |
-| "Dishes with ‹ingredient›" card grid | `DishCard` in a `standard` grid, the heading from `ingredientDishesHeading()` | `validate-build.mjs` |
-| "How it travelled": the ingredient's journey chapters | The journey chapters of the DISHES that carry the ingredient, each naming the dish whose journey it is, with its evidence label. The ingredient has no journey of its own, and the page does not pretend it has | `ingredients/[slug].astro` |
-| Or Sabi's gap line with "Add a source" | `INGREDIENT_SABI_NO_JOURNEY` and `INGREDIENT_ADD_SOURCE` — the gap names what is missing and asks for it | `entityModel.test.ts` |
+| **INGREDIENT** (rebuilt 2026-12-31) | | |
+| The page is one checked document, or it is not shown | `ingredient-page-schema.ts`, read by `GET /api/ingredients/:slug` as `page` | `ingredient-page.test.ts` |
+| An arrow only where a source names the way | The contract refuses a road on any step but `carried`, and a `carried` step without one | `ingredient-page.test.ts` |
+| The whole journey without JavaScript | `IngredientJourney.astro` draws the map at build time; the steps are `<details>` | `ingredientJourney.test.ts` |
+| Marks and labels stay readable at 390 px | The phone has its own map; a step too small for it gets a close one | `ingredientJourney.test.ts` |
+| Names in their scripts | `splitNames()` | `entityModel.test.ts` |
 | **FAMILY** | | |
 | H1 | The family's own name | `validate-build.mjs` |
 | The definition | The taxonomy endpoint's own `definition` — the record's words | `families/[slug].astro` |

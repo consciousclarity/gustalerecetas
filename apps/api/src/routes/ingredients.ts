@@ -17,6 +17,7 @@ import {
   dishes,
   dishIngredients,
   ingredientAliases,
+  ingredientCategories,
   ingredients,
 } from "@gustale/db";
 import { eq, sql } from "drizzle-orm";
@@ -27,6 +28,10 @@ import {
   probeSpectrumCapabilities,
   readIngredientComponentsMap,
 } from "../lib/dish-spectrum.js";
+import {
+  readIngredientImage,
+  readIngredientPage,
+} from "../lib/ingredient-page.js";
 
 const slugParamSchema = z.object({
   slug: z.string().min(1).max(200),
@@ -111,9 +116,15 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
         slug: ingredients.slug,
         canonicalName: ingredients.canonicalName,
         category: ingredients.category,
+        // The name a reader reads; `category` is its slug.
+        categoryName: ingredientCategories.name,
         dishCount: sql<number>`COUNT(${dishes.id})::int`,
       })
       .from(ingredients)
+      .leftJoin(
+        ingredientCategories,
+        eq(ingredientCategories.slug, ingredients.category),
+      )
       .leftJoin(
         dishIngredients,
         eq(dishIngredients.ingredientId, ingredients.id),
@@ -123,7 +134,7 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
         sql`${dishes.id} = ${dishIngredients.dishId} AND ${dishes.status} = 'published'`,
       )
       .where(eq(ingredients.status, "published"))
-      .groupBy(ingredients.id)
+      .groupBy(ingredients.id, ingredientCategories.name)
       .orderBy(sql`${ingredients.canonicalName} ASC`)
       .limit(limit)
       .offset(offset);
@@ -188,6 +199,18 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
       )
       .orderBy(dishIngredients.position);
 
+    const [category] = ingredient.category
+      ? await db
+          .select({ name: ingredientCategories.name })
+          .from(ingredientCategories)
+          .where(eq(ingredientCategories.slug, ingredient.category))
+          .limit(1)
+      : [];
+    const page = await readIngredientPage(ingredient.id, (details, message) =>
+      request.log.error(details, message),
+    );
+    const image = await readIngredientImage(ingredient.imageId);
+
     const spectrumCaps = await probeSpectrumCapabilities();
     const componentsMap = await readIngredientComponentsMap(
       [ingredient.id],
@@ -200,10 +223,14 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
         canonicalName: ingredient.canonicalName,
         scientificName: ingredient.scientificName,
         category: ingredient.category,
+        categoryName: category?.name ?? null,
         shortDescription: ingredient.shortDescription,
         longDescription: ingredient.longDescription,
       },
       dishes: usedIn,
+      // The researched page and the drawing, or null while there is none.
+      page,
+      image,
       components: componentsMap.get(ingredient.id) ?? [],
       // Set ONLY when the requested slug was a retired alias. It tells
       // the client the canonical slug, so a page can link forward
