@@ -1038,6 +1038,22 @@ function deriveAtlasPlaces() {
 // See the note above the declaration.
 const COUNTS = deriveCounts();
 
+// THE PUBLISHED INGREDIENTS, as the live API gave them out: each with its
+// researched page and its drawing. A live snapshot carries them.
+const PUBLISHED_INGREDIENTS = DATA.ingredients?.details ?? {};
+
+// SAMPLE pages, for the committed capture ONLY, so that CI builds a
+// researched page. A live snapshot never gets one: this server also feeds
+// the production build, and a sample text must not reach a reader.
+const INGREDIENT_SAMPLES = SNAPSHOT_PATH
+  ? {}
+  : JSON.parse(
+      readFileSync(
+        new URL("./mock-ingredient-pages.json", import.meta.url),
+        "utf8",
+      ),
+    ).pages;
+
 // Ingredient encyclopedia stubs derived from dish detail payloads so
 // /ingredients and /ingredients/:slug SSG work offline in CI.
 const INGREDIENTS = (() => {
@@ -1054,6 +1070,14 @@ const INGREDIENTS = (() => {
         dishCount: (prev?.dishCount ?? 0) + 1,
       });
     }
+  }
+  // A published ingredient keeps its page when no published dish uses it.
+  for (const ing of DATA.ingredients?.ingredients ?? []) {
+    const derived = bySlug.get(ing.slug);
+    bySlug.set(ing.slug, {
+      ...ing,
+      dishCount: derived?.dishCount ?? ing.dishCount ?? 0,
+    });
   }
   if (bySlug.size === 0) {
     bySlug.set("eggplant", {
@@ -1543,10 +1567,12 @@ const server = http.createServer((req, res) => {
         position,
       });
     }
+    const published = PUBLISHED_INGREDIENTS[ing.slug];
+    const sample = INGREDIENT_SAMPLES[ing.slug];
     res.setHeader("Content-Type", "application/json");
     res.end(
       JSON.stringify({
-        ingredient: {
+        ingredient: published?.ingredient ?? {
           slug: ing.slug,
           canonicalName: ing.canonicalName,
           scientificName: null,
@@ -1554,6 +1580,19 @@ const server = http.createServer((req, res) => {
           shortDescription: null,
           longDescription: null,
         },
+        page: published?.page ?? sample ?? null,
+        image:
+          published?.image ??
+          (sample && {
+            publicUrl: "/assets/spot-ingredient.webp",
+            variantsUrls: {},
+            width: null,
+            height: null,
+            altText: `A drawing of ${ing.canonicalName}`,
+            credit: "Illustration · AI-assisted",
+            license: null,
+          }) ??
+          null,
         dishes,
       }),
     );

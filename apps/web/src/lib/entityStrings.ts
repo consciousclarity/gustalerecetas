@@ -287,77 +287,60 @@ export const NOSCRIPT_DIRECTORIES: Array<{ href: string; label: string }> = [
    THE INGREDIENT PAGE.
    ──────────────────────────────────────────────────────────────────────── */
 
-/**
- * THE INGREDIENT PAGE'S KICKER.
- *
- * The category and the count are the RECORD's facts, so they are
- * written where the facts are -- in the kicker, not in Sabi's line.
- */
-export function ingredientKicker(
-  category: string | null,
-  dishCount: number,
-): string {
-  const cat = category ? category.replace(/-/g, " ") : "ingredient";
-  return `${cat} · in ${dishCount} ${dishCount === 1 ? "dish" : "dishes"}`;
+/** The names, in their own scripts. */
+export const INGREDIENT_NAMES_HEADING = "What people call it";
+export function ingredientMoreNames(count: number): string {
+  return `${count} more`;
 }
 
 /**
- * THE INGREDIENT PAGE'S SABI LINE.
+ * THE KITCHEN.
  */
-export const INGREDIENT_SABI =
-  "This is what the record holds for the ingredient. I will point you at the dishes and the chapters that carry it.";
+export const INGREDIENT_KITCHEN_HEADING = "In the kitchen";
+export const INGREDIENT_FORMS_HEADING = "What you can get";
+export const INGREDIENT_USE_HEADING = "How it is used";
+export const INGREDIENT_CARE = "Take care.";
+export function ingredientNotTheSame(name: string): string {
+  return `Not the same: ${name}.`;
+}
 
 /**
- * THE FACT LIST'S LABELS.
- */
-export const INGREDIENT_FACT_CATEGORY = "Category";
-export const INGREDIENT_FACT_DISHES = "In";
-export const INGREDIENT_FACT_FAMILIES = "Families";
-export const INGREDIENT_FACT_SCIENTIFIC = "Scientific name";
-
-/**
- * THE EMPTY FACT LIST'S ROW.
- */
-export const INGREDIENT_FACT_NONE = "No evidence";
-
-/**
- * THE DISH GRID'S HEADING.
+ * THE DISH GRID.
  */
 export function ingredientDishesHeading(name: string): string {
   return `Dishes with ${name}`;
 }
+export const INGREDIENT_OPTIONAL = "optional";
 
 /**
- * THE JOURNEY SECTION'S HEADING AND LEDE.
+ * THE TRAVEL MAP.
  */
 export const INGREDIENT_JOURNEY_HEADING = "How it travelled";
-export const INGREDIENT_JOURNEY_LEDE =
-  "The chapters the record holds for the dishes that carry this ingredient.";
+export const JOURNEY_PLAY = "Play";
+export const JOURNEY_SLIDER = "Move through time";
+export const JOURNEY_WHOLE = "The whole journey";
+export const JOURNEY_SOURCE = "Source:";
+export const JOURNEY_KEY_CARRIED =
+  "A source says it was carried from there. The line is not the exact road.";
+export const JOURNEY_KEY_RECORDED = "It was there. How it came is not known.";
+export const JOURNEY_CERTAINTY = {
+  likely: "Likely",
+  disputed: "Disputed",
+} as const;
 
-/**
- * THE JOURNEY'S EMPTY STATE.
- *
- * The gap line is the record's voice (written by the content lane) and
- * the fixed Sabi line frames it.
- */
+/** No researched journey yet. The gap is the record's; Sabi frames it. */
 export const INGREDIENT_JOURNEY_EMPTY =
-  "No chapter follows this ingredient yet. A source would put it on the map.";
-
+  "Its journey has not been researched yet.";
 export const INGREDIENT_SABI_NO_JOURNEY =
-  "I haven't found a chapter for it yet. If you know where it was written down, I would like to hear.";
-
-/**
- * THE "ADD A SOURCE" LINK.
- */
+  "I haven't followed this one yet. If you know where its story was written down, I would like to hear.";
 export const INGREDIENT_ADD_SOURCE = "Add a source";
 
 /**
- * THE PLATE'S STAND-IN.
- *
- * The ingredient's own name in the script stack. It is decoration: the
- * name is in the H1 right above it, so the frame is aria-hidden.
+ * THE SOURCES.
  */
-export const INGREDIENT_PLATE_ALT = "";
+export function ingredientSourcesLabel(count: number): string {
+  return `${count} ${count === 1 ? "source" : "sources"}`;
+}
 
 /**
  * THE INGREDIENT PAGE'S EMPTY STATE — no dishes use it.

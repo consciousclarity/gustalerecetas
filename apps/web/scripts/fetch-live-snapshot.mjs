@@ -37,7 +37,8 @@
  *   GET /api/places                       the places blob
  *   GET /api/atlas/counts                 the counts
  *   GET /api/atlas/connections            the connections
- *   GET /api/ingredients                  the ingredients
+ *   GET /api/ingredients?limit=200&offset  the published ingredients
+ *   GET /api/ingredients/<slug>           each one's page and drawing
  *   GET /api/recipes                      the published recipe feed
  *   GET /api/dishes/<slug>                every dish detail
  *   GET /api/dishes/<slug>/journey        every dish's journey
@@ -325,7 +326,7 @@ const targets = DISH_LIMIT > 0 ? slugs.slice(0, DISH_LIMIT) : slugs;
 log("fetching the top-level blobs");
 const blobs = {};
 await Promise.all(
-  ["categories", "lineages", "places", "ingredients"].map(async (name) => {
+  ["categories", "lineages", "places"].map(async (name) => {
     try {
       blobs[name] = await get(`/api/${name}`);
     } catch (err) {
@@ -701,6 +702,27 @@ const depth = Object.fromEntries(
 );
 log(`  ${Object.keys(depth).length} depths captured out of ${targets.length}`);
 
+// ── the ingredients ────────────────────────────────────────────────────────
+//
+// Each published ingredient with its researched page and its drawing. NOT
+// optional: the mock would otherwise serve an ingredient without them, and
+// the site would say "not researched yet" about a page that exists.
+const ingredientList = [];
+for (;;) {
+  const { ingredients } = await get(
+    `/api/ingredients?limit=200&offset=${ingredientList.length}`,
+  );
+  ingredientList.push(...ingredients);
+  if (ingredients.length < 200) break;
+}
+const ingredientDetails = Object.fromEntries(
+  await pool(ingredientList, CONCURRENCY, async ({ slug }) => [
+    slug,
+    await get(`/api/ingredients/${slug}`),
+  ]),
+);
+log(`  ${ingredientList.length} published ingredients captured`);
+
 // ── 6. write it in the mock's shape ────────────────────────────────────────
 const snapshot = {
   generatedFrom: `${API} (live snapshot, ${list.length} published dishes, captured ${new Date().toISOString()})`,
@@ -717,7 +739,7 @@ const snapshot = {
   connections: blobs.connections ?? { list: null, details: {} },
   categories: blobs.categories ?? { categories: [] },
   lineages: blobs.lineages ?? { list: null, details: {} },
-  ingredients: blobs.ingredients ?? { ingredients: [] },
+  ingredients: { ingredients: ingredientList, details: ingredientDetails },
   featured: blobs.featured ?? { dishes: [] },
   // The RECIPES feed. `recipes/index.astro` fetches it at build time,
   // and without it the page could not tell an empty catalogue from a
