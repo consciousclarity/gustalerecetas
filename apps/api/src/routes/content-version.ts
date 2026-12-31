@@ -358,6 +358,30 @@ async function ingredientPagesHash(database: typeof db): Promise<string> {
   return list[0]?.hash ?? "";
 }
 
+/**
+ * THE RECIPES' HASH: what the recipe pages show of PUBLISHED recipes.
+ *
+ * Without it, publishing a recipe moved nothing the rebuild timer reads,
+ * so the static site kept saying "No recipes published yet". Drafts are left
+ * out: writing one changes no page.
+ */
+async function recipesHash(database: typeof db): Promise<string> {
+  const rows = await database.execute(sql`
+    SELECT md5(coalesce(string_agg(
+      to_jsonb(p)::text || '|' ||
+      coalesce((SELECT r.recipe_layout::text FROM recipes r WHERE r.id = p.id), '') || '|' ||
+      coalesce((SELECT string_agg(rs.field || rs.locale || rs.position || rs.text, '|' ORDER BY rs.id::text)
+                  FROM recipe_sentences rs WHERE rs.recipe_id = p.id), '') || '|' ||
+      coalesce((SELECT string_agg(to_jsonb(ri)::text, '|' ORDER BY ri.id::text)
+                  FROM recipe_ingredients ri WHERE ri.recipe_id = p.id), ''),
+      ',' ORDER BY p.id::text
+    ), '')) AS hash
+    FROM recipe_published p
+  `);
+  const list = rows as unknown as { hash: string }[];
+  return list[0]?.hash ?? "";
+}
+
 export function registerContentVersionRoutes(app: FastifyInstance): void {
   app.get("/api/content-version", async (request, reply) => {
     try {
@@ -560,11 +584,13 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
         ingredientCategoriesTable,
         ingredientsTable,
         ingredientPagesTable,
+        recipesTable,
       ] = await Promise.all([
         tableExists(db, "dish_practice_notes"),
         tableExists(db, "dish_dish_ingredient_categories"),
         tableExists(db, "ingredients"),
         tableExists(db, "ingredient_pages"),
+        tableExists(db, "recipe_published"),
       ]);
 
       const guarded: Record<string, string> = {};
@@ -583,6 +609,7 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
       guarded.ingredient_pages = ingredientPagesTable
         ? await ingredientPagesHash(db)
         : md5Empty();
+      guarded.recipes = recipesTable ? await recipesHash(db) : md5Empty();
 
       const merged = { ...row, ...guarded };
 

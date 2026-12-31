@@ -174,6 +174,62 @@ export function highlightKeyQuantities(stepText: string): HighlightSegment[] {
   return segments.length > 0 ? segments : [{ text: stepText, bold: false }];
 }
 
+/** The parts of a recipe that are plain text under the method. */
+export type RecipeTextField =
+  | "intro"
+  | "precondition"
+  | "step"
+  | "key_moment"
+  | "failure"
+  | "variation"
+  | "note"
+  | "keeping"
+  | "evidence";
+
+export interface RecipeLine {
+  text: string;
+  locale: string;
+  isOriginal: boolean;
+}
+
+/**
+ * One line per field and position, in the reader's language.
+ *
+ * A line that has no translation yet is shown in its original language, and
+ * its language is named, so nothing is left out in silence.
+ */
+export function pickRecipeLines(
+  all: ReadonlyArray<RecipeLine & { field: string; position: number }>,
+  locale: string,
+): { lines: (field: RecipeTextField) => RecipeLine[]; otherLocales: string[] } {
+  const byField = new Map<string, Map<number, RecipeLine>>();
+  const rank = (s: RecipeLine) =>
+    s.locale === locale ? 2 : s.isOriginal ? 1 : 0;
+  for (const s of all) {
+    const field = byField.get(s.field) ?? new Map<number, RecipeLine>();
+    const have = field.get(s.position);
+    if (!have || rank(s) > rank(have)) {
+      field.set(s.position, {
+        text: s.text,
+        locale: s.locale,
+        isOriginal: s.isOriginal,
+      });
+    }
+    byField.set(s.field, field);
+  }
+  const lines = (field: RecipeTextField) =>
+    [...(byField.get(field) ?? new Map<number, RecipeLine>()).entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([, line]) => line);
+  const otherLocales = new Set<string>();
+  for (const field of byField.values()) {
+    for (const line of field.values()) {
+      if (line.locale !== locale) otherLocales.add(line.locale);
+    }
+  }
+  return { lines, otherLocales: [...otherLocales].sort() };
+}
+
 /** Normalise any API sourcing tier string into the 4 public ratings. */
 export function normaliseSourcingRating(raw?: string | null): SourcingRating {
   if (!raw) return "unknown";
