@@ -1,0 +1,201 @@
+slug: garlic
+name: Garlic
+category: garlic-and-similar
+scientificName: Allium sativum
+checkedOn: '2026-12-31'
+short: A bulb of many cloves in papery skin. Raw it is sharp, and cooked it turns mild.
+about:
+- Nobody has ever found garlic's wild ancestor. Researchers think that nomads in the mountains of Central Asia gathered it first. People then chose the largest bulbs for so long that the garlic we buy no longer makes seed. It is planted clove by clove.
+- Pliny wrote in the year 77 that the more cloves a head has, the sharper it is, and that boiled garlic leaves no smell on the breath.
+- The ground matters too. A Chinese farm manual of the 6th century says that soft white soil gives large, sweet heads, and hard dark soil gives small, hot ones.
+names:
+- name: 大蒜
+  lang: zh
+- name: 마늘
+  lang: ko
+- name: にんにく
+  lang: ja
+- name: لہسن
+  lang: ur
+- name: लहसुन
+  lang: hi
+- name: سیر
+  lang: fa
+- name: ثوم
+  lang: ar
+- name: σκόρδο
+  lang: el
+- name: กระเทียม
+  lang: th
+- name: bawang putih
+  lang: id
+- name: ail
+  lang: fr
+- name: ajo
+  lang: es
+- name: tỏi
+  lang: vi
+forms:
+- name: Whole head
+  text: Many cloves in dry, papery skin.
+- name: One single clove
+  text: What grows in the first year when the tiny bulbs from the stalk are planted.
+- name: Braided
+  text: Tied together by the leaves and hung up in an airy, shady place.
+- name: Young garlic
+  text: Picked early, fresh and white instead of dried.
+- name: In vinegar
+  text: Dấm tỏi, a table sauce in Vietnam.
+kitchens:
+- name: Korea
+  text: Plenty of it, sliced, goes into kimchi stew.
+- name: China
+  text: As a paste over dan dan noodles in Zigong, Sichuan.
+- name: India
+  text: With ginger, yoghurt and salt as a marinade for biryani, three hours long.
+- name: Indonesia
+  text: Ground with shallots for soto ayam.
+- name: Provence
+  text: In bouillabaisse, and rubbed on the bread beside it.
+- name: Spain
+  text: One clove goes into the pot of cocido madrileño.
+notTheSameAs: []
+safety: null
+journey:
+  lede: Out of the mountains of Central Asia with traders and nomads, west to the Mediterranean and east to Japan.
+  gap: I have no dated find from Egypt or Mesopotamia yet, so the oldest part of this map is still empty.
+  steps:
+  - research: 1
+    kind: home
+    date: Before written records
+    place: Mountains of Central Asia
+    text: Nomads are thought to have gathered wild garlic here. Plants that still make seed are found in the region today.
+    certainty: likely
+    source: ga-16
+    points:
+    - Mountains of Central Asia
+    roads: []
+  - research: 2
+    kind: carried
+    date: No date known
+    place: Southern Europe, India, China
+    text: Traders of the Silk Road and Scythian travellers are thought to have taken it along in three directions.
+    certainty: likely
+    source: ga-16
+    points:
+    - place: Southern Europe
+      label: Southern Europe
+    - place: India
+      label: India
+    roads:
+    - - Mountains of Central Asia
+      - Southern Europe
+    - - Mountains of Central Asia
+      - India
+    - - Mountains of Central Asia
+      - China
+  - research: 3
+    kind: carried
+    date: 2nd century BCE, says the legend
+    place: China
+    text: An old Chinese book says that the envoy Zhang Qian brought garlic home from the Western Regions.
+    certainty: disputed
+    source: ga-07
+    points:
+    - China
+    roads:
+    - - Western Regions
+      - China
+  - research: 4
+    kind: recorded
+    date: '77'
+    place: Rome
+    text: Pliny describes the skins, the cloves and the smell. Country people used garlic as medicine.
+    certainty: documented
+    source: ga-15
+    points:
+    - Rome
+    roads: []
+  - research: 5
+    kind: carried
+    date: Before about 900
+    place: Japan
+    text: It came on from China. A dictionary written around 900 knows it under its old name, ōbiru.
+    certainty: likely
+    source: ga-11
+    points:
+    - Japan
+    roads:
+    - - China
+      - Japan
+  - research: 6
+    kind: recorded
+    date: About 1050
+    place: Cairo
+    text: The Persian traveller Naser Khosrow saw fresh garlic here, on the same day as fruit and flowers of every season.
+    certainty: documented
+    source: ga-09
+    points:
+    - Cairo
+    roads: []
+sources:
+- key: ga-14
+  title: 'GBIF Backbone Taxonomy: Allium sativum L.'
+  url: https://api.gbif.org/v1/species/match?name=Allium%20sativum
+- key: ga-15
+  title: Natural History, Book 19, ch. 34 (77 CE; trans. H. Rackham)
+  url: https://en.wikisource.org/wiki/Natural_History_(Rackham,_Jones,_%26_Eichholz)/Book_19
+- key: ga-16
+  title: Deprivation of Sexual Reproduction during Garlic Domestication and Crop Evolution (IJMS, 2023)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10706073/
+- key: ga-03
+  title: 'Trésor de la langue française informatisé (CNRTL): ail'
+  url: https://www.cnrtl.fr/definition/ail
+- key: ga-04
+  title: 'KBBI VI Daring: bawang putih'
+  url: https://kbbi.kemendikdasmen.go.id/entri/bawang%20putih
+- key: ga-06
+  title: 'Diccionario de la lengua española (DLE): ajo'
+  url: https://dle.rae.es/ajo
+- key: ga-07
+  title: 欽定古今圖書集成・博物彙編・草木典・第057卷（蒜部，引《齊民要術》《博物志》）
+  url: https://zh.wikisource.org/wiki/%E6%AC%BD%E5%AE%9A%E5%8F%A4%E4%BB%8A%E5%9C%96%E6%9B%B8%E9%9B%86%E6%88%90/%E5%8D%9A%E7%89%A9%E5%BD%99%E7%B7%A8/%E8%8D%89%E6%9C%A8%E5%85%B8/%E7%AC%AC057%E5%8D%B7
+- key: ga-08
+  title: al-Jami' li-Ahkam al-Qur'an (Surat al-Baqara 2:61)
+  url: https://ar.wikisource.org/wiki/%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9_%D9%84%D8%A3%D8%AD%D9%83%D8%A7%D9%85_%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86/%D8%B3%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9/%D8%A7%D9%84%D8%A2%D9%8A%D8%A9_%D8%B1%D9%82%D9%85_61
+- key: ga-09
+  title: Safarnama, section 46 (Cairo)
+  url: https://ganjoor.net/naserkhosro/safarname/sh46
+- key: ga-10
+  title: 'A Dictionary of Urdu, Classical Hindi, and English: lahsan (p. 972)'
+  url: https://dsal.uchicago.edu/cgi-bin/app/platts_query.py?qs=lahsan&searchhws=yes
+- key: ga-11
+  title: コトバンク：大蒜（デジタル大辞泉・精選版 日本国語大辞典）
+  url: https://kotobank.jp/word/%E5%A4%A7%E8%92%9C
+- key: ga-13
+  title: 'Λεξικό της κοινής νεοελληνικής: σκόρδο'
+  url: https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CF%83%CE%BA%CF%8C%CF%81%CE%B4%CE%BF
+- key: cm-01
+  title: Cocido madrileño de La Clave
+  url: https://www.esmadrid.com/cocidos-madrid-receta-la-clave
+- key: bh-01
+  title: Qanoon-e-Islam, or the Customs of the Moosulmans of India (trans. G. A. Herklots)
+  url: https://archive.org/details/10250385bsb
+- key: dd-02
+  title: 自贡担担面
+  url: https://cbgc.scol.com.cn/news/3178456
+- key: kj-01
+  title: 김치찌개 — 한국민족문화대백과사전 (Encyclopedia of Korean Culture)
+  url: https://encykorea.aks.ac.kr/Article/E0010836
+- key: bb-05
+  title: La bouillabaisse
+  url: https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse
+- key: so-14
+  title: 'Mustikarasa (1967): Resep Masakan Indonesia Warisan Sukarno'
+  url: https://archive.org/details/Mustikarasa/page/n360
+- key: ty-03
+  title: '100 ปีตำรับต้มยำกุ้ง : พ.ศ. 2433 – 2533'
+  url: https://so18.tci-thaijo.org/index.php/Art_and_Culture_BSRU/article/view/2442
+- key: ph-11
+  title: 'Không gian phở Hà Nội: Biên niên sử phố phường'
+  url: https://cuoituan.tuoitre.vn/khong-gian-pho-ha-noi-bien-nien-su-pho-phuong-1549110.htm
