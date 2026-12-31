@@ -110,11 +110,13 @@ const picture = (slug: string) => {
     <nav aria-label="Shelves" id="shelves" class="shelves__nav">
       <ul class="shelves__tiles">
         {shelves.map((shelf) => {
-          const face = shelf.face ? picture(shelf.face) : null;
+          const drawing = shelf.face ? picture(shelf.face) : null;
+          // The shelf's name says it; the drawing is described on its card.
+          const face = drawing && { ...drawing, alt: "" };
           return (
             <li>
               <a class="shelf-tile" href={`#shelf-${shelf.id}`}>
-                {face && <img {...face} alt="" sizes="(min-width: 900px) 300px, 50vw" />}
+                {face && <img {...face} sizes="(min-width: 900px) 300px, 50vw" />}
                 <span class="shelf-tile__name">{shelf.name}</span>
                 <span class="shelf-tile__count">{shelf.cards.length + shelf.names.length}</span>
               </a>
