@@ -669,6 +669,8 @@ MIGRATION_GUS284=db/migrations/gus-284-texts-without-wikipedia.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_0084=db/migrations/0084_food_science_ontology_and_mechanism.sql
+MIGRATION_0085=db/migrations/0085_ingredient_pages.sql
 MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
 MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
@@ -2274,6 +2276,24 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0084 -- the ingredient ontology and the process mechanism.
+echo "--- 0084 the food science columns"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0084" >/tmp/m0084.log 2>&1 \
+  || { echo "FAILED: 0084_food_science_ontology_and_mechanism"; grep -E 'ERROR|NOTICE' /tmp/m0084.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the food science columns" "0084_FOOD_SCIENCE_PROOFS" /tmp/m0084.log \
+  || { echo "FAILED: the 0084 marker check"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0085 -- the researched ingredient pages.
+echo "--- 0085 the ingredient pages table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0085" >/tmp/m0085.log 2>&1 \
+  || { echo "FAILED: 0085_ingredient_pages"; grep -E 'ERROR|NOTICE' /tmp/m0085.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the ingredient pages table" "0085_INGREDIENT_PAGES_PROOFS" /tmp/m0085.log \
+  || { echo "FAILED: the 0085 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on

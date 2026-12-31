@@ -16,10 +16,13 @@
 #     "Wait until the server answers on SSH" (so nothing was deployed or
 #     copied: that step runs before anything touches the server);
 #   - fewer than MAX_ATTEMPTS attempts so far;
-#   - CI: the run is a push to main AND its commit is still the head of
-#     main. Re-running an older commit after a newer one deployed would
+#   - CI: the run is a push to main AND no newer push to main has a CI
+#     run. Re-running an older commit after a newer one deployed would
 #     roll the site back, so then it does nothing and the newer run's
-#     deploy is the one that counts;
+#     deploy is the one that counts. It asks for the newest RUN, not for
+#     the head of main: a push that only touches markdown moves main and
+#     starts no CI run. On 2026-12-31 such a push (#717) made this skip
+#     the deploy of #718, and nothing else would have deployed it;
 #   - Nearby places data: no other run of that workflow is queued or
 #     running.
 # Any other failure (a test, the sitemap check, Real verify after a real
@@ -89,9 +92,10 @@ jobs:
                 say "Not a push to main: no deploy to retry."
                 exit 0
               fi
-              main_sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
-              if [ "$main_sha" != "$HEAD_SHA" ]; then
-                say "main has moved on ($HEAD_SHA -> $main_sha): the newer run deploys; not re-running an older commit."
+              newest=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1" \
+                --jq '.workflow_runs[0].id')
+              if [ "$newest" != "$RUN_ID" ]; then
+                say "A newer push to main has its own run ($newest): that one deploys; not re-running $HEAD_SHA."
                 exit 0
               fi
               ;;

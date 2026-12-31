@@ -11,12 +11,7 @@
  *
  *   * `searchResults`      — the search page's grouped results and the
  *                            match highlight.
- *   * `ingredientModel`    — the ingredient page's facts, its dishes and
- *                            its journey.
- *   * `familyModel`        — the family page's dishes and its related
- *                            families and threads.
- *   * `placeModel`         — the place page's dishes, its venues and its
- *                            threads, and the map's point.
+ *   * the ingredient page's intro, category and names;
  */
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -142,213 +137,13 @@ export function searchFoundAnything(groups: SearchGroup[]): boolean {
    THE INGREDIENT PAGE.
    ════════════════════════════════════════════════════════════════════════ */
 
-export type IngredientKind =
-  "biological_taxon" | "prepared_component" | "mineral_or_additive";
-
 export interface IngredientDetail {
   slug: string;
   canonicalName: string;
   scientificName: string | null;
   category: string | null;
-  ingredientKind?: IngredientKind | null;
-  allergens?: string[];
-  functionalRoles?: string[];
   shortDescription: string | null;
   longDescription: string | null;
-}
-
-const PREPARED_COMPONENT_CATEGORIES = new Set([
-  "sauce",
-  "savoury-sauces",
-  "savoury-sauce-dry-preparation",
-  "seasoning-sauces-and-condiments",
-  "fruit-sauce",
-  "chocolate-sauce",
-  "fudge-sauce",
-  "alcoholic-sweet-sauce",
-  "salad-dressing",
-  "broth",
-  "stock",
-  "stock-cubes-or-granulate-bouillon-base",
-  "dough",
-  "raw-doughs-and-pre-mixes",
-  "paste",
-  "vegetable-puree-or-paste",
-  "fermented",
-  "fermented-milk-products",
-  "fermented-or-pickled-vegetables",
-  "pickle",
-  "cheese",
-  "fresh-uncured-cheese",
-  "ripened-cheese",
-  "brined-cheese-feta-type-and-similar",
-  "processed-cheese-and-spreads",
-  "cheese-powder",
-  "bread",
-  "leavened-bread-and-similar",
-  "unleavened-or-flat-bread-and-similar",
-  "crisp-bread",
-  "additional-bread-products",
-  "noodle",
-  "pasta-and-similar-products",
-  "vinegar",
-  "wrapper",
-  "aromatic-base",
-  "relishes",
-]);
-
-const MINERAL_OR_ADDITIVE_CATEGORIES = new Set([
-  "salt",
-  "raising-agents",
-  "emulsifier",
-  "preservative",
-  "antioxidant",
-  "flavour-enhancer",
-  "processing-aids",
-  "other-regulated-additives",
-]);
-
-/**
- * Resolve an ingredient's ontology kind from the explicit column first,
- * falling back cleanly to recorded component breakdowns, scientific name,
- * or unambiguous FoodOn category classes so prepared sauces never render
- * "Scientific name: No evidence".
- */
-export function resolveIngredientKind(
-  detail: Pick<
-    IngredientDetail,
-    "ingredientKind" | "scientificName" | "category"
-  >,
-  componentCount = 0,
-): IngredientKind | null {
-  if (detail.ingredientKind) return detail.ingredientKind;
-  if (detail.scientificName && detail.scientificName.trim().length > 0) {
-    return "biological_taxon";
-  }
-  if (componentCount > 0) return "prepared_component";
-  const cat = detail.category?.trim().toLowerCase() ?? "";
-  if (PREPARED_COMPONENT_CATEGORIES.has(cat)) return "prepared_component";
-  if (MINERAL_OR_ADDITIVE_CATEGORIES.has(cat)) return "mineral_or_additive";
-  return null;
-}
-
-/** Whether the ingredient page should render a "Scientific name" fact row. */
-export function ingredientShowsScientificName(
-  detail: Pick<
-    IngredientDetail,
-    "ingredientKind" | "scientificName" | "category"
-  >,
-  componentCount = 0,
-): boolean {
-  if (detail.scientificName && detail.scientificName.trim().length > 0) {
-    return true;
-  }
-  const kind = resolveIngredientKind(detail, componentCount);
-  return kind !== "prepared_component" && kind !== "mineral_or_additive";
-}
-
-const INGREDIENT_KIND_LABELS: Record<IngredientKind, string> = {
-  biological_taxon: "Biological taxon",
-  prepared_component: "Prepared component",
-  mineral_or_additive: "Mineral or additive",
-};
-
-export function ingredientKindLabel(
-  kind: IngredientKind | null,
-): string | null {
-  return kind ? INGREDIENT_KIND_LABELS[kind] : null;
-}
-
-const ALLERGEN_LABELS: Record<string, string> = {
-  gluten: "Gluten",
-  crustaceans: "Crustaceans",
-  eggs: "Eggs",
-  fish: "Fish",
-  peanuts: "Peanuts",
-  soybeans: "Soybeans",
-  milk: "Milk",
-  tree_nuts: "Tree nuts",
-  celery: "Celery",
-  mustard: "Mustard",
-  sesame: "Sesame",
-  sulphites: "Sulphites",
-  lupin: "Lupin",
-  molluscs: "Molluscs",
-};
-
-export function formatAllergenLabel(code: string): string {
-  return (
-    ALLERGEN_LABELS[code] ??
-    code
-      .split("_")
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ")
-  );
-}
-
-const FUNCTIONAL_ROLE_LABELS: Record<string, string> = {
-  emulsifier: "Emulsifier",
-  thickener: "Thickener",
-  acidulant: "Acidulant",
-  leavening: "Leavening",
-  fermented_base: "Fermented base",
-  aromatic: "Aromatic",
-  fat_medium: "Fat medium",
-  sweetener: "Sweetener",
-  umami_source: "Umami source",
-  humectant: "Humectant",
-  seasoning: "Seasoning",
-  binder: "Binder",
-  preservative: "Preservative",
-};
-
-export function formatFunctionalRoleLabel(code: string): string {
-  return (
-    FUNCTIONAL_ROLE_LABELS[code] ??
-    code
-      .split("_")
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ")
-  );
-}
-
-export interface IngredientDish {
-  dishSlug: string;
-  dishName: string;
-  isOptional: boolean;
-  position: number;
-}
-
-/**
- * A JOURNEY CHAPTER, as the ingredient page shows it.
- *
- * The chapters are the DISHES' chapters -- there is no ingredient
- * journey table -- so each one carries the dish it belongs to, and the
- * page says which dish's journey it is.
- */
-export interface IngredientChapter {
-  dishSlug: string;
-  dishName: string;
-  title: string;
-  label: string;
-  placeName: string;
-  dateLabel: string | null;
-  evidence: string;
-  sourceNumber: number | null;
-}
-
-export interface IngredientModel {
-  slug: string;
-  name: string;
-  scientificName: string | null;
-  category: string | null;
-  /** The category as a reader reads it: "solanacea" -> "solanacea". */
-  categoryLabel: string | null;
-  intro: string | null;
-  dishes: IngredientDish[];
-  chapters: IngredientChapter[];
-  /** The families the ingredient's dishes belong to, by slug. */
-  families: Array<{ slug: string; name: string; dishes: number }>;
 }
 
 /**
@@ -379,67 +174,13 @@ export function ingredientCategoryLabel(
   return label.length > 0 ? label : null;
 }
 
-/**
- * THE INGREDIENT'S FAMILIES.
- *
- * A family is a set of the ingredient's DISHES, so the family counts
- * are counts of those dishes — and a family with no dish of this
- * ingredient is not a family of this ingredient.
- *
- * The families are ordered by their dish count, then by their name, so
- * the list is stable: the same ingredient always shows the same
- * families in the same order.
- */
-export function ingredientFamilies(
-  dishes: Array<{
-    slug: string;
-    familySlug?: string | null;
-    familyName?: string | null;
-  }>,
-): Array<{ slug: string; name: string; dishes: number }> {
-  const bySlug = new Map<
-    string,
-    { slug: string; name: string; dishes: number }
-  >();
-  for (const dish of dishes) {
-    const slug = dish.familySlug;
-    if (!slug) continue;
-    const existing = bySlug.get(slug);
-    if (existing) {
-      existing.dishes += 1;
-      continue;
-    }
-    bySlug.set(slug, {
-      slug,
-      name: dish.familyName ?? slug,
-      dishes: 1,
-    });
-  }
-  return [...bySlug.values()].sort(
-    (a, b) =>
-      b.dishes - a.dishes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
-  );
-}
+/** The names shown at once; the others wait behind "‹n› more". */
+const NAMES_SHOWN = 6;
 
-/**
- * THE INGREDIENT'S JOURNEY CHAPTERS.
- *
- * The chapters are the DISHES' chapters, and they are ordered by the
- * dish's own order in the ingredient's dish list -- so the reader
- * walks the dishes in the order the ingredient listed them -- and then
- * by the chapter's own sequence.
- */
-export function ingredientChapters(
-  dishes: IngredientDish[],
-  chaptersByDish: Map<string, IngredientChapter[]>,
-): IngredientChapter[] {
-  const out: IngredientChapter[] = [];
-  for (const dish of dishes) {
-    const chapters = chaptersByDish.get(dish.dishSlug);
-    if (!chapters) continue;
-    out.push(...chapters);
-  }
-  return out;
+/** A single leftover name is shown, not hidden behind "1 more". */
+export function splitNames<T>(names: T[]): { first: T[]; more: T[] } {
+  const cut = names.length <= NAMES_SHOWN + 1 ? names.length : NAMES_SHOWN;
+  return { first: names.slice(0, cut), more: names.slice(cut) };
 }
 
 /* ════════════════════════════════════════════════════════════════════════

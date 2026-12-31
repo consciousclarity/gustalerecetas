@@ -1554,6 +1554,22 @@ if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
   fail=1
 fi
 
+step "0084 the food science columns"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0084_food_science_ontology_and_mechanism.sql" > /tmp/repro_0084.log 2>&1 \
+  || { echo "  FAILED: 0084_food_science_ontology_and_mechanism"; grep -E 'ERROR' /tmp/repro_0084.log | head -8; fail=1; }
+if ! grep -qE '0084_FOOD_SCIENCE_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0084.log; then
+  echo "  FAILED: the 0084 proofs did not run."
+  fail=1
+fi
+
+step "0085 the ingredient pages table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0085_ingredient_pages.sql" > /tmp/repro_0085.log 2>&1 \
+  || { echo "  FAILED: 0085_ingredient_pages"; grep -E 'ERROR' /tmp/repro_0085.log | head -8; fail=1; }
+if ! grep -qE '0085_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0085.log; then
+  echo "  FAILED: the 0085 proofs did not run."
+  fail=1
+fi
+
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on
 # this database it changes nothing or only the seed rows, and must prove itself.
 step "gus-275 the families from the own text"

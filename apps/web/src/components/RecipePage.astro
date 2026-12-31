@@ -136,7 +136,8 @@ function pickSentences(all: RecipeSentence[]): {
 
 const { intro, steps, notes, otherLocales } = pickSentences(sentences);
 const totalMinutes =
-  reproducibleSpec?.totalMinutes ?? totalRecipeMinutes(prepMinutes, cookMinutes);
+  reproducibleSpec?.totalMinutes ??
+  totalRecipeMinutes(prepMinutes, cookMinutes);
 const equipmentSpecs = reproducibleSpec?.equipment ?? [];
 const endpointSpecs: RecipeStepSpec[] = (
   reproducibleSpec?.stepSpecs ?? []

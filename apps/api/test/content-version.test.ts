@@ -224,6 +224,7 @@ describe("GET /api/content-version", () => {
       // stayed put, the timer skipped the rebuild, and the reader
       // kept seeing the old classification.
       "ingredients",
+      "ingredient_pages",
       "dish_media",
     ]) {
       expect(body.parts).toHaveProperty(key);

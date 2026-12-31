@@ -46,7 +46,7 @@ export default function CraftBody({
           ) : null}
           <StatementList statements={statements} sources={chapters.sources} />
           {mechanisms.length > 0 ? (
-            <div className="dp-mechanism">
+            <div>
               <h4 className="dp-part__title">{T.processMechanism}</h4>
               <dl className="dp-more__list">
                 {mechanisms.map((m) => (

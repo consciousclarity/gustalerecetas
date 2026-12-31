@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -660,6 +661,24 @@ export const ingredientAliases = pgTable("ingredient_aliases", {
   // Why the alias exists, for example: the béchamel duplicate.
   reason: text("reason").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * THE RESEARCHED PAGE OF AN INGREDIENT -- migration 0085.
+ *
+ * One checked document per ingredient, shown as a whole. Its shape is the
+ * contract in `apps/api/src/lib/ingredient-page-schema.ts`.
+ */
+export const ingredientPages = pgTable("ingredient_pages", {
+  ingredientId: uuid("ingredient_id")
+    .primaryKey()
+    .references(() => ingredients.id, { onDelete: "cascade" }),
+  content: jsonb("content").notNull(),
+  /** The day of the second reading. */
+  checkedOn: date("checked_on").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });

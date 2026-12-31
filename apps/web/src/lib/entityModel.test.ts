@@ -7,25 +7,19 @@ import {
   evidenceRank,
   familyRelatedFamilies,
   familyThreads,
-  formatAllergenLabel,
-  formatFunctionalRoleLabel,
   highlightMatch,
   ingredientCategoryLabel,
-  ingredientChapters,
-  ingredientFamilies,
   ingredientIntro,
-  ingredientKindLabel,
-  ingredientShowsScientificName,
   type PlaceGroup,
   placeCounts,
   placeMapPoint,
   placeMostlyUnverified,
   placeRows,
-  resolveIngredientKind,
   type SearchGroup,
   searchFoundAnything,
   searchGroups,
   searchTotal,
+  splitNames,
 } from "./entityModel.ts";
 import {
   FAMILY_FIXED_SENTENCE,
@@ -47,36 +41,6 @@ test("the highlight splits the name around the query", () => {
     { text: "Man", matched: true },
     { text: "ti", matched: false },
   ]);
-});
-
-test("prepared components like bechamel do not show Scientific name: No evidence", () => {
-  const bechamel = {
-    ingredientKind: null,
-    scientificName: null,
-    category: "sauce",
-  };
-  assert.equal(resolveIngredientKind(bechamel, 0), "prepared_component");
-  assert.equal(ingredientShowsScientificName(bechamel, 0), false);
-  assert.equal(ingredientKindLabel("prepared_component"), "Prepared component");
-
-  const eggplant = {
-    ingredientKind: null,
-    scientificName: "Solanum melongena",
-    category: "solanacea",
-  };
-  assert.equal(resolveIngredientKind(eggplant, 0), "biological_taxon");
-  assert.equal(ingredientShowsScientificName(eggplant, 0), true);
-
-  const salt = {
-    ingredientKind: null,
-    scientificName: null,
-    category: "salt",
-  };
-  assert.equal(resolveIngredientKind(salt, 0), "mineral_or_additive");
-  assert.equal(ingredientShowsScientificName(salt, 0), false);
-
-  assert.equal(formatAllergenLabel("tree_nuts"), "Tree nuts");
-  assert.equal(formatFunctionalRoleLabel("fermented_base"), "Fermented base");
 });
 
 test("the highlight keeps the record's own casing", () => {
@@ -180,83 +144,11 @@ test("the ingredient's category reads as words, not a slug", () => {
   assert.equal(ingredientCategoryLabel(null), null);
 });
 
-test("the ingredient's families count the DISHES of that ingredient", () => {
-  const families = ingredientFamilies([
-    { slug: "a", familySlug: "stew", familyName: "Stew" },
-    { slug: "b", familySlug: "stew", familyName: "Stew" },
-    { slug: "c", familySlug: "curry", familyName: "Curry" },
-    { slug: "d", familySlug: null, familyName: null },
-  ]);
-  assert.equal(families.length, 2);
-  assert.equal(families[0]?.slug, "stew");
-  assert.equal(families[0]?.dishes, 2);
-  assert.equal(families[1]?.slug, "curry");
-});
-
-test("the ingredient's families are ordered by count, then by name", () => {
-  const families = ingredientFamilies([
-    { slug: "a", familySlug: "z", familyName: "Zeta" },
-    { slug: "b", familySlug: "a", familyName: "Alpha" },
-    { slug: "c", familySlug: "a", familyName: "Alpha" },
-  ]);
-  assert.deepEqual(
-    families.map((f) => f.slug),
-    ["a", "z"],
-  );
-});
-
-test("the ingredient's chapters follow the DISHES' order", () => {
-  const chapters = new Map([
-    [
-      "b",
-      [
-        {
-          dishSlug: "b",
-          dishName: "B",
-          title: "t",
-          label: "l",
-          placeName: "p",
-          dateLabel: null,
-          evidence: "documented",
-          sourceNumber: null,
-        },
-      ],
-    ],
-    [
-      "a",
-      [
-        {
-          dishSlug: "a",
-          dishName: "A",
-          title: "t",
-          label: "l",
-          placeName: "p",
-          dateLabel: null,
-          evidence: "documented",
-          sourceNumber: null,
-        },
-      ],
-    ],
-  ]);
-  const out = ingredientChapters(
-    [
-      { dishSlug: "a", dishName: "A", isOptional: false, position: 0 },
-      { dishSlug: "b", dishName: "B", isOptional: false, position: 1 },
-    ],
-    chapters,
-  );
-  assert.deepEqual(
-    out.map((c) => c.dishSlug),
-    ["a", "b"],
-  );
-});
-
-test("an ingredient with NO chapters is an empty list, not a crash", () => {
-  const out = ingredientChapters(
-    [{ dishSlug: "a", dishName: "A", isOptional: false, position: 0 }],
-    new Map(),
-  );
-  assert.deepEqual(out, []);
+test("six names are shown, and a single leftover is not hidden", () => {
+  const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  assert.deepEqual(splitNames(names.slice(0, 7)).more, []);
+  assert.deepEqual(splitNames(names).more, ["g", "h"]);
+  assert.deepEqual(splitNames([]), { first: [], more: [] });
 });
 
 /*

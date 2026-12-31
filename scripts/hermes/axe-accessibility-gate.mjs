@@ -94,17 +94,8 @@ const PATHS = [
   /*
    * WP-V4 STEP 3: THE ATLAS.
    *
-   * The atlas is a map, a filter rail, a key and a list, and every
-   * one of those is a set of things axe has an opinion about: the
-   * map frame is a `region` with a name, the "Skip the map" link is
-   * a target, the filter controls are labels and targets, and the
-   * place list is a list of rows.
-   *
-   * The page's own gate (`scripts/hermes/atlas-screenshots.mjs`)
-   * measures the sideways scroll and the 44 px targets; THIS gate
-   * reads the page with axe and finds the things a measurement
-   * cannot -- a name that is not unique, a contrast that is too
-   * low, a heading level that skips.
+   * The map is an SVG whose countries are links, so axe reads their
+   * names, the search field's role, the controls and the key.
    */
   { path: "/atlas", slug: "atlas" },
   /*
@@ -272,8 +263,8 @@ const PATHS = [
    *
    *   /search              a search FIELD and a submit button (a target
    *                        size and a label), and the result groups
-   *   /ingredients/<slug>  the fact list, the plate frame, the dish
-   *                        grid and the journey chapters
+   *   /ingredients/<slug>  the drawing, the travel map with its slider
+   *                        and steps, the kitchen and the dish grid
    *   /families/<slug>     the card grid and the two chip rows
    *   /places/<slug>       the map frame (a `region` with a name), the
    *                        "Skip the map" link (a target) and the
@@ -287,11 +278,11 @@ const PATHS = [
    *                        empty. A place with no venues renders the
    *                        empty state instead, and that state has its
    *                        own wording to be accessible.
+   *   /ingredients/potato  the researched page, with every section: six
+   *                        steps on the map, a warning and a drawing.
    *   /ingredients/fish-sauce
-   *                        the journey fixture: fish sauce is used by
-   *                        dishes whose journeys have chapters, so the
-   *                        "How it travelled" section renders its real
-   *                        content rather than the gap line.
+   *                        the state most ingredients are in: no
+   *                        researched page yet, only the dishes.
    *   /families/dumpling  the dish grid's fixture: the dumpling family
    *                        has dishes behind it.
    *
@@ -305,6 +296,7 @@ const PATHS = [
     slug: "search",
     waitFor: ".search-group__title",
   },
+  { path: "/ingredients/potato", slug: "ingredient-researched" },
   { path: "/ingredients/fish-sauce", slug: "ingredient" },
   { path: "/families/dumpling", slug: "family" },
   {

@@ -31,6 +31,7 @@ import type {
 import type { SourceDetailResponse, SourceListResponse } from "../types/source";
 import { postFinishedPlate, UploadApiError } from "./adminIllustrationUpload";
 import type { DishDepthResponse } from "./dishDepth";
+import type { JourneyStep } from "./ingredientJourney";
 
 // Build-time API host — used only during SSR. In the browser we always
 // use a relative /api path so same-origin proxying handles the routing.
@@ -839,6 +840,7 @@ export interface IngredientListItem {
   slug: string;
   canonicalName: string;
   category: string | null;
+  categoryName?: string | null;
   dishCount: number;
 }
 
@@ -859,10 +861,36 @@ export function listIngredients(
 
 export interface IngredientComponentSummary {
   slug: string;
-  canonicalName: string;
+  name: string;
   isOptional: boolean;
   position: number;
   note: string | null;
+}
+
+/** Every published ingredient. The API gives out at most 200 at a time. */
+export async function listAllIngredients(): Promise<IngredientListItem[]> {
+  const all: IngredientListItem[] = [];
+  for (;;) {
+    const { ingredients } = await listIngredients({
+      limit: 200,
+      offset: all.length,
+    });
+    all.push(...ingredients);
+    if (ingredients.length < 200) return all;
+  }
+}
+
+/** The contract is `apps/api/src/lib/ingredient-page-schema.ts`. */
+export interface IngredientPage {
+  short: string;
+  about: string[];
+  names: { name: string; lang: string; language: string }[];
+  forms: { name: string; text: string }[];
+  kitchens: { name: string; text: string }[];
+  notTheSameAs: { name: string; text: string }[];
+  safety: string | null;
+  journey: { lede: string; gap: string | null; steps: JourneyStep[] };
+  sources: { title: string; url: string }[];
 }
 
 export interface IngredientDetailResponse {
@@ -880,7 +908,21 @@ export interface IngredientDetailResponse {
     functionalRoles?: string[];
     shortDescription: string | null;
     longDescription: string | null;
+    /** The category's own name. `category` is its slug. */
+    categoryName?: string | null;
   };
+  /** The researched page, or null while there is none. */
+  page?: IngredientPage | null;
+  /** The drawing, or null while there is none. */
+  image?: {
+    publicUrl: string;
+    variantsUrls: Record<string, string>;
+    width: number | null;
+    height: number | null;
+    altText: string | null;
+    credit: string | null;
+    license: string | null;
+  } | null;
   dishes: Array<{
     dishSlug: string;
     dishName: string;

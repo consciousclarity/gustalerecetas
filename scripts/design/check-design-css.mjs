@@ -87,6 +87,7 @@ function entityFiles() {
     join(web, "styles", "editorial.css"),
     join(web, "pages", "search.astro"),
     join(web, "pages", "ingredients", "[slug].astro"),
+    join(web, "components", "IngredientJourney.astro"),
     join(web, "pages", "families", "[slug].astro"),
     join(web, "pages", "places", "[slug].astro"),
     join(web, "components", "SearchResultsIsland.tsx"),
@@ -195,19 +196,14 @@ function dishesFiles() {
 /*
    THE ATLAS -- WP-V4 STEP 3.
 
-   The atlas's stylesheet, its page, its two components and its model.
-
-   The `.tsx` files are in the root-components list below, because the
-   guard reads the root components by NAME (the design lane owns a
-   fixed set of files there, and scanning the directory wholesale
-   would turn the guard red on files nobody has touched).
+   The atlas's stylesheet, its page, its script and its model.
 */
 function atlasFiles() {
   return [
     join(web, "styles", "atlas.css"),
     join(web, "pages", "atlas.astro"),
-    join(web, "components", "AtlasPlacesList.astro"),
-    join(web, "lib", "atlasPageModel.ts"),
+    join(web, "scripts", "atlasExplorer.ts"),
+    join(web, "lib", "atlasModel.ts"),
   ];
 }
 

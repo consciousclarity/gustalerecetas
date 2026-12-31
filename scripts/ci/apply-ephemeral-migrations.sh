@@ -636,6 +636,8 @@ else
 fi
 apply_sql_marker "Apply the names from page titles (gus-273)" "db/migrations/gus-273-names-from-page-titles.sql" "mgus273.log" "the names from page titles" "GUS273_NAMES_FROM_PAGE_TITLES_PROOFS" 1
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
+apply_sql_marker "Apply the food science columns (0084)" "db/migrations/0084_food_science_ontology_and_mechanism.sql" "m0084.log" "the food science columns" "0084_FOOD_SCIENCE_PROOFS" 1
+apply_sql_marker "Apply the ingredient pages table (0085)" "db/migrations/0085_ingredient_pages.sql" "m0085.log" "the ingredient pages table" "0085_INGREDIENT_PAGES_PROOFS" 1
 
 apply_sql_marker "Apply the families from the own text (gus-275)" "db/migrations/gus-275-families-from-own-text.sql" "mgus275.log" "the families from the own text" "GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS" 1
 apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1
