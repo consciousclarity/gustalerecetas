@@ -177,8 +177,7 @@
 
 /* On the small target the dot is smaller too, so the dot does not
    fill the whole target and hide its neighbours. */
-.field-guide-anatomy__markers[style*="24px"]
-  .field-guide-marker__number {
+.field-guide-anatomy__markers[style*="24px"] .field-guide-marker__number {
   width: 20px;
   height: 20px;
   font-size: var(--fs-meta);
