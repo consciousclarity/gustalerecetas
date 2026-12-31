@@ -14,6 +14,7 @@ each drawing in full size, before you take it: a merge puts it live.
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -25,7 +26,9 @@ ENDINGS = ("-680.webp", "-1152.webp", ".json")
 def site_note(source: Path, slug: str) -> str:
     """Only what the page needs. The rest of the note stays private."""
     note = json.loads((source / f"{slug}.json").read_text("utf-8"))
-    return json.dumps({"alt": note["alt"], "model": note["model"]}, ensure_ascii=False, indent=2) + "\n"
+    # The model stands in brackets on the page, so it brings none of its own.
+    model = re.sub(r"\s*\(.*\)$", "", note["model"])
+    return json.dumps({"alt": note["alt"], "model": model}, ensure_ascii=False, indent=2) + "\n"
 
 
 def is_new(source: Path, slug: str) -> bool:
