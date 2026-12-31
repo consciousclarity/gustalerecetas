@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import {
   extractWaitTimer,
   filterHubRecipes,
+  formatEquipmentSpec,
+  formatTemperaturePair,
   formatTimerClock,
+  formatYieldWeight,
   type HubRecipeItem,
   highlightKeyQuantities,
   normaliseSourcingRating,
@@ -162,5 +165,21 @@ describe("recipesModel — pure cooking helpers (WP-V4 Step 6)", () => {
     );
     assert.ok(!islandSrc.includes("PUBLIC_API_BASE"));
     assert.ok(islandSrc.includes("/api/ingredients/"));
+  });
+
+  it("formats reproducible spec temperatures, yield weights, and vessel geometry", () => {
+    assert.equal(formatTemperaturePair(220), "220 °C (430 °F)");
+    assert.equal(formatTemperaturePair(71), "71 °C (160 °F)");
+    assert.equal(formatYieldWeight(650), "650 g");
+    assert.equal(formatYieldWeight(1250), "1.25 kg");
+    assert.equal(
+      formatEquipmentSpec({
+        key: "kuali-basi",
+        size: "32 cm",
+        material: "cast_iron",
+        shape: "wide shallow",
+      }),
+      "kuali basi (32 cm, wide shallow, cast iron)",
+    );
   });
 });

@@ -311,9 +311,14 @@ export const INGREDIENT_SABI =
  * THE FACT LIST'S LABELS.
  */
 export const INGREDIENT_FACT_CATEGORY = "Category";
+export const INGREDIENT_FACT_KIND = "Kind";
 export const INGREDIENT_FACT_DISHES = "In";
 export const INGREDIENT_FACT_FAMILIES = "Families";
 export const INGREDIENT_FACT_SCIENTIFIC = "Scientific name";
+export const INGREDIENT_FACT_MADE_FROM = "Made from";
+export const INGREDIENT_FACT_ALLERGENS = "Major allergens";
+export const INGREDIENT_FACT_FUNCTIONAL_ROLES = "Functional roles";
+export const INGREDIENT_MADE_FROM_EMPTY = "No components recorded yet";
 
 /**
  * THE EMPTY FACT LIST'S ROW.

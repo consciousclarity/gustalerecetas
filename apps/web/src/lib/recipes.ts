@@ -182,6 +182,31 @@ export interface RecipeKitchenTested {
   cookedOn: string | null;
 }
 
+export interface RecipeEquipmentSpec {
+  key: string;
+  size: string | null;
+  material: string | null;
+  shape: string | null;
+}
+
+export interface RecipeStepSpec {
+  key: string;
+  timeMin: number | null;
+  timeMax: number | null;
+  targetTempC: number | null;
+  internalTempC: number | null;
+  physicalEndpoint: string | null;
+}
+
+export interface RecipeReproducibleSpec {
+  totalMinutes: number | null;
+  yieldPieces: number | null;
+  piecesApprox: boolean;
+  yieldWeightG: number | null;
+  equipment: RecipeEquipmentSpec[];
+  stepSpecs: RecipeStepSpec[];
+}
+
 /** ONE recipe, with its sentences, its ingredients and its confidence. */
 export interface RecipeDetailResponse {
   recipe: RecipeSummary & {
@@ -192,6 +217,8 @@ export interface RecipeDetailResponse {
   confidence: RecipeConfidence | null;
   /** Never null: the API's default is "not_cooked". */
   kitchenTested: RecipeKitchenTested;
+  /** Reproducible culinary spec from `recipe_layout`, when present. */
+  reproducibleSpec?: RecipeReproducibleSpec;
 }
 
 /** The kill switch, read-only. */

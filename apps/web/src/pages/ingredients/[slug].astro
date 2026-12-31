@@ -45,22 +45,32 @@ import { getDishJourney, getIngredient } from "../../lib/api";
 import { listAllDishes } from "../../lib/browse";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import {
+  formatAllergenLabel,
+  formatFunctionalRoleLabel,
   type IngredientChapter,
   ingredientCategoryLabel,
   ingredientChapters,
   ingredientFamilies,
   ingredientIntro,
+  ingredientKindLabel,
+  ingredientShowsScientificName,
+  resolveIngredientKind,
 } from "../../lib/entityModel";
 import {
   INGREDIENT_ADD_SOURCE,
+  INGREDIENT_FACT_ALLERGENS,
   INGREDIENT_FACT_CATEGORY,
   INGREDIENT_FACT_DISHES,
   INGREDIENT_FACT_FAMILIES,
+  INGREDIENT_FACT_FUNCTIONAL_ROLES,
+  INGREDIENT_FACT_KIND,
+  INGREDIENT_FACT_MADE_FROM,
   INGREDIENT_FACT_NONE,
   INGREDIENT_FACT_SCIENTIFIC,
   INGREDIENT_JOURNEY_EMPTY,
   INGREDIENT_JOURNEY_HEADING,
   INGREDIENT_JOURNEY_LEDE,
+  INGREDIENT_MADE_FROM_EMPTY,
   INGREDIENT_NO_DISHES,
   INGREDIENT_SABI,
   INGREDIENT_SABI_NO_DISHES,
@@ -132,6 +142,15 @@ if (!detail) {
 
 const ingredient = detail.ingredient;
 const dishLinks = detail.dishes ?? [];
+const components = detail.components ?? [];
+const resolvedKind = resolveIngredientKind(ingredient, components.length);
+const kindLabel = ingredientKindLabel(resolvedKind);
+const showScientificName = ingredientShowsScientificName(
+  ingredient,
+  components.length,
+);
+const allergens = ingredient.allergens ?? [];
+const functionalRoles = ingredient.functionalRoles ?? [];
 
 /*
    THE DISHES.
@@ -294,17 +313,76 @@ const kicker = ingredientKicker(ingredient.category, dishes.length);
               : INGREDIENT_FACT_NONE}
           </dd>
         </div>
-        <div class="ent-facts__row">
-          <dt class="ent-facts__label">{INGREDIENT_FACT_SCIENTIFIC}</dt>
-          <dd
-            class:list={[
-              "ent-facts__value",
-              { "ent-facts__value--empty": !ingredient.scientificName },
-            ]}
-          >
-            {ingredient.scientificName ?? INGREDIENT_FACT_NONE}
-          </dd>
-        </div>
+        {
+          kindLabel && (
+            <div class="ent-facts__row">
+              <dt class="ent-facts__label">{INGREDIENT_FACT_KIND}</dt>
+              <dd class="ent-facts__value">{kindLabel}</dd>
+            </div>
+          )
+        }
+        {
+          showScientificName && (
+            <div class="ent-facts__row">
+              <dt class="ent-facts__label">{INGREDIENT_FACT_SCIENTIFIC}</dt>
+              <dd
+                class:list={[
+                  "ent-facts__value",
+                  { "ent-facts__value--empty": !ingredient.scientificName },
+                ]}
+              >
+                {ingredient.scientificName ?? INGREDIENT_FACT_NONE}
+              </dd>
+            </div>
+          )
+        }
+        {
+          (resolvedKind === "prepared_component" || components.length > 0) && (
+            <div class="ent-facts__row">
+              <dt class="ent-facts__label">{INGREDIENT_FACT_MADE_FROM}</dt>
+              <dd
+                class:list={[
+                  "ent-facts__value",
+                  { "ent-facts__value--empty": components.length === 0 },
+                ]}
+              >
+                {components.length > 0
+                  ? components.map((comp, idx) => (
+                      <>
+                        {idx > 0 ? ", " : ""}
+                        <a href={`/ingredients/${comp.slug}`}>
+                          {comp.canonicalName}
+                        </a>
+                        {comp.isOptional ? " (optional)" : ""}
+                      </>
+                    ))
+                  : INGREDIENT_MADE_FROM_EMPTY}
+              </dd>
+            </div>
+          )
+        }
+        {
+          allergens.length > 0 && (
+            <div class="ent-facts__row">
+              <dt class="ent-facts__label">{INGREDIENT_FACT_ALLERGENS}</dt>
+              <dd class="ent-facts__value">
+                {allergens.map(formatAllergenLabel).join(", ")}
+              </dd>
+            </div>
+          )
+        }
+        {
+          functionalRoles.length > 0 && (
+            <div class="ent-facts__row">
+              <dt class="ent-facts__label">
+                {INGREDIENT_FACT_FUNCTIONAL_ROLES}
+              </dt>
+              <dd class="ent-facts__value">
+                {functionalRoles.map(formatFunctionalRoleLabel).join(", ")}
+              </dd>
+            </div>
+          )
+        }
       </dl>
     </div>
 

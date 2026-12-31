@@ -56,6 +56,7 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
 import { readKitchenTested } from "../lib/recipes/kitchenTested.js";
+import { readReproducibleSpec } from "../lib/recipes/reproducibleSpec.js";
 
 // ── The query schemas ────────────────────────────────────────────────────
 
@@ -475,13 +476,19 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
     // view has just shown to be published. A missing layout, a missing
     // status or anything unexpected reads as NOT cooked: the label may
     // only ever err towards "needs review".
-    const kitchenRows = (await db.execute(sql`
-      SELECT recipe_layout -> 'kitchen_tested' AS kitchen_tested
+    const layoutRows = (await db.execute(sql`
+      SELECT recipe_layout
         FROM public.recipes
        WHERE id = ${recipe.id}
        LIMIT 1
-    `)) as unknown as { kitchen_tested: unknown }[];
-    const kitchenTested = readKitchenTested(kitchenRows[0]?.kitchen_tested);
+    `)) as unknown as { recipe_layout: unknown }[];
+    const recipeLayout = layoutRows[0]?.recipe_layout ?? null;
+    const kitchenTested = readKitchenTested(
+      recipeLayout && typeof recipeLayout === "object"
+        ? (recipeLayout as Record<string, unknown>).kitchen_tested
+        : null,
+    );
+    const reproducibleSpec = readReproducibleSpec(recipeLayout);
 
     // The SENTENCES, in order. The original-language sentence is the
     // one with `is_original = true`; a translation points at its
@@ -558,6 +565,10 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
       // Cooked by a person, or not yet (style v3, D7). Never null: the
       // default is "not_cooked".
       kitchenTested,
+      // Reproducible parameters from `recipe_layout` (vessel geometry,
+      // tested yield weight/pieces, total time with rests, thermal/physical
+      // endpoints). Always present; empty/null fields when absent.
+      reproducibleSpec,
       // The confidence, in full. `null` when it has never been computed
       // — and the page shows that, rather than a made-up "low".
       confidence: confidenceRow

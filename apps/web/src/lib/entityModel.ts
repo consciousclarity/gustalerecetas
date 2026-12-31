@@ -142,13 +142,174 @@ export function searchFoundAnything(groups: SearchGroup[]): boolean {
    THE INGREDIENT PAGE.
    ════════════════════════════════════════════════════════════════════════ */
 
+export type IngredientKind =
+  "biological_taxon" | "prepared_component" | "mineral_or_additive";
+
 export interface IngredientDetail {
   slug: string;
   canonicalName: string;
   scientificName: string | null;
   category: string | null;
+  ingredientKind?: IngredientKind | null;
+  allergens?: string[];
+  functionalRoles?: string[];
   shortDescription: string | null;
   longDescription: string | null;
+}
+
+const PREPARED_COMPONENT_CATEGORIES = new Set([
+  "sauce",
+  "savoury-sauces",
+  "savoury-sauce-dry-preparation",
+  "seasoning-sauces-and-condiments",
+  "fruit-sauce",
+  "chocolate-sauce",
+  "fudge-sauce",
+  "alcoholic-sweet-sauce",
+  "salad-dressing",
+  "broth",
+  "stock",
+  "stock-cubes-or-granulate-bouillon-base",
+  "dough",
+  "raw-doughs-and-pre-mixes",
+  "paste",
+  "vegetable-puree-or-paste",
+  "fermented",
+  "fermented-milk-products",
+  "fermented-or-pickled-vegetables",
+  "pickle",
+  "cheese",
+  "fresh-uncured-cheese",
+  "ripened-cheese",
+  "brined-cheese-feta-type-and-similar",
+  "processed-cheese-and-spreads",
+  "cheese-powder",
+  "bread",
+  "leavened-bread-and-similar",
+  "unleavened-or-flat-bread-and-similar",
+  "crisp-bread",
+  "additional-bread-products",
+  "noodle",
+  "pasta-and-similar-products",
+  "vinegar",
+  "wrapper",
+  "aromatic-base",
+  "relishes",
+]);
+
+const MINERAL_OR_ADDITIVE_CATEGORIES = new Set([
+  "salt",
+  "raising-agents",
+  "emulsifier",
+  "preservative",
+  "antioxidant",
+  "flavour-enhancer",
+  "processing-aids",
+  "other-regulated-additives",
+]);
+
+/**
+ * Resolve an ingredient's ontology kind from the explicit column first,
+ * falling back cleanly to recorded component breakdowns, scientific name,
+ * or unambiguous FoodOn category classes so prepared sauces never render
+ * "Scientific name: No evidence".
+ */
+export function resolveIngredientKind(
+  detail: Pick<
+    IngredientDetail,
+    "ingredientKind" | "scientificName" | "category"
+  >,
+  componentCount = 0,
+): IngredientKind | null {
+  if (detail.ingredientKind) return detail.ingredientKind;
+  if (detail.scientificName && detail.scientificName.trim().length > 0) {
+    return "biological_taxon";
+  }
+  if (componentCount > 0) return "prepared_component";
+  const cat = detail.category?.trim().toLowerCase() ?? "";
+  if (PREPARED_COMPONENT_CATEGORIES.has(cat)) return "prepared_component";
+  if (MINERAL_OR_ADDITIVE_CATEGORIES.has(cat)) return "mineral_or_additive";
+  return null;
+}
+
+/** Whether the ingredient page should render a "Scientific name" fact row. */
+export function ingredientShowsScientificName(
+  detail: Pick<
+    IngredientDetail,
+    "ingredientKind" | "scientificName" | "category"
+  >,
+  componentCount = 0,
+): boolean {
+  if (detail.scientificName && detail.scientificName.trim().length > 0) {
+    return true;
+  }
+  const kind = resolveIngredientKind(detail, componentCount);
+  return kind !== "prepared_component" && kind !== "mineral_or_additive";
+}
+
+const INGREDIENT_KIND_LABELS: Record<IngredientKind, string> = {
+  biological_taxon: "Biological taxon",
+  prepared_component: "Prepared component",
+  mineral_or_additive: "Mineral or additive",
+};
+
+export function ingredientKindLabel(
+  kind: IngredientKind | null,
+): string | null {
+  return kind ? INGREDIENT_KIND_LABELS[kind] : null;
+}
+
+const ALLERGEN_LABELS: Record<string, string> = {
+  gluten: "Gluten",
+  crustaceans: "Crustaceans",
+  eggs: "Eggs",
+  fish: "Fish",
+  peanuts: "Peanuts",
+  soybeans: "Soybeans",
+  milk: "Milk",
+  tree_nuts: "Tree nuts",
+  celery: "Celery",
+  mustard: "Mustard",
+  sesame: "Sesame",
+  sulphites: "Sulphites",
+  lupin: "Lupin",
+  molluscs: "Molluscs",
+};
+
+export function formatAllergenLabel(code: string): string {
+  return (
+    ALLERGEN_LABELS[code] ??
+    code
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ")
+  );
+}
+
+const FUNCTIONAL_ROLE_LABELS: Record<string, string> = {
+  emulsifier: "Emulsifier",
+  thickener: "Thickener",
+  acidulant: "Acidulant",
+  leavening: "Leavening",
+  fermented_base: "Fermented base",
+  aromatic: "Aromatic",
+  fat_medium: "Fat medium",
+  sweetener: "Sweetener",
+  umami_source: "Umami source",
+  humectant: "Humectant",
+  seasoning: "Seasoning",
+  binder: "Binder",
+  preservative: "Preservative",
+};
+
+export function formatFunctionalRoleLabel(code: string): string {
+  return (
+    FUNCTIONAL_ROLE_LABELS[code] ??
+    code
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ")
+  );
 }
 
 export interface IngredientDish {

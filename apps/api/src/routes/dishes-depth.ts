@@ -490,6 +490,7 @@ type PracticeNoteRow = {
   labelLocal: string | null;
   whatChanges: string | null;
   howAchieved: string | null;
+  mechanismText: string | null;
   whatIsPerceived: string | null;
   sensoryText: string | null;
   instructionText: string | null;
@@ -509,10 +510,27 @@ type PracticeNoteRow = {
   evidence: DepthEvidenceLabel;
 };
 
+async function hasPracticeMechanismColumn(
+  database: typeof db,
+): Promise<boolean> {
+  const rows = (await database.execute(sql`
+    SELECT count(*)::int AS n
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'dish_practice_notes'
+       AND column_name = 'mechanism_text'
+  `)) as unknown as { n: number }[];
+  return (rows[0]?.n ?? 0) === 1;
+}
+
 async function readPracticeNotes(
   database: typeof db,
   dishId: string,
 ): Promise<PracticeNoteRow[]> {
+  const hasMechanism = await hasPracticeMechanismColumn(database);
+  const mechanismSelect = hasMechanism
+    ? sql`n.mechanism_text AS "mechanismText"`
+    : sql`NULL::text AS "mechanismText"`;
   const rows = await database.execute(sql`
     SELECT
       n.id::text AS id,
@@ -523,6 +541,7 @@ async function readPracticeNotes(
       n.label_local AS "labelLocal",
       n.what_changes AS "whatChanges",
       n.how_achieved AS "howAchieved",
+      ${mechanismSelect},
       n.what_is_perceived AS "whatIsPerceived",
       n.sensory_text AS "sensoryText",
       n.instruction_text AS "instructionText",

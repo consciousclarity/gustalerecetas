@@ -84,6 +84,23 @@ export async function resolveIngredientAlias(
     .limit(1);
 }
 
+/**
+ * Probe whether migration 0084's ontology columns exist on `ingredients`.
+ *
+ * Keeps `GET /api/ingredients/:slug` resilient if the API is deployed ahead
+ * of applying migration 0084: absent columns degrade cleanly to null / [].
+ */
+async function hasIngredientOntologyColumns(): Promise<boolean> {
+  const rows = (await db.execute(sql`
+    SELECT count(*)::int AS n
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'ingredients'
+       AND column_name IN ('ingredient_kind', 'allergens', 'functional_roles')
+  `)) as unknown as { n: number }[];
+  return (rows[0]?.n ?? 0) === 3;
+}
+
 export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
   // ── GET /api/ingredients ───────────────────────────────────────────────
   // Flat list — name, slug, dishCount. Paginated so it can power a future
@@ -156,8 +173,25 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
 
     const resolvedSlug = alias[0]?.canonicalSlug ?? slug;
 
+    const hasOntology = await hasIngredientOntologyColumns();
+
     const ing = await db
-      .select()
+      .select({
+        id: ingredients.id,
+        slug: ingredients.slug,
+        canonicalName: ingredients.canonicalName,
+        scientificName: ingredients.scientificName,
+        category: ingredients.category,
+        shortDescription: ingredients.shortDescription,
+        longDescription: ingredients.longDescription,
+        ...(hasOntology
+          ? {
+              ingredientKind: ingredients.ingredientKind,
+              allergens: ingredients.allergens,
+              functionalRoles: ingredients.functionalRoles,
+            }
+          : {}),
+      })
       .from(ingredients)
       .where(
         sql`${ingredients.slug} = ${resolvedSlug} AND ${ingredients.status} = 'published'`,
@@ -194,12 +228,29 @@ export const registerIngredientRoutes: FastifyPluginAsync = async (app) => {
       spectrumCaps.hasIngredientComponents,
     );
 
+    const ingredientKind =
+      "ingredientKind" in ingredient
+        ? (ingredient.ingredientKind ?? null)
+        : null;
+    const allergens =
+      "allergens" in ingredient && Array.isArray(ingredient.allergens)
+        ? ingredient.allergens
+        : [];
+    const functionalRoles =
+      "functionalRoles" in ingredient &&
+      Array.isArray(ingredient.functionalRoles)
+        ? ingredient.functionalRoles
+        : [];
+
     return {
       ingredient: {
         slug: ingredient.slug,
         canonicalName: ingredient.canonicalName,
         scientificName: ingredient.scientificName,
         category: ingredient.category,
+        ingredientKind,
+        allergens,
+        functionalRoles,
         shortDescription: ingredient.shortDescription,
         longDescription: ingredient.longDescription,
       },

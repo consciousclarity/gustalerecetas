@@ -7,16 +7,21 @@ import {
   evidenceRank,
   familyRelatedFamilies,
   familyThreads,
+  formatAllergenLabel,
+  formatFunctionalRoleLabel,
   highlightMatch,
   ingredientCategoryLabel,
   ingredientChapters,
   ingredientFamilies,
   ingredientIntro,
+  ingredientKindLabel,
+  ingredientShowsScientificName,
   type PlaceGroup,
   placeCounts,
   placeMapPoint,
   placeMostlyUnverified,
   placeRows,
+  resolveIngredientKind,
   type SearchGroup,
   searchFoundAnything,
   searchGroups,
@@ -42,6 +47,36 @@ test("the highlight splits the name around the query", () => {
     { text: "Man", matched: true },
     { text: "ti", matched: false },
   ]);
+});
+
+test("prepared components like bechamel do not show Scientific name: No evidence", () => {
+  const bechamel = {
+    ingredientKind: null,
+    scientificName: null,
+    category: "sauce",
+  };
+  assert.equal(resolveIngredientKind(bechamel, 0), "prepared_component");
+  assert.equal(ingredientShowsScientificName(bechamel, 0), false);
+  assert.equal(ingredientKindLabel("prepared_component"), "Prepared component");
+
+  const eggplant = {
+    ingredientKind: null,
+    scientificName: "Solanum melongena",
+    category: "solanacea",
+  };
+  assert.equal(resolveIngredientKind(eggplant, 0), "biological_taxon");
+  assert.equal(ingredientShowsScientificName(eggplant, 0), true);
+
+  const salt = {
+    ingredientKind: null,
+    scientificName: null,
+    category: "salt",
+  };
+  assert.equal(resolveIngredientKind(salt, 0), "mineral_or_additive");
+  assert.equal(ingredientShowsScientificName(salt, 0), false);
+
+  assert.equal(formatAllergenLabel("tree_nuts"), "Tree nuts");
+  assert.equal(formatFunctionalRoleLabel("fermented_base"), "Fermented base");
 });
 
 test("the highlight keeps the record's own casing", () => {

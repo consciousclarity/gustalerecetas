@@ -446,6 +446,7 @@ export const DISH_CHAPTER_STRINGS = {
   components: "Parts and related forms",
   ingredients: "What's in it",
   technique: "The technique",
+  processMechanism: "Process mechanism",
   moreTechnique: (n: number) =>
     `${n} more ${n === 1 ? "note" : "notes"} on technique`,
   variants: "Regional variants",

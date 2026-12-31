@@ -532,11 +532,69 @@ export const ingredientCategories = pgTable(
   }),
 );
 
+export const ingredientKind = [
+  "biological_taxon",
+  "prepared_component",
+  "mineral_or_additive",
+] as const;
+export type IngredientKind = (typeof ingredientKind)[number];
+
+export const ingredientAllergen = [
+  "gluten",
+  "crustaceans",
+  "eggs",
+  "fish",
+  "peanuts",
+  "soybeans",
+  "milk",
+  "tree_nuts",
+  "celery",
+  "mustard",
+  "sesame",
+  "sulphites",
+  "lupin",
+  "molluscs",
+] as const;
+export type IngredientAllergen = (typeof ingredientAllergen)[number];
+
+export const ingredientFunctionalRole = [
+  "emulsifier",
+  "thickener",
+  "acidulant",
+  "leavening",
+  "fermented_base",
+  "aromatic",
+  "fat_medium",
+  "sweetener",
+  "umami_source",
+  "humectant",
+  "seasoning",
+  "binder",
+  "preservative",
+] as const;
+export type IngredientFunctionalRole =
+  (typeof ingredientFunctionalRole)[number];
+
 export const ingredients = pgTable("ingredients", {
   id: uuid("id").primaryKey().default(sql`uuid_generate_v4()`),
   canonicalName: text("canonical_name").notNull(),
   slug: text("slug").notNull().unique(),
   scientificName: text("scientific_name"),
+  // Ontology kind (migration 0084): distinguishes raw biological taxa
+  // from prepared/compound components (sauces, pastes, broths) and
+  // minerals/additives so non-biological items never print
+  // "Scientific name: No evidence".
+  ingredientKind: text("ingredient_kind").$type<IngredientKind>(),
+  allergens: text("allergens")
+    .array()
+    .$type<IngredientAllergen[]>()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  functionalRoles: text("functional_roles")
+    .array()
+    .$type<IngredientFunctionalRole[]>()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   // The category is a SLUG from `ingredient_categories` -- option A.
   //
   // The foreign key is migration 0054: it makes the vocabulary

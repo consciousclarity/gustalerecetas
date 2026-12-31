@@ -857,12 +857,27 @@ export function listIngredients(
   return request<IngredientListResponse>(`/api/ingredients${suffix}`);
 }
 
+export interface IngredientComponentSummary {
+  slug: string;
+  canonicalName: string;
+  isOptional: boolean;
+  position: number;
+  note: string | null;
+}
+
 export interface IngredientDetailResponse {
   ingredient: {
     slug: string;
     canonicalName: string;
     scientificName: string | null;
     category: string | null;
+    ingredientKind?:
+      | "biological_taxon"
+      | "prepared_component"
+      | "mineral_or_additive"
+      | null;
+    allergens?: string[];
+    functionalRoles?: string[];
     shortDescription: string | null;
     longDescription: string | null;
   };
@@ -872,6 +887,7 @@ export interface IngredientDetailResponse {
     isOptional: boolean;
     position: number;
   }>;
+  components?: IngredientComponentSummary[];
 }
 
 /**

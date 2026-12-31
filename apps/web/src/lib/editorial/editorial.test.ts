@@ -486,6 +486,40 @@ describe("fact ownership", () => {
   it("reads Buddhist-era years", () => {
     assert.deepEqual(yearsIn("พ.ศ. 2567"), [2024]);
   });
+
+  it("surfaces sourced process mechanisms in craft.mechanisms and excludes unsourced ones", () => {
+    const c = build({
+      notes: [
+        note({
+          id: "n-sourced",
+          kind: "preparation",
+          dimension: "cooking_technique",
+          label: "Salting aubergine",
+          whatChanges: "Draws moisture before frying.",
+          mechanismText:
+            "Osmotic water draw collapses spongy parenchyma air pockets, reducing oil uptake.",
+          citation: cite("Food Chemistry Reference"),
+        }),
+        note({
+          id: "n-unsourced",
+          kind: "preparation",
+          dimension: "cooking_technique",
+          label: "Unsourced claim",
+          whatChanges: "Rest before slicing.",
+          mechanismText: "Unsourced explanation that must be withheld.",
+          citation: null,
+        }),
+      ],
+    });
+    assert.equal(c.craft.mechanisms.length, 1);
+    assert.equal(c.craft.mechanisms[0]?.label, "Salting aubergine");
+    assert.ok(c.craft.mechanisms[0]?.number !== null);
+    assert.ok(
+      c.chapterSources.craft.some(
+        (s) => s.title === "Food Chemistry Reference",
+      ),
+    );
+  });
 });
 
 // ── 2. Citations ──────────────────────────────────────────────────────────

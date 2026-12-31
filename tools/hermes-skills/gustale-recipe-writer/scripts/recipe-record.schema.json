@@ -68,6 +68,11 @@
         "pieces_approx": {
           "type": "boolean",
           "default": false
+        },
+        "weight_g": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Tested finished yield weight in grams, when recorded by a source or cook"
         }
       }
     },
@@ -161,6 +166,26 @@
           "size": {
             "type": "string",
             "description": "Language-neutral size, e.g. '24 cm'"
+          },
+          "material": {
+            "enum": [
+              "cast_iron",
+              "stainless_steel",
+              "carbon_steel",
+              "ceramic",
+              "stoneware",
+              "clay",
+              "copper",
+              "glass",
+              "nonstick",
+              "wood",
+              "enamel"
+            ],
+            "description": "Vessel material when thermal conductivity or retention affects the result"
+          },
+          "shape": {
+            "type": "string",
+            "description": "Vessel geometry, e.g. 'wide shallow' or 'deep heavy-bottomed'"
           }
         }
       }
@@ -644,6 +669,18 @@
         "time_max": {
           "type": "integer",
           "minimum": 0
+        },
+        "target_temp_c": {
+          "type": "number",
+          "description": "Target oven, pan, oil, or bath temperature in degrees Celsius"
+        },
+        "internal_temp_c": {
+          "type": "number",
+          "description": "Target internal doneness or food-safety temperature in degrees Celsius"
+        },
+        "physical_endpoint": {
+          "type": "string",
+          "description": "Concise observable physical-state endpoint (e.g. 'oil separates from paste', 'ribbon stage')"
         },
         "key_moment": {
           "type": "boolean"

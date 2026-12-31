@@ -12,9 +12,16 @@ import type {
   RecipeConfidence,
   RecipeIngredient,
   RecipeKitchenTested,
+  RecipeReproducibleSpec,
   RecipeSentence,
+  RecipeStepSpec,
 } from "../lib/recipes";
-import { totalRecipeMinutes } from "../lib/recipesModel";
+import {
+  formatEquipmentSpec,
+  formatTemperaturePair,
+  formatYieldWeight,
+  totalRecipeMinutes,
+} from "../lib/recipesModel";
 import {
   builtFromSourcesLine,
   RECIPE_SOURCES_HEADING,
@@ -39,6 +46,7 @@ export interface RecipePageProps {
   ingredients: RecipeIngredient[];
   confidence: RecipeConfidence | null;
   kitchenTested?: RecipeKitchenTested;
+  reproducibleSpec?: RecipeReproducibleSpec;
 }
 
 const {
@@ -52,6 +60,7 @@ const {
   ingredients,
   confidence,
   kitchenTested,
+  reproducibleSpec,
 } = Astro.props;
 
 const isCooked =
@@ -126,7 +135,17 @@ function pickSentences(all: RecipeSentence[]): {
 }
 
 const { intro, steps, notes, otherLocales } = pickSentences(sentences);
-const totalMinutes = totalRecipeMinutes(prepMinutes, cookMinutes);
+const totalMinutes =
+  reproducibleSpec?.totalMinutes ?? totalRecipeMinutes(prepMinutes, cookMinutes);
+const equipmentSpecs = reproducibleSpec?.equipment ?? [];
+const endpointSpecs: RecipeStepSpec[] = (
+  reproducibleSpec?.stepSpecs ?? []
+).filter(
+  (s: RecipeStepSpec) =>
+    s.targetTempC !== null ||
+    s.internalTempC !== null ||
+    s.physicalEndpoint !== null,
+);
 
 const failingConditions = (() => {
   if (!confidence) return [] as { id: string; detail: string }[];
@@ -174,12 +193,30 @@ const confidenceLabel = confidence ? confidence.level : null;
       </div>
     </header>
 
-    {(servings != null || totalMinutes != null) && (
+    {(servings != null ||
+      reproducibleSpec?.yieldPieces != null ||
+      reproducibleSpec?.yieldWeightG != null ||
+      totalMinutes != null) && (
       <dl class="rc-facts">
         {servings != null && (
           <div class="rc-fact">
             <dt>Serves</dt>
             <dd>{servings}</dd>
+          </div>
+        )}
+        {reproducibleSpec?.yieldPieces != null && (
+          <div class="rc-fact">
+            <dt>Yield</dt>
+            <dd>
+              {reproducibleSpec.piecesApprox ? "About " : ""}
+              {reproducibleSpec.yieldPieces} pieces
+            </dd>
+          </div>
+        )}
+        {reproducibleSpec?.yieldWeightG != null && (
+          <div class="rc-fact">
+            <dt>Tested weight</dt>
+            <dd>{formatYieldWeight(reproducibleSpec.yieldWeightG)}</dd>
           </div>
         )}
         {prepMinutes != null && (
@@ -227,6 +264,42 @@ const confidenceLabel = confidence ? confidence.level : null;
             <p>{item.text}</p>
           ))}
         </div>
+      </section>
+    )}
+
+    {(equipmentSpecs.length > 0 || endpointSpecs.length > 0) && (
+      <section class="rc-section" aria-labelledby="recipe-spec">
+        <h2 id="recipe-spec" class="rc-section-title">
+          Equipment &amp; thermal endpoints
+        </h2>
+        {equipmentSpecs.length > 0 && (
+          <div class="rc-prose">
+            <p>
+              <strong>Vessels &amp; equipment:</strong>{" "}
+              {equipmentSpecs.map(formatEquipmentSpec).join(" · ")}
+            </p>
+          </div>
+        )}
+        {endpointSpecs.length > 0 && (
+          <ul class="rc-conditions__list">
+            {endpointSpecs.map((spec) => (
+              <li>
+                <strong>{spec.key.replace(/-/g, " ")}:</strong>{" "}
+                {[
+                  spec.targetTempC !== null
+                    ? `target ${formatTemperaturePair(spec.targetTempC)}`
+                    : null,
+                  spec.internalTempC !== null
+                    ? `internal ${formatTemperaturePair(spec.internalTempC)}`
+                    : null,
+                  spec.physicalEndpoint,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     )}
 
