@@ -39,6 +39,7 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const CONTENT = join(REPO, "content/ingredients");
 const DRAWINGS = join(REPO, "apps/web/src/assets/ingredients");
 const API = process.env.GUSTALE_API ?? "https://api.gustale.com";
+const SITE = process.env.GUSTALE_SITE ?? "https://gustale.com";
 
 const fail = (message: string): never => {
   console.error(message);
@@ -109,28 +110,29 @@ async function get<T>(path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-/** What live knows: public ingredients, and drafts that a dish uses. */
-async function liveIngredients() {
-  const page = 100;
+/**
+ * What live knows: public ingredients, and drafts that a dish uses. A draft
+ * has no public API answer, but it has a page on the site. The dishes are not
+ * asked: every GET of a dish counts as a view and writes to live.
+ */
+async function liveIngredients(slugs: string[]) {
   const list = await get<{ ingredients: ListedIngredient[] }>(
     "/api/ingredients?limit=200",
   );
   const published = new Set((list?.ingredients ?? []).map((i) => i.slug));
   if (published.size === 200) throw new Error("read more than one page");
   const known = new Set(published);
-  for (let offset = 0; ; offset += page) {
-    const answer = await get<{ dishes: { slug: string }[] }>(
-      `/api/dishes?limit=${page}&offset=${offset}`,
-    );
-    const dishes = answer?.dishes ?? [];
-    for (const { slug } of dishes) {
-      const dish = await get<{ ingredients?: ListedIngredient[] }>(
-        `/api/dishes/${slug}`,
-      );
-      for (const i of dish?.ingredients ?? []) known.add(i.slug);
+  for (const slug of slugs) {
+    const res = await fetch(`${SITE}/ingredients/${slug}`, {
+      method: "HEAD",
+      redirect: "manual",
+    });
+    if (res.status === 200) known.add(slug);
+    else if (res.status !== 404) {
+      throw new Error(`/ingredients/${slug}: HTTP ${res.status}`);
     }
-    if (dishes.length < page) return { published, known };
   }
+  return { published, known };
 }
 
 async function build(id: string, slugs: string[]) {
@@ -142,7 +144,7 @@ async function build(id: string, slugs: string[]) {
   ) {
     fail(`${id} is taken`);
   }
-  const { published, known } = await liveIngredients();
+  const { published, known } = await liveIngredients(slugs);
   const batch: BatchPage[] = [];
   for (const slug of slugs) {
     const file = pageFile(slug);
