@@ -109,3 +109,30 @@ test("a long name at the edge of the map is not cut off", () => {
   assert.equal(label?.anchor, "middle");
   assert.ok((label?.x ?? 0) - (21 * 7.4) / 2 >= 0);
 });
+
+test("a close-up leaves out the places that lie outside it", () => {
+  const step = (
+    place: string,
+    at: [number, number],
+    from?: [number, number],
+  ): JourneyStep => ({
+    kind: from ? "carried" : "recorded",
+    date: "About 900",
+    place,
+    text: "It was there.",
+    certainty: "likely",
+    source: 0,
+    points: [{ at }],
+    countries: [],
+    roads: from ? [{ from, to: at }] : [],
+  });
+  const steps = [
+    step("China", [103.9, 36.6]),
+    step("Eastern and northern Europe", [28, 50], [53, 33]),
+  ];
+  const { pins } = layoutJourney(steps, PHONE_FRAME, 2);
+  assert.deepEqual(
+    pins.map((pin) => pin.step),
+    [2],
+  );
+});

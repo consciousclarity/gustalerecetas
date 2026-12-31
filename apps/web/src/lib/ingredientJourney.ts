@@ -238,8 +238,12 @@ export function layoutJourney(
   });
 
   const pins = steps.flatMap((step, i) =>
-    step.points.map((point) => {
+    step.points.flatMap((point) => {
       const spot = at(point.at);
+      // A close-up shows only what lies in it. The name of a place outside
+      // would be moved into the frame and stand at the wrong spot.
+      const [x, y] = spot;
+      if (x < 0 || y < 0 || x > frame.width || y > frame.height) return [];
       const { label, box } = placeLabel(
         point.label ?? step.place,
         spot,
