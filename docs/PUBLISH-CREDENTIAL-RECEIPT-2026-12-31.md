@@ -19,13 +19,16 @@ SELECT id, 'publisher', 'Alejandro', now() FROM "user" WHERE email = :owner_logi
 ```
 
 `:owner_login` is the owner's own login address. It is not in this
-repository — it is recorded in `gustale-state`, which is private.
+repository, which is public, and it is not in this receipt. This
+document names the account by its ROLE and by what the write did; the
+address itself is the owner's own and is not repeated here.
 
 One row. One account. Nothing else was written.
 
 **Account data is not in this repository.** The login, the account id and
-the row id are recorded in `gustale-state`, which is private. This
-receipt names the account by its ROLE and by what the write did.
+the row id are all absent from it, and this receipt does not repeat
+them. What the write did is recorded here; which account it was done
+for is recorded by its ROLE — the owner's own admin account.
 
 ## Which account, and why that one
 
@@ -94,9 +97,9 @@ One transaction, `psql -X -v ON_ERROR_STOP=1`, exit 0: `BEGIN`,
   one `publisher` row: `credential_role=publisher`,
   `verified_by=Alejandro`, `verified_at=2026-12-31 08:20:03+00`,
   `created_at=2026-12-31 08:20:03+00`, and its `actor` is the owner's
-  admin account. The account id, the login and the row id are in
-  `gustale-state`, not here. The table is an allow-list of account ids;
-  it stores no secret, and none was issued or transmitted.
+  admin account. The account id, the login and the row id are not in
+  this receipt and not in this repository. The table is an allow-list of
+  account ids; it stores no secret, and none was issued or transmitted.
 - **Nothing was published.** Read back after the write: `recipes` still
   1 row and still `draft` / `in_review`; `recipe_published` 0 rows;
   `recipe_publish_log` 0 rows; `recipe_confidence` 0 rows. Issuing a
