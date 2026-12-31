@@ -348,8 +348,12 @@ const hasHollow = steps.some((step) => step.kind === "recorded");
         paint();
         return;
       }
-      reached = 0;
-      open = 0;
+      // After a pause it goes on; from the whole journey it starts over.
+      const paused = open > 0 && reached < last;
+      if (!paused) {
+        reached = 0;
+        open = 0;
+      }
       timer = window.setTimeout(next, 350);
       paint();
     });
