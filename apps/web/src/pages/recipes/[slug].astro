@@ -48,28 +48,8 @@ import {
 } from "../../lib/recipes";
 
 export async function getStaticPaths() {
-  // THE GEO GUARD IS GONE.
-  //
-  // It used to read:
-  //
-  //     // The Atlas build must not serve the recipe pages at all.
-  //     if (isGeoDomain()) return [];
-  //
-  // because the recipe page was the RECIPES PROPERTY's content, and
-  // ADR-007-A1 §5.5 said the Atlas build must not serve it — "the
-  // exact failure R2's 301s were meant to end".
-  //
-  // There is one property now. The recipe page is gustale.com's
-  // content, the same as the dish page it belongs to, and it is built
-  // the same way.
-  //
-  // The guard would have made /recipes/<slug> a 404 on the only site
-  // that exists.
-
   const apiBase = import.meta.env.PUBLIC_API_BASE;
   if (!apiBase) {
-    // No API configured at build time. The build must not fail; the
-    // pages are simply absent, and the recipes hub explains why.
     return [];
   }
 
@@ -86,13 +66,10 @@ export async function getStaticPaths() {
       };
       slugs.push(...json.recipes.map((r) => r.slug));
       if (json.recipes.length < PAGE_SIZE) break;
-      // A guard against a server that keeps returning the same page.
       if (offset >= 50 * PAGE_SIZE) break;
     }
     return slugs.map((slug) => ({ params: { slug } }));
   } catch (err) {
-    // Log but do not crash the build — a partial dist is better than no
-    // dist, and CI surfaces the error in the logs.
     console.error("[getStaticPaths] recipe list fetch failed:", err);
     return [];
   }
@@ -101,7 +78,6 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const recipeSlug = slug as string;
 
-// The recipe itself.
 let recipe = null;
 let confidence = null;
 let kitchenTested: RecipeKitchenTested | undefined;
@@ -115,14 +91,6 @@ try {
   kitchenTested = res.kitchenTested;
   sources = res.sources ?? [];
 } catch (err) {
-  // A 404 means "no published recipe with this slug" — the same answer
-  // as "no recipe with this slug", so the page does not leak the
-  // existence of a draft.
-  //
-  // Anything else is a broken API. Baking a not-found page over it would
-  // put a static file on disk that nginx serves with HTTP 200, so the
-  // deploy would go green while the site served not-found pages. See
-  // lib/buildFailure.ts.
   if (isApiNotFound(err)) {
     notFound = true;
   } else {
@@ -132,9 +100,6 @@ try {
 
 if (!recipe && !notFound) notFound = true;
 
-// A missing recipe is a 404, not a 200 with an empty body — the same
-// fix the Atlas dish route made. A SPA fallback would make every bad
-// URL look like the same page to a crawler.
 if (notFound) {
   Astro.response.status = 404;
 }
@@ -162,10 +127,15 @@ const seoDescription = recipe
         servings={recipe.servings}
         prepMinutes={recipe.prepMinutes}
         cookMinutes={recipe.cookMinutes}
+        totalMinutes={recipe.totalMinutes}
+        difficulty={recipe.difficulty}
         publishedAt={recipe.publishedAt}
         dish={recipe.dish}
+        cover={recipe.cover}
         sentences={recipe.sentences}
         ingredients={recipe.ingredients}
+        substitutes={recipe.substitutes}
+        layout={recipe.layout}
         confidence={confidence}
         kitchenTested={kitchenTested}
         sources={sources}

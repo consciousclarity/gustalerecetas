@@ -39,6 +39,35 @@ export const RECIPE_FAILURES_TITLE = "Where this goes wrong";
 export const RECIPE_VARIATIONS_TITLE = "Variations and disputes";
 export const RECIPE_KEEPING_TITLE = "Keeping";
 
+export const RECIPE_SUBSTITUTES_TITLE = "Substitutions";
+export const RECIPE_EQUIPMENT_TITLE = "Equipment";
+export const RECIPE_DECISIONS_TITLE = "Method decisions";
+export const RECIPE_COOK_MODE_ON = "Cook mode on";
+export const RECIPE_COOK_MODE_OFF = "Cook mode";
+export const RECIPE_COPY_LIST = "Copy unchecked";
+export const RECIPE_COPIED_LIST = "Copied";
+export const RECIPE_ACCOUNTS_DIFFER = "Accounts differ";
+export const RECIPE_KEY_MOMENT_TAG = "Key moment";
+export const RECIPE_OPEN_INGREDIENT = "Open ingredient page ↗";
+
+export const SUBSTITUTE_VERDICT_LABELS: Record<
+  "suitable" | "approximate" | "not_suitable",
+  string
+> = {
+  suitable: "Holds",
+  approximate: "Changes it",
+  not_suitable: "Doesn't work",
+};
+
+export const DIFFICULTY_LABELS: Record<
+  "simple" | "moderate" | "demanding",
+  string
+> = {
+  simple: "Simple",
+  moderate: "Moderate",
+  demanding: "Demanding",
+};
+
 /**
  * What a failed condition of the publishing check means for a READER. The
  * database's own wording is for editors ("a contributing source is S6/S7").

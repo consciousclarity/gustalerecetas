@@ -17,15 +17,32 @@ export interface WaitTimerSpec {
   label: string;
 }
 
+export type UnitSystem = "metric" | "us";
+
 export interface HubRecipeItem {
   id: string;
   slug: string;
   title: string;
-  dish: { slug: string; name: string; familySlug?: string | null };
+  dish: {
+    slug: string;
+    name: string;
+    familySlug?: string | null;
+    familyName?: string | null;
+  };
   contentType: string;
   servings: number | null;
   prepMinutes: number | null;
   cookMinutes: number | null;
+  totalMinutes?: number | null;
+  difficulty?: "simple" | "moderate" | "demanding" | null;
+  kitchenTested?: { status: "cooked" | "not_cooked"; cookedOn: string | null };
+  cover?: {
+    publicUrl: string;
+    variantsUrls: Record<string, string>;
+    width: number | null;
+    height: number | null;
+    altText: string | null;
+  } | null;
   confidence: string | null;
   sourcingEasy?: boolean;
 }
@@ -34,15 +51,49 @@ export interface HubFilterState {
   family: string;
   maxMinutes: number | null;
   easyOnly: boolean;
+  query?: string;
+  difficulty?: string;
 }
 
 /** Total minutes when prep and/or cook times are present. */
 export function totalRecipeMinutes(
   prepMinutes: number | null,
   cookMinutes: number | null,
+  layoutTotalMinutes?: number | null,
 ): number | null {
+  if (layoutTotalMinutes && layoutTotalMinutes > 0) return layoutTotalMinutes;
   const total = (prepMinutes ?? 0) + (cookMinutes ?? 0);
   return total > 0 ? total : null;
+}
+
+/** Human-friendly duration label ("45 min", "1 h 40", "2 h"). */
+export function formatDuration(minutes: number | null | undefined): string {
+  if (!minutes || minutes <= 0) return "";
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h} h` : `${h} h ${m}`;
+}
+
+/** ISO 8601 duration for Schema.org Recipe JSON-LD ("PT45M", "PT1H40M"). */
+export function isoDuration(minutes: number | null | undefined): string | null {
+  if (!minutes || minutes <= 0) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h > 0 && m > 0) return `PT${h}H${m}M`;
+  if (h > 0) return `PT${h}H`;
+  return `PT${m}M`;
+}
+
+/** Build a responsive `srcset` string from a cover's variants map. */
+export function buildCoverSrcSet(
+  variantsUrls?: Record<string, string> | null,
+): string | undefined {
+  if (!variantsUrls) return undefined;
+  const entries = Object.entries(variantsUrls)
+    .filter(([, url]) => typeof url === "string" && url.length > 0)
+    .map(([width, url]) => `${url} ${width}w`);
+  return entries.length > 0 ? entries.join(", ") : undefined;
 }
 
 /** Parse a leading decimal or simple fraction ("1/2", "1 1/2", "2.5"). */
@@ -116,6 +167,97 @@ export function scaleQuantity(
 }
 
 /**
+ * Convert a scaled metric measure (`g`, `kg`, `ml`, `l`) to US customary
+ * (`oz`/`lb` for weight, `fl oz`/`cups` for liquid) without ever inventing a
+ * density conversion. Non-metric units and text quantities stay untouched.
+ */
+export function formatIngredientMeasure(
+  quantity: string | null,
+  unit: string | null,
+  baseServings: number | null,
+  targetServings: number,
+  unitSystem: UnitSystem,
+): string {
+  const scaled = scaleQuantity(quantity, baseServings, targetServings);
+  const unitTrim = unit?.trim() ?? "";
+  if (!scaled && !unitTrim) return "";
+  if (unitSystem !== "us" || !scaled || !unitTrim) {
+    return `${scaled}${unitTrim ? ` ${unitTrim}` : ""}`.trim();
+  }
+
+  // Only convert plain single numeric quantities; ranges/text stay as-is.
+  const rawNum = parseNumberToken(
+    scaled
+      .replace(/¼/g, ".25")
+      .replace(/½/g, ".5")
+      .replace(/¾/g, ".75")
+      .replace(/\s+\./g, "."),
+  );
+  if (rawNum === null) {
+    return `${scaled} ${unitTrim}`.trim();
+  }
+
+  const u = unitTrim.toLowerCase();
+  if (u === "g" || u === "kg") {
+    const grams = u === "kg" ? rawNum * 1000 : rawNum;
+    const oz = grams / 28.3495;
+    if (oz >= 16) {
+      const lb = Number((oz / 16).toFixed(2));
+      return `${lb} lb`;
+    }
+    const ozDisplay = oz >= 10 ? Math.round(oz) : Number(oz.toFixed(1));
+    return `${ozDisplay} oz`;
+  }
+  if (u === "ml" || u === "l") {
+    const ml = u === "l" ? rawNum * 1000 : rawNum;
+    if (ml >= 240) {
+      const cups = formatScaledNumber(ml / 236.588);
+      return `${cups} cups`;
+    }
+    const flOz = Number((ml / 29.5735).toFixed(1));
+    return `${flOz} fl oz`;
+  }
+  return `${scaled} ${unitTrim}`.trim();
+}
+
+/**
+ * Format unchecked ingredients as a clean plain-text list for clipboard copy.
+ */
+export function formatShoppingList(
+  title: string,
+  servings: number | null,
+  ingredients: ReadonlyArray<{
+    id: string;
+    quantity: string | null;
+    unit: string | null;
+    preparationNote: string | null;
+    ingredient: { name: string };
+  }>,
+  checkedIds: Readonly<Record<string, boolean>>,
+  baseServings: number | null,
+  unitSystem: UnitSystem,
+): string {
+  const header =
+    servings != null && servings > 0
+      ? `${title} (${servings} servings)`
+      : title;
+  const lines = ingredients
+    .filter((ing) => !checkedIds[ing.id])
+    .map((ing) => {
+      const measure = formatIngredientMeasure(
+        ing.quantity,
+        ing.unit,
+        baseServings,
+        servings ?? baseServings ?? 1,
+        unitSystem,
+      );
+      const note = ing.preparationNote ? ` (${ing.preparationNote})` : "";
+      return `- ${measure ? `${measure} ` : ""}${ing.ingredient.name}${note}`;
+    });
+  return [header, ...lines].join("\n");
+}
+
+/**
  * Detect a waiting / simmering / baking / resting duration in a method step
  * so the cooking UI can offer a built-in countdown timer button.
  */
@@ -172,6 +314,32 @@ export function highlightKeyQuantities(stepText: string): HighlightSegment[] {
     segments.push({ text: stepText.slice(cursor), bold: false });
   }
   return segments.length > 0 ? segments : [{ text: stepText, bold: false }];
+}
+
+/**
+ * Highlight the sensory cue phrase (`RECIPE-STYLE.md` §1) when present in
+ * `stepText`; otherwise highlight key quantities on the active "Now" step.
+ */
+export function highlightStepText(
+  stepText: string,
+  cue: string | null | undefined,
+  isNow: boolean,
+): HighlightSegment[] {
+  if (cue) {
+    const idx = stepText.indexOf(cue);
+    if (idx !== -1) {
+      const out: HighlightSegment[] = [];
+      if (idx > 0) out.push({ text: stepText.slice(0, idx), bold: false });
+      out.push({ text: cue, bold: true });
+      if (idx + cue.length < stepText.length) {
+        out.push({ text: stepText.slice(idx + cue.length), bold: false });
+      }
+      return out;
+    }
+  }
+  return isNow
+    ? highlightKeyQuantities(stepText)
+    : [{ text: stepText, bold: false }];
 }
 
 /** The parts of a recipe that are plain text under the method. */
@@ -247,12 +415,25 @@ export function filterHubRecipes<T extends HubRecipeItem>(
   recipes: readonly T[],
   filter: HubFilterState,
 ): T[] {
+  const query = (filter.query ?? "").trim().toLowerCase();
   return recipes.filter((r) => {
+    if (query) {
+      const hay =
+        `${r.title} ${r.dish.name} ${r.dish.familyName ?? ""}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
     if (filter.family && (r.dish.familySlug ?? "") !== filter.family) {
       return false;
     }
+    if (filter.difficulty && (r.difficulty ?? "") !== filter.difficulty) {
+      return false;
+    }
     if (filter.maxMinutes !== null) {
-      const total = totalRecipeMinutes(r.prepMinutes, r.cookMinutes);
+      const total = totalRecipeMinutes(
+        r.prepMinutes,
+        r.cookMinutes,
+        r.totalMinutes,
+      );
       if (total === null || total > filter.maxMinutes) return false;
     }
     if (filter.easyOnly && r.sourcingEasy !== true) {
