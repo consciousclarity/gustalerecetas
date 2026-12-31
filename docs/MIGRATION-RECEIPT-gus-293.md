@@ -99,10 +99,3 @@ same day.
   by its EXACT name afterwards, with the port asserted in the SAME
   connection that issued the drop. The throwaway instance holds only its
   stock `postgres` database again.
-
-## Outstanding
-
-- `gus-294-ingredient-pages` (PR #736) is a SEPARATE artefact and is NOT
-  applied by this receipt. It carries its own declaration, its own
-  rehearsal and its own ledger row, and it needs the owner's
-  `approved-live` label and merge before it can be applied.
