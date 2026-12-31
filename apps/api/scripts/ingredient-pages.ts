@@ -245,20 +245,24 @@ fi
   );
   const sha = createHash("sha256").update(sql).digest("hex");
   const added = batch.filter((b) => b.state === "new").length;
+  // Migrations are declared before the bundles, in the part above the first.
   const declared = join(REPO, "scripts/live-declared-changes.txt");
-  writeFileSync(
-    declared,
-    `${read(declared).trimEnd()}
-
-# ── ${name}.sql ────────────────────────────────
-#
-# The researched pages of ${batch.length} ingredients, ${added} of them new to the
-# catalogue. Counted by the tool that wrote it. NOT measured on a copy of
-# live: that is the dry run of the apply procedure.
-${sha}  ingredient_pages +${batch.length}
-${sha}  ingredients +${added}
-`,
+  const lines = read(declared).split("\n");
+  const bundle = lines.findIndex((line) => line.startsWith("bundle:"));
+  const gap = lines.lastIndexOf("", bundle < 0 ? lines.length : bundle);
+  lines.splice(
+    gap,
+    0,
+    "",
+    `# ── ${name}.sql ────────────────────────────────`,
+    "#",
+    `# The researched pages of ${batch.length} ingredients, ${added} of them new to the`,
+    "# catalogue. Counted by the tool that wrote it. NOT measured on a copy of",
+    "# live: that is the dry run of the apply procedure.",
+    `${sha}  ingredient_pages +${batch.length}`,
+    `${sha}  ingredients +${added}`,
   );
+  writeFileSync(declared, lines.join("\n"));
 }
 
 const [command, first, ...rest] = process.argv.slice(2);

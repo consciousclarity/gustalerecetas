@@ -146,6 +146,7 @@ export interface Research {
         text: string;
         certainty: "documented" | "likely" | "disputed";
         source: string;
+        quote?: string | null;
       }[]
     | null;
   journey_gap?: string | null;
@@ -295,6 +296,19 @@ export function compilePage(
     : { page: null, problems };
 }
 
+/** Words that name a direction or a kind of place, but no place. */
+const VAGUE =
+  /^(north|south|east|west|central|upper|lower|mainland|mountains|coast|region|ancient|great|with|from|the|and)(ern)?$/;
+
+/** Whether one of the texts names this place, "Iran" also in "Iranian". */
+function isNamed(place: string, texts: (string | null | undefined)[]) {
+  const all = texts.join(" ").toLowerCase();
+  const words = (place.toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter(
+    (word) => !VAGUE.test(word),
+  );
+  return words.some((word) => all.includes(word));
+}
+
 /** The page may leave out and shorten. It may not add or be more certain. */
 export function compareWithResearch(
   file: PageFile,
@@ -332,6 +346,15 @@ export function compareWithResearch(
     }
     if (step.kind !== found.kind && step.kind !== "recorded") {
       problems.push(`${where}: the research calls it ${found.kind}`);
+    }
+    for (const [from, to] of step.roads) {
+      const stops = found.via ?? [];
+      if (!isNamed(from, [found.from, ...stops, found.quote])) {
+        problems.push(`${where}: the research does not say it left ${from}`);
+      }
+      if (!isNamed(to, [found.place, ...stops, found.text])) {
+        problems.push(`${where}: the research does not say it came to ${to}`);
+      }
     }
     if (RANK[step.certainty] > RANK[found.certainty]) {
       problems.push(`${where}: the research says only ${found.certainty}`);

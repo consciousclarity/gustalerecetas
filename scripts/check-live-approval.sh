@@ -241,7 +241,28 @@ fi
 GATE_TMP="$(mktemp -d)"
 CHANGED_FILE="$GATE_TMP/changed"
 GATED_FILE="$GATE_TMP/gated"
-if ! git diff --name-only -z --no-renames --no-ext-diff --no-textconv "$BASE_SHA" "$HEAD_SHA_RESOLVED" > "$CHANGED_FILE"; then
+# WHAT THE PR CHANGES IS COUNTED FROM WHERE IT LEFT main.
+#
+# Compared with the tip of main, a PR that is merely BEHIND also shows every
+# file main has changed since. So #723 and #728 (2026-12-31) were asked for
+# the label because of migrations and declarations that OTHER pull requests
+# had already merged. GitHub's own file list, and the merge-group gate, count
+# from the merge base too.
+#
+# `--all`: history can have more than one merge base. A file counts when it
+# differs from ANY of them, so the choice of base can never hide a file. No
+# merge base at all is an unknown change, and the gate fails closed.
+MERGE_BASES="$(git merge-base --all "$BASE_SHA" "$HEAD_SHA_RESOLVED" 2>/dev/null || true)"
+diff_from_the_merge_bases() {
+  [ -n "$MERGE_BASES" ] || return 1
+  local base
+  : > "$GATE_TMP/raw"
+  for base in $MERGE_BASES; do
+    git diff --name-only -z --no-renames --no-ext-diff --no-textconv "$base" "$HEAD_SHA_RESOLVED" >> "$GATE_TMP/raw" || return 1
+  done
+  sort -zu "$GATE_TMP/raw" > "$CHANGED_FILE"
+}
+if ! diff_from_the_merge_bases; then
   echo "::error::the diff between the base and the head failed."
   echo "::error::The gate fails closed: it will not guess what a pull request touches."
   echo "::endgroup::"
