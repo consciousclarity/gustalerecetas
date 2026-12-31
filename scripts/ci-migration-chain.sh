@@ -669,6 +669,7 @@ MIGRATION_GUS284=db/migrations/gus-284-texts-without-wikipedia.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_0085=db/migrations/0085_ingredient_pages.sql
 MIGRATION_0086=db/migrations/0086_recipe_owner_publish.sql
 MIGRATION_GUS292=db/migrations/gus-292-paella-valenciana-recipe-draft.sql
 MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
@@ -2294,6 +2295,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS292" >/tmp/mgus292.log 2>&1 \
   || { echo "FAILED: gus-292"; grep -E 'ERROR|NOTICE' /tmp/mgus292.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS292_PAELLA_RECIPE_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus292.log \
   || { echo "FAILED: gus-292 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0085 -- the researched ingredient pages.
+echo "--- 0085 the ingredient pages table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0085" >/tmp/m0085.log 2>&1 \
+  || { echo "FAILED: 0085_ingredient_pages"; grep -E 'ERROR|NOTICE' /tmp/m0085.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the ingredient pages table" "0085_INGREDIENT_PAGES_PROOFS" /tmp/m0085.log \
+  || { echo "FAILED: the 0085 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on

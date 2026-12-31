@@ -359,101 +359,574 @@
   background: var(--card);
 }
 
-/* ════════════════════════════════════════════════════════════════════════
-   THE INGREDIENT PAGE.
-   ════════════════════════════════════════════════════════════════════════ */
+/*
+   THE INGREDIENT PAGE'S FIRST SCREEN.
 
-.ent-intro {
+   With a drawing: the text left, the drawing right, the names under the
+   text. Without one there is no empty box: the names take its place.
+ */
+.ent-ingredient {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: start;
-  margin-block: var(--space-6);
+  gap: var(--space-5);
+  padding-block: var(--space-5) var(--space-8);
 }
 
-@media (min-width: 60rem) {
-  .ent-intro {
-    grid-template-columns: minmax(0, 1fr) 18rem;
+.ent-ingredient--bare {
+  padding-block-end: var(--space-6);
+}
+
+/* `.wrap` sets its own padding and would take the sections' air away. */
+.ent-ingredient ~ .dp-section.wrap:not(.dp-section--empty) {
+  padding-block: 2.75rem;
+}
+
+@media (min-width: 900px) {
+  .ent-ingredient ~ .dp-section.wrap:not(.dp-section--empty) {
+    padding-block: var(--section-pad);
   }
 }
 
-.ent-intro__text {
+.ent-ingredient__head {
   min-width: 0;
 }
 
-/*
-   THE FACT LIST.
-
-   A `<dl>` with a label column, a hairline between the rows and no
-   outer border. Every row is kept: a row with no value says so, and
-   it is not dropped.
- */
-.ent-facts {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-.ent-facts__row {
-  display: grid;
-  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
-  gap: var(--space-4);
-  padding-block: var(--space-3);
-  border-top: 1px solid var(--line);
+.ent-ingredient__head .ent-head__title {
   margin: 0;
 }
 
-.ent-facts__row:first-child {
-  border-top: 0;
-}
-
-.ent-facts__label {
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+.ent-ingredient__kind {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
   color: var(--sub);
 }
 
-.ent-facts__value {
-  font-family: var(--body);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  color: var(--ink);
-  margin: 0;
-  min-width: 0;
-}
-
-.ent-facts__value--empty {
-  color: var(--sub);
-}
-
-/*
-   THE ARCHIVAL PLATE FRAME.
-
-   The frame is the archival well. When there is no plate, the frame
-   carries the ingredient's own name in the script stack -- and it is
-   DECORATION (`aria-hidden`), because the name is in the H1 right
-   above it and a stand-in is not a plate.
- */
-.ent-plate {
-  background: var(--archival-well);
-  border-radius: 8px;
-  aspect-ratio: 3 / 4;
-  display: grid;
-  place-items: center;
-  padding: var(--space-6);
-  overflow: hidden;
-}
-
-.ent-plate__name {
-  font-family: var(--script);
+.ent-ingredient__short {
+  max-width: 28ch;
+  margin: var(--space-4) 0 0;
+  font-family: var(--display);
   font-size: var(--fs-display-3);
   line-height: var(--lh-snug);
-  color: var(--archival-teal);
-  text-align: center;
+}
+
+.ent-ingredient__about p {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-4);
+  line-height: var(--lh-body);
+}
+
+.ent-ingredient__about p:last-child {
   margin: 0;
+}
+
+.ent-ingredient__plate {
+  align-self: start;
+  margin: 0;
+  overflow: hidden;
+  background: var(--archival-well);
+  border-radius: var(--radius-lg);
+}
+
+.ent-ingredient__plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ent-ingredient__plate figcaption {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+.ent-ingredient__subhead {
+  margin: 0 0 var(--space-3);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+}
+
+@media (min-width: 820px) {
+  .ent-ingredient:not(.ent-ingredient--bare) {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-8);
+  }
+
+  .ent-ingredient > :is(.ent-ingredient__head, .ent-ingredient__about) {
+    grid-column: 1;
+  }
+
+  .ent-ingredient__plate,
+  .ent-ingredient__names {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .ent-ingredient--plate .ent-ingredient__names {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+.ent-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0 var(--space-5);
+  margin: 0;
+}
+
+.ent-names > div {
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.ent-names dt {
+  font-size: var(--fs-meta);
+  color: var(--sub);
+}
+
+.ent-names dd {
+  margin: 0;
+  font-family: var(--script);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.ent-more {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/*
+   THE TRAVEL MAP.
+
+   The map uses the atlas's colours; its marks are the terracotta circles
+   of a history. `is-on`: the journey has come this far. `is-now`: the
+   open step.
+ */
+.ent-journey {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .ent-journey {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
+
+.ent-journey__stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--archival-well);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.ent-journey__defs {
+  position: absolute;
+}
+
+.ent-journey__map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ent-journey__map--phone,
+.ent-journey__map--close {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .ent-journey__map--wide {
+    display: none;
+  }
+
+  .ent-journey__map--phone {
+    display: block;
+  }
+
+  .ent-journey[data-close="true"] .ent-journey__map--phone {
+    display: none;
+  }
+
+  .ent-journey__map--close.is-now {
+    display: block;
+  }
+
+  .ent-journey__map--phone .ent-journey__label {
+    display: none;
+  }
+
+  .ent-journey__map--phone .is-now .ent-journey__label {
+    display: block;
+  }
+}
+
+.ent-journey__land {
+  fill: var(--card);
+  stroke: var(--line-strong);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.5s;
+}
+
+.ent-journey__land.is-on {
+  fill: color-mix(in srgb, var(--accent) 26%, var(--card));
+}
+
+.ent-journey__land.is-now {
+  fill: color-mix(in srgb, var(--accent) 48%, var(--card));
+}
+
+.ent-journey__part {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.ent-journey__part.is-on {
+  opacity: 1;
+}
+
+.ent-journey__road {
+  fill: none;
+  stroke: var(--accent-dark);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.ent-journey__part .ent-journey__road {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s ease;
+}
+
+.ent-journey__part.is-on .ent-journey__road {
+  stroke-dashoffset: 0;
+}
+
+.ent-journey__tip {
+  fill: var(--accent-dark);
+}
+
+.ent-journey__stop {
+  fill: var(--bg);
+  stroke: var(--accent-dark);
+  stroke-width: 2;
+}
+
+.ent-journey__pin {
+  cursor: pointer;
+}
+
+.ent-journey__pin circle {
+  fill: var(--accent-dark);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.ent-journey__number,
+.ent-journey__label {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  dominant-baseline: central;
+}
+
+.ent-journey__number {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--accent-ink);
+}
+
+.ent-journey__label {
+  font-weight: 500;
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.ent-journey__pin--hollow circle {
+  fill: var(--card);
+  stroke: var(--accent-dark);
+}
+
+.ent-journey__pin--hollow .ent-journey__number {
+  fill: var(--accent-dark);
+}
+
+.ent-journey__pin.is-now circle {
+  stroke-width: 3.5;
+}
+
+.ent-journey__bar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+
+.ent-journey__bar[hidden] {
+  display: none;
+}
+
+.ent-journey__play {
+  flex: none;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+}
+
+.ent-journey__play:hover {
+  background: var(--accent-soft);
+}
+
+.ent-journey__time {
+  flex: 1;
+  min-width: 0;
+}
+
+.ent-journey__now {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+}
+
+.ent-journey__time input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent-dark);
+}
+
+.ent-journey__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+  list-style: none;
+}
+
+.ent-journey__key li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.ent-journey__key svg {
+  flex: none;
+}
+
+.ent-journey__steps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.ent-journey__step {
+  border-top: 1px solid var(--line);
+}
+
+.ent-journey__row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 56px;
+  padding-block: var(--space-2);
+  list-style: none;
+  cursor: pointer;
+}
+
+.ent-journey__row::-webkit-details-marker {
+  display: none;
+}
+
+.ent-journey__n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent-dark);
+  border: 2px solid var(--accent-dark);
+  border-radius: 50%;
+}
+
+.ent-journey__step--hollow .ent-journey__n {
+  color: var(--accent-dark);
+  background: none;
+}
+
+.ent-journey__place {
+  display: block;
+  font-family: var(--display);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+}
+
+.ent-journey__date {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+.ent-journey__step.is-now .ent-journey__place {
+  color: var(--accent-dark);
+}
+
+.ent-journey__step.is-later .ent-journey__n {
+  opacity: 0.45;
+}
+
+.ent-journey__more {
+  padding: 0 0 var(--space-4) 38px;
+}
+
+.ent-journey__more p {
+  margin: 0 0 var(--space-2);
+}
+
+.ent-journey__more .ent-journey__source {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+  color: var(--sub);
+}
+
+.ent-journey__source a,
+.ent-sources a {
+  color: var(--accent-dark);
+}
+
+.ent-journey__certainty {
+  margin-inline-end: var(--space-2);
+  font-weight: 500;
+  color: var(--evidence-likely);
+}
+
+.ent-journey__certainty--disputed {
+  padding: 1px var(--space-2);
+  color: var(--evidence-disputed);
+  background: var(--evidence-disputed-bg);
+  border-radius: 4px;
+}
+
+.ent-journey__gap {
+  max-width: var(--measure);
+  margin-top: var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ent-journey__land,
+  .ent-journey__part,
+  .ent-journey__part .ent-journey__road {
+    transition: none;
+  }
+}
+
+/*
+   THE KITCHEN.
+ */
+.ent-kitchen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) var(--space-8);
+}
+
+@media (min-width: 760px) {
+  .ent-kitchen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ent-pairs {
+  margin: 0;
+}
+
+.ent-pairs > div {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.ent-pairs dt {
+  font-weight: 600;
+}
+
+.ent-pairs dd {
+  margin: 0;
+  line-height: var(--lh-body);
+}
+
+.ent-know {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.ent-know p {
+  padding: var(--space-4);
+  margin: 0;
+  line-height: var(--lh-body);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.ent-know .ent-know__care {
+  color: var(--evidence-disputed);
+  background: var(--evidence-disputed-bg);
+}
+
+.ent-sources {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.ent-sources li {
+  margin-block: var(--space-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
   overflow-wrap: anywhere;
 }
 
@@ -469,62 +942,15 @@
   gap: var(--space-4);
 }
 
+/* Photo cards keep their size when there are only one or two. */
+.ent-dishes--photos {
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 42vw), 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
 .ent-dishes__item {
   margin: 0;
   min-width: 0;
-}
-
-/*
-   THE JOURNEY CHAPTERS.
-
-   A chapter is a dish's chapter, so it says WHICH DISH's journey it is.
- */
-.ent-chapters {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.ent-chapter {
-  margin: 0;
-  min-width: 0;
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--line);
-}
-
-.ent-chapter__dish {
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-  margin: 0 0 var(--space-1);
-}
-
-.ent-chapter__title {
-  font-family: var(--display);
-  font-size: var(--fs-body);
-  line-height: var(--lh-snug);
-  margin: 0 0 var(--space-1);
-  color: var(--ink);
-}
-
-.ent-chapter__meta {
-  font-family: var(--body);
-  font-size: var(--fs-small);
-  color: var(--sub);
-  margin: 0 0 var(--space-2);
-}
-
-.ent-chapter__label {
-  font-family: var(--body);
-  font-size: var(--fs-small);
-  line-height: var(--lh-body);
-  color: var(--ink);
-  margin: 0 0 var(--space-2);
-  max-width: var(--measure);
 }
 
 /* ════════════════════════════════════════════════════════════════════════

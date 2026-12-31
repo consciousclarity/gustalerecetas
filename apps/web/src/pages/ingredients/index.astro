@@ -5,9 +5,10 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
  * Geo builds drop this tree in post-build.mjs.
  */
 import Layout from "../../layouts/Layout.astro";
-import { type IngredientListItem, listIngredients } from "../../lib/api";
+import { type IngredientListItem, listAllIngredients } from "../../lib/api";
 import { buildAbort } from "../../lib/buildFailure";
 import { propertyName } from "../../lib/domain";
+import { ingredientCategoryLabel } from "../../lib/entityModel";
 
 let ingredients: IngredientListItem[] = [];
 // PR 2 — the eyebrow and title must name THIS property, not the other
@@ -16,14 +17,13 @@ let ingredients: IngredientListItem[] = [];
 const property = propertyName();
 
 try {
-  const res = await listIngredients({ limit: 200 });
-  ingredients = res.ingredients ?? [];
+  ingredients = await listAllIngredients();
 } catch (err) {
   // A broken API must not bake an EMPTY ingredient list into the site.
   // The page would render as "no ingredients", the build would succeed,
   // and the deploy would go green -- with the pantry index broken and
   // nothing in the pipeline objecting. See lib/buildFailure.ts.
-  throw buildAbort("GET /api/ingredients?limit=200", err);
+  throw buildAbort("GET /api/ingredients", err);
 }
 ---
 
@@ -52,7 +52,7 @@ try {
             <a class="ing-row" href={`/ingredients/${ing.slug}`}>
               <span class="ing-name">{ing.canonicalName}</span>
               <span class="ing-meta">
-                {ing.category ? <span>{ing.category}</span> : null}
+                {ing.category ? <span>{ing.categoryName ?? ingredientCategoryLabel(ing.category)}</span> : null}
                 <span class="mono-sub">
                   {ing.dishCount} {ing.dishCount === 1 ? 'dish' : 'dishes'}
                 </span>

@@ -87,6 +87,7 @@ function entityFiles() {
     join(web, "styles", "editorial.css"),
     join(web, "pages", "search.astro"),
     join(web, "pages", "ingredients", "[slug].astro"),
+    join(web, "components", "IngredientJourney.astro"),
     join(web, "pages", "families", "[slug].astro"),
     join(web, "pages", "places", "[slug].astro"),
     join(web, "components", "SearchResultsIsland.tsx"),

@@ -66,6 +66,7 @@ import type { FastifyInstance } from "fastify";
  *     categories;
  *   - `ingredients` -- the ingredient CATALOGUE itself, HASHED over
  *     the reader-visible columns;
+ *   - `ingredient_pages` -- the researched ingredient pages, HASHED;
  *   - `media` -- the dish cover images and their metadata;
  *   - and the JOURNEY's other tables, the atlas's associations and
  *     the TRANSLATIONS, by count.
@@ -334,10 +335,24 @@ async function ingredientsHash(database: typeof db): Promise<string> {
       coalesce(to_jsonb(i)->>'category','') || '|' ||
       coalesce(to_jsonb(i)->>'status','') || '|' ||
       coalesce(to_jsonb(i)->>'short_description','') || '|' ||
-      coalesce(to_jsonb(i)->>'long_description',''),
+      coalesce(to_jsonb(i)->>'long_description','') || '|' ||
+      coalesce(to_jsonb(i)->>'image_id',''),
       ',' ORDER BY i.id::text
     ), '')) AS hash
     FROM ingredients i
+  `);
+  const list = rows as unknown as { hash: string }[];
+  return list[0]?.hash ?? "";
+}
+
+/** The researched ingredient pages (migration 0085). Guarded like the others. */
+async function ingredientPagesHash(database: typeof db): Promise<string> {
+  const rows = await database.execute(sql`
+    SELECT md5(coalesce(string_agg(
+      p.ingredient_id::text || '|' || md5(p.content::text),
+      ',' ORDER BY p.ingredient_id
+    ), '')) AS hash
+    FROM ingredient_pages p
   `);
   const list = rows as unknown as { hash: string }[];
   return list[0]?.hash ?? "";
@@ -550,7 +565,7 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
              coalesce(to_jsonb(m)->>'alt_text','') || '|' || coalesce(to_jsonb(m)->>'credit','') || '|' ||
              coalesce(to_jsonb(m)->>'license','') || '|' || coalesce(to_jsonb(m)->>'scope_caption',''),
              ',' ORDER BY m.id::text
-           ), '')) FROM media m WHERE coalesce(to_jsonb(m)->>'storage_key','') LIKE 'dishes/%') AS dish_media
+           ), '')) FROM media m WHERE coalesce(to_jsonb(m)->>'storage_key','') LIKE ANY (ARRAY['dishes/%', 'ingredients/%'])) AS dish_media
       `);
 
       const row = (result as any)[0] ?? {};
@@ -568,11 +583,13 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
         practiceNotesTable,
         ingredientCategoriesTable,
         ingredientsTable,
+        ingredientPagesTable,
         recipesTable,
       ] = await Promise.all([
         tableExists(db, "dish_practice_notes"),
         tableExists(db, "dish_dish_ingredient_categories"),
         tableExists(db, "ingredients"),
+        tableExists(db, "ingredient_pages"),
         tableExists(db, "recipe_published"),
       ]);
 
@@ -588,6 +605,9 @@ export function registerContentVersionRoutes(app: FastifyInstance): void {
       // still get a 200 from the route the rebuild timer reads.
       guarded.ingredients = ingredientsTable
         ? await ingredientsHash(db)
+        : md5Empty();
+      guarded.ingredient_pages = ingredientPagesTable
+        ? await ingredientPagesHash(db)
         : md5Empty();
       guarded.recipes = recipesTable ? await recipesHash(db) : md5Empty();
 

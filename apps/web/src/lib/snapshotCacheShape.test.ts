@@ -130,6 +130,12 @@ async function startApi(
       return;
     }
 
+    // The fetcher reads every published ingredient. This suite has none.
+    if (url === "/api/ingredients") {
+      send({ ingredients: [] });
+      return;
+    }
+
     if (url === "/api/dishes") {
       send({
         dishes: [

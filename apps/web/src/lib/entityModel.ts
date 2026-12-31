@@ -11,12 +11,7 @@
  *
  *   * `searchResults`      — the search page's grouped results and the
  *                            match highlight.
- *   * `ingredientModel`    — the ingredient page's facts, its dishes and
- *                            its journey.
- *   * `familyModel`        — the family page's dishes and its related
- *                            families and threads.
- *   * `placeModel`         — the place page's dishes, its venues and its
- *                            threads, and the map's point.
+ *   * the ingredient page's intro, category and names;
  */
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -151,45 +146,6 @@ export interface IngredientDetail {
   longDescription: string | null;
 }
 
-export interface IngredientDish {
-  dishSlug: string;
-  dishName: string;
-  isOptional: boolean;
-  position: number;
-}
-
-/**
- * A JOURNEY CHAPTER, as the ingredient page shows it.
- *
- * The chapters are the DISHES' chapters -- there is no ingredient
- * journey table -- so each one carries the dish it belongs to, and the
- * page says which dish's journey it is.
- */
-export interface IngredientChapter {
-  dishSlug: string;
-  dishName: string;
-  title: string;
-  label: string;
-  placeName: string;
-  dateLabel: string | null;
-  evidence: string;
-  sourceNumber: number | null;
-}
-
-export interface IngredientModel {
-  slug: string;
-  name: string;
-  scientificName: string | null;
-  category: string | null;
-  /** The category as a reader reads it: "solanacea" -> "solanacea". */
-  categoryLabel: string | null;
-  intro: string | null;
-  dishes: IngredientDish[];
-  chapters: IngredientChapter[];
-  /** The families the ingredient's dishes belong to, by slug. */
-  families: Array<{ slug: string; name: string; dishes: number }>;
-}
-
 /**
  * THE INGREDIENT'S INTRO.
  *
@@ -218,67 +174,13 @@ export function ingredientCategoryLabel(
   return label.length > 0 ? label : null;
 }
 
-/**
- * THE INGREDIENT'S FAMILIES.
- *
- * A family is a set of the ingredient's DISHES, so the family counts
- * are counts of those dishes — and a family with no dish of this
- * ingredient is not a family of this ingredient.
- *
- * The families are ordered by their dish count, then by their name, so
- * the list is stable: the same ingredient always shows the same
- * families in the same order.
- */
-export function ingredientFamilies(
-  dishes: Array<{
-    slug: string;
-    familySlug?: string | null;
-    familyName?: string | null;
-  }>,
-): Array<{ slug: string; name: string; dishes: number }> {
-  const bySlug = new Map<
-    string,
-    { slug: string; name: string; dishes: number }
-  >();
-  for (const dish of dishes) {
-    const slug = dish.familySlug;
-    if (!slug) continue;
-    const existing = bySlug.get(slug);
-    if (existing) {
-      existing.dishes += 1;
-      continue;
-    }
-    bySlug.set(slug, {
-      slug,
-      name: dish.familyName ?? slug,
-      dishes: 1,
-    });
-  }
-  return [...bySlug.values()].sort(
-    (a, b) =>
-      b.dishes - a.dishes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
-  );
-}
+/** The names shown at once; the others wait behind "‹n› more". */
+const NAMES_SHOWN = 6;
 
-/**
- * THE INGREDIENT'S JOURNEY CHAPTERS.
- *
- * The chapters are the DISHES' chapters, and they are ordered by the
- * dish's own order in the ingredient's dish list -- so the reader
- * walks the dishes in the order the ingredient listed them -- and then
- * by the chapter's own sequence.
- */
-export function ingredientChapters(
-  dishes: IngredientDish[],
-  chaptersByDish: Map<string, IngredientChapter[]>,
-): IngredientChapter[] {
-  const out: IngredientChapter[] = [];
-  for (const dish of dishes) {
-    const chapters = chaptersByDish.get(dish.dishSlug);
-    if (!chapters) continue;
-    out.push(...chapters);
-  }
-  return out;
+/** A single leftover name is shown, not hidden behind "1 more". */
+export function splitNames<T>(names: T[]): { first: T[]; more: T[] } {
+  const cut = names.length <= NAMES_SHOWN + 1 ? names.length : NAMES_SHOWN;
+  return { first: names.slice(0, cut), more: names.slice(cut) };
 }
 
 /* ════════════════════════════════════════════════════════════════════════

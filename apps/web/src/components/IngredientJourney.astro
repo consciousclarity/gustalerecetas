@@ -1,0 +1,363 @@
+---
+/**
+ * THE TRAVEL MAP — docs/design/PAGES.md "Ingredient".
+ *
+ * One map, one time slider, a short list of steps. Everything is in the
+ * HTML: without JavaScript the whole journey is drawn and each step opens
+ * as a <details>. The script adds the slider and "Play".
+ *
+ * An arrow is drawn only for a road a source names. A hollow mark means it
+ * was there and no source says how it came.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { countryGeometry } from "../lib/atlasModel";
+import type { CountryShapeCollection } from "../lib/countryShapes";
+import {
+  JOURNEY_CERTAINTY,
+  JOURNEY_KEY_CARRIED,
+  JOURNEY_KEY_RECORDED,
+  JOURNEY_PLAY,
+  JOURNEY_SLIDER,
+  JOURNEY_SOURCE,
+  JOURNEY_WHOLE,
+} from "../lib/entityStrings";
+import {
+  crowdedSteps,
+  type JourneyStep,
+  layoutJourney,
+  PHONE_FRAME,
+  WIDE_FRAME,
+} from "../lib/ingredientJourney";
+
+interface Props {
+  steps: JourneyStep[];
+  sources: { title: string; url: string }[];
+  /** The id of the section's heading, which names the map. */
+  labelledby: string;
+}
+const { steps, sources, labelledby } = Astro.props;
+
+const shapes = (
+  JSON.parse(
+    readFileSync(join(process.cwd(), "public/data/countries.json"), "utf-8"),
+  ) as CountryShapeCollection
+).features;
+
+const maps = [
+  { name: "wide", frame: WIDE_FRAME, focus: undefined as number | undefined },
+  { name: "phone", frame: PHONE_FRAME, focus: undefined },
+  ...crowdedSteps(steps).map((focus) => ({
+    name: "close",
+    frame: PHONE_FRAME,
+    focus,
+  })),
+].map((map) => ({ ...map, ...layoutJourney(steps, map.frame, map.focus) }));
+
+/** Only the countries that one of the maps can show. */
+const views = maps.map((map) => map.view);
+const [left, top, right, bottom] = [
+  Math.min(...views.map((v) => v[0])),
+  Math.min(...views.map((v) => v[1])),
+  Math.max(...views.map((v) => v[2])),
+  Math.max(...views.map((v) => v[3])),
+];
+const oneDecimal = (path: string) =>
+  path.replace(/\d+\.\d+/g, (value) => String(+(+value).toFixed(1)));
+const countries = shapes.flatMap((shape) => {
+  if (shape.properties.iso === "AQ") return [];
+  const { outline, box } = countryGeometry(shape.geometry, [500, 400]);
+  const inFrame =
+    box[2] >= left && box[0] <= right && box[3] >= top && box[1] <= bottom;
+  const shaded = steps.flatMap((step, i) =>
+    step.countries.includes(shape.properties.iso) ? [i + 1] : [],
+  );
+  return inFrame || shaded.length > 0
+    ? [{ path: oneDecimal(outline), shaded }]
+    : [];
+});
+const land = countries
+  .filter((c) => c.shaded.length === 0)
+  .map((c) => c.path)
+  .join("");
+const shaded = countries.filter((c) => c.shaded.length > 0);
+
+const hasRoad = steps.some((step) => step.roads.length > 0);
+const hasHollow = steps.some((step) => step.kind === "recorded");
+---
+
+<div
+  class="ent-journey"
+  data-journey
+  data-whole={JOURNEY_WHOLE}
+>
+  <div class="ent-journey__main">
+    <div class="ent-journey__stage">
+      <svg class="ent-journey__defs" aria-hidden="true" width="0" height="0">
+        <defs>
+          <g id="journey-land">
+            <path class="ent-journey__land" d={land}></path>
+            {
+              shaded.map((c) => (
+                <path
+                  class="ent-journey__land is-on"
+                  data-steps={c.shaded.join(" ")}
+                  d={c.path}
+                />
+              ))
+            }
+          </g>
+        </defs>
+      </svg>
+      {
+        maps.map((map) => (
+          <svg
+            class:list={["ent-journey__map", `ent-journey__map--${map.name}`]}
+            viewBox={`0 0 ${map.frame.width} ${map.frame.height}`}
+            data-focus={map.focus}
+            role="img"
+            aria-labelledby={labelledby}
+          >
+            <use
+              href="#journey-land"
+              transform={`translate(${map.land.x} ${map.land.y}) scale(${map.land.scale})`}
+            />
+            {map.roads.map((road) => (
+              <g class="ent-journey__part is-on" data-steps={road.step}>
+                <path class="ent-journey__road" d={road.line} pathLength="1" />
+                {road.tip && (
+                  <path
+                    class="ent-journey__tip"
+                    d="M3 0L-6 -5L-6 5Z"
+                    transform={road.tip}
+                  />
+                )}
+              </g>
+            ))}
+            {map.stops.map((stop) => (
+              <circle
+                class="ent-journey__part ent-journey__stop is-on"
+                data-steps={stop.step}
+                cx={stop.x}
+                cy={stop.y}
+                r="4"
+              />
+            ))}
+            {map.pins.map((pin) => (
+              <g
+                class:list={[
+                  "ent-journey__part ent-journey__pin is-on",
+                  { "ent-journey__pin--hollow": pin.hollow },
+                ]}
+                data-steps={pin.step}
+                data-pin={pin.step}
+              >
+                <circle cx={pin.x} cy={pin.y} r={map.frame.mark} />
+                <text class="ent-journey__number" x={pin.x} y={pin.y}>
+                  {pin.step}
+                </text>
+                <text
+                  class="ent-journey__label"
+                  x={pin.label.x}
+                  y={pin.label.y}
+                  text-anchor={pin.label.anchor}
+                >
+                  {pin.label.text}
+                </text>
+              </g>
+            ))}
+          </svg>
+        ))
+      }
+      <div class="ent-journey__bar" hidden>
+        <button class="ent-journey__play" type="button">{JOURNEY_PLAY}</button>
+        <div class="ent-journey__time">
+          <output class="ent-journey__now">{JOURNEY_WHOLE}</output>
+          <input
+            type="range"
+            min="1"
+            max={steps.length}
+            value={steps.length}
+            step="1"
+            aria-label={JOURNEY_SLIDER}
+          />
+        </div>
+      </div>
+    </div>
+    <ul class="ent-journey__key">
+      {
+        hasRoad && (
+          <li>
+            <svg width="38" height="14" aria-hidden="true">
+              <path class="ent-journey__road" d="M2 11Q17 1 29 7" />
+              <path class="ent-journey__tip" d="M36 9L26 4L27 12Z" />
+            </svg>
+            {JOURNEY_KEY_CARRIED}
+          </li>
+        )
+      }
+      {
+        hasHollow && (
+          <li>
+            <svg width="16" height="16" aria-hidden="true">
+              <circle class="ent-journey__stop" cx="8" cy="8" r="6" />
+            </svg>
+            {JOURNEY_KEY_RECORDED}
+          </li>
+        )
+      }
+    </ul>
+  </div>
+
+  <ol class="ent-journey__steps">
+    {
+      steps.map((step, i) => {
+        const source = sources[step.source];
+        return (
+          <li
+            class:list={[
+              "ent-journey__step",
+              { "ent-journey__step--hollow": step.kind === "recorded" },
+            ]}
+            data-now={`${step.date} · ${step.place}`}
+          >
+            <details>
+              <summary class="ent-journey__row">
+                <span class="ent-journey__n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  <span class="ent-journey__place">{step.place}</span>
+                  <span class="ent-journey__date">{step.date}</span>
+                </span>
+              </summary>
+              <div class="ent-journey__more">
+                <p>{step.text}</p>
+                {source && (
+                  <p class="ent-journey__source">
+                    {step.certainty !== "documented" && (
+                      <span
+                        class={`ent-journey__certainty ent-journey__certainty--${step.certainty}`}
+                      >
+                        {JOURNEY_CERTAINTY[step.certainty]}
+                      </span>
+                    )}
+                    {JOURNEY_SOURCE} <a href={source.url}>{source.title}</a>
+                  </p>
+                )}
+              </div>
+            </details>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<script>
+  const PAUSE = "Pause";
+  const SECONDS_PER_STEP = 2.6;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-journey]")) {
+    const parts = [...root.querySelectorAll<SVGElement>("[data-steps]")];
+    const rows = [...root.querySelectorAll<HTMLElement>(".ent-journey__step")];
+    const boxes = rows.map((row) => row.querySelector("details"));
+    const maps = [...root.querySelectorAll<SVGElement>("[data-focus]")];
+    const bar = root.querySelector<HTMLElement>(".ent-journey__bar");
+    const play = root.querySelector<HTMLButtonElement>(".ent-journey__play");
+    const now = root.querySelector<HTMLElement>(".ent-journey__now");
+    const slider = root.querySelector<HTMLInputElement>("input");
+    if (!bar || !play || !now || !slider) continue;
+
+    const last = rows.length;
+    const playLabel = play.textContent ?? "";
+    /** How far the journey is drawn, and the open step (0: the whole). */
+    let reached = last;
+    let open = 0;
+    let timer = 0;
+
+    const paint = () => {
+      for (const part of parts) {
+        const steps = (part.dataset.steps ?? "").split(" ").map(Number);
+        part.classList.toggle("is-on", steps.some((s) => s <= reached));
+        part.classList.toggle("is-now", steps.includes(open));
+      }
+      rows.forEach((row, i) => {
+        row.classList.toggle("is-now", i + 1 === open);
+        row.classList.toggle("is-later", i + 1 > reached);
+        const box = boxes[i];
+        if (box) box.open = i + 1 === open;
+      });
+      root.dataset.close = maps.some((m) => Number(m.dataset.focus) === open)
+        ? "true"
+        : "false";
+      for (const map of maps) {
+        map.classList.toggle("is-now", Number(map.dataset.focus) === open);
+      }
+      slider.value = String(reached);
+      now.textContent =
+        (open ? rows[open - 1]?.dataset.now : root.dataset.whole) ?? "";
+      slider.setAttribute("aria-valuetext", now.textContent);
+      play.textContent = timer ? PAUSE : playLabel;
+    };
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    const go = (step: number) => {
+      stop();
+      if (open === step) {
+        open = 0;
+        reached = last;
+      } else {
+        open = step;
+        reached = step;
+      }
+      paint();
+    };
+    const next = () => {
+      if (reached < last) {
+        reached += 1;
+        open = reached;
+        timer = window.setTimeout(next, SECONDS_PER_STEP * 1000);
+      } else {
+        timer = 0;
+        open = 0;
+      }
+      paint();
+    };
+
+    rows.forEach((row, i) => {
+      row.querySelector("summary")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        go(i + 1);
+      });
+    });
+    for (const pin of root.querySelectorAll<SVGElement>("[data-pin]")) {
+      pin.addEventListener("click", () => go(Number(pin.dataset.pin)));
+    }
+    slider.addEventListener("input", () => {
+      stop();
+      reached = Number(slider.value);
+      open = reached;
+      paint();
+    });
+    play.addEventListener("click", () => {
+      if (timer) {
+        stop();
+        paint();
+        return;
+      }
+      // After a pause it goes on; from the whole journey it starts over.
+      const paused = open > 0 && reached < last;
+      if (!paused) {
+        reached = 0;
+        open = 0;
+      }
+      timer = window.setTimeout(next, 350);
+      paint();
+    });
+    bar.hidden = false;
+    paint();
+  }
+</script>

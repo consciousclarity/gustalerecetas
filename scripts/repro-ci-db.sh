@@ -1554,6 +1554,14 @@ if ! grep -qE '0083_SEARCH_DEMAND_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/rep
   fail=1
 fi
 
+step "0085 the ingredient pages table"
+run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0085_ingredient_pages.sql" > /tmp/repro_0085.log 2>&1 \
+  || { echo "  FAILED: 0085_ingredient_pages"; grep -E 'ERROR' /tmp/repro_0085.log | head -8; fail=1; }
+if ! grep -qE '0085_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/repro_0085.log; then
+  echo "  FAILED: the 0085 proofs did not run."
+  fail=1
+fi
+
 step "0086 the owner's publish step for recipes"
 run_pg -v ON_ERROR_STOP=1 -f - < "$(dirname "$0")/../db/migrations/0086_recipe_owner_publish.sql" > /tmp/repro_0086.log 2>&1 \
   || { echo "  FAILED: 0086_recipe_owner_publish"; grep -E 'ERROR' /tmp/repro_0086.log | head -8; fail=1; }
