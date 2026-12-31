@@ -1,1187 +1,652 @@
 /*
-   THE ATLAS — WP-V4 STEP 3.
+   THE ATLAS — docs/design/PAGES.md "## Atlas /atlas".
 
-   The page of places: two columns (stacked on a phone), the filters
-   and the key on the left, the map, the place card and EVERY PLACE on
-   the right.
-
-   TOKENS ONLY.
-
-   Every colour, font family and font size here is a `var()` from the
-   shared stylesheet. There is no raw hex, no raw px font-size and no
-   raw font-family in this file, and `scripts/design/check-design-css.mjs`
-   proves it.
-
-   THE ETCHED-PAPER TINT
-
-   The map's ground is the paper the whole site is printed on. The
-   map itself is a MapLibre canvas, so the tint cannot be a CSS
-   filter on it — the canvas paints itself. What the CSS can tint is
-   the frame AROUND the canvas, and the map's own paint colours are
-   the tokens' values, asserted against `tokens.json` by a test.
-
-   A TOUCH TARGET IS 44 PX
-
-   Every control on this page is at least 44 px tall (WCAG 2.2 AA).
-   The site's global `--target-min` is 24 px, which is the OLDER
-   rule; this page uses the 44 px rule and says so where it applies.
+   One map, one row of controls above it, one panel beside it. Tokens
+   only: `scripts/design/check-design-css.mjs` refuses a raw colour, font
+   size or font family. Every control is at least 44 px tall.
 */
 
-.atlas-page {
-  padding-block: var(--space-8) var(--space-9);
+.atlas {
+  padding-block: var(--space-6) var(--space-8);
 }
 
-.atlas-page__header {
-  margin-block-end: var(--space-7);
+/* A control of the other view is not on the page. */
+.atlas[data-mode="place"] [data-atlas-for="time"],
+.atlas[data-mode="time"] [data-atlas-for="place"],
+.atlas [hidden] {
+  display: none;
 }
 
-.atlas-page__h1 {
+.atlas-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: end;
+  justify-content: space-between;
+  margin-block-end: var(--space-5);
+}
+
+.atlas-head__title {
   margin: 0;
-  font-size: var(--fs-display-2);
-  line-height: var(--lh-display);
-  color: var(--ink);
   font-family: var(--display);
+  font-size: var(--fs-display-2);
+  font-weight: 400;
+  line-height: var(--lh-display);
 }
 
-.atlas-page__lede {
-  margin: var(--space-4) 0 0;
-  max-width: var(--measure);
+.atlas-head__lede {
+  margin: var(--space-2) 0 0;
   font-size: var(--fs-lede);
   line-height: var(--lh-snug);
-  color: var(--ink);
 }
 
-.atlas-page__sabi {
-  margin-block-start: var(--space-5);
+.atlas-link {
+  color: var(--accent-dark);
 }
 
-/*
-   THE TWO COLUMNS.
+/* ── The controls ─────────────────────────────────────────────────── */
 
-   The rail is NARROWER than the map: the map is the picture and the
-   rail is the controls. The rail comes FIRST in the DOM, so the
-   reading order is the controls and then the picture — and there is
-   no `order:` anywhere, because CSS must not reorder the DOM.
-*/
-.atlas-page__columns {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--space-7);
-  align-items: start;
-}
-
-/* ── THE RAIL: THE FILTERS AND THE KEY ────────────────────────────────── */
-
-.atlas-rail {
+.atlas-bar {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-block-end: var(--space-3);
 }
 
-.atlas-filters {
+.atlas-views {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  padding: 3px;
   background: var(--card);
-}
-
-.atlas-filters__heading,
-.atlas-key__heading,
-.atlas-card__heading,
-.atlas-places__heading {
-  margin: 0;
-  font-size: var(--fs-small);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-filters__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.atlas-filters__label,
-.atlas-filters__legend,
-.atlas-layers__legend {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-/*
-   THE CONTROLS.
-
-   44 px tall, so a thumb finds them. The border is the site's own
-   line, and the focus ring is the site's own focus ring.
-*/
-.atlas-filters__input,
-.atlas-filters__select {
-  min-height: 44px;
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-body);
-  font-family: var(--body);
+  border-radius: 999px;
 }
 
-.atlas-filters__fieldset,
-.atlas-layers {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.atlas-views__button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.atlas-views__button[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.atlas-find {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.atlas-field {
+  flex: 1 1 240px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.atlas-field::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+
+.atlas-field--type {
+  flex: 0 1 230px;
+}
+
+.atlas-clear {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  color: var(--accent-dark);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.atlas-find__results {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto;
   margin: 0;
+  padding: 6px;
+  max-height: 60vh;
+  overflow: auto;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.atlas-find__result {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px var(--space-3);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.atlas-find__result:hover,
+.atlas-find__result:focus-visible {
+  background: var(--accent-soft);
+}
+
+.atlas-find__note,
+.atlas-find__none {
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+.atlas-find__none {
+  padding: var(--space-3);
+}
+
+/* ── The map ──────────────────────────────────────────────────────── */
+
+.atlas-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--archival-well);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.atlas-map {
+  display: block;
+  width: 100%;
+  height: clamp(440px, 64vh, 640px);
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.atlas-map.is-dragged {
+  cursor: grabbing;
+}
+
+.atlas-map path,
+.atlas-map__country circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.atlas-map__land,
+.atlas-map__country path,
+.atlas-map__country circle {
+  fill: var(--card);
+  stroke: var(--line-strong);
+  stroke-width: 0.7;
+}
+
+.atlas-map__country:not([data-shade="0"]) :is(path, circle) {
+  stroke: var(--card);
+}
+
+.atlas-map__country[data-shade="1"] :is(path, circle) {
+  fill: color-mix(in srgb, var(--association) 36%, var(--card));
+}
+
+.atlas-map__country[data-shade="2"] :is(path, circle) {
+  fill: color-mix(in srgb, var(--association) 60%, var(--card));
+}
+
+.atlas-map__country[data-shade="3"] :is(path, circle) {
+  fill: color-mix(in srgb, var(--association) 86%, var(--card));
+}
+
+.atlas-map__country[data-shade="0"] {
+  cursor: inherit;
+}
+
+.atlas-map__country:not([data-shade="0"]):hover :is(path, circle),
+.atlas-map__country.is-selected :is(path, circle) {
+  fill: var(--accent);
+}
+
+/* A box around the country, so the smallest one can be seen too. Inside an
+   SVG an outline grows with the zoom; the script sets `--atlas-px`, one
+   screen pixel in map units, to keep it even. */
+.atlas-map__country:focus-visible {
+  outline: calc(3px * var(--atlas-px, 1)) solid var(--focus-ring);
+  outline-offset: calc(4px * var(--atlas-px, 1));
+}
+
+.atlas-badge,
+.atlas-step {
+  cursor: pointer;
+}
+
+.atlas-badge circle {
+  fill: var(--card);
+  stroke: var(--association);
+  stroke-width: 1.5;
+}
+
+.atlas-badge__number,
+.atlas-step__number {
+  font-family: var(--body);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.atlas-badge:hover circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.atlas-badge:hover .atlas-badge__number,
+.atlas-step__number {
+  fill: var(--accent-ink);
+}
+
+.atlas-pin {
+  pointer-events: none;
+}
+
+.atlas-pin circle {
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.atlas-step rect {
+  fill: var(--accent);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.atlas-step.is-current rect {
+  fill: var(--ink);
+}
+
+.atlas-map__label {
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.atlas-map__skip {
+  position: absolute;
+  z-index: 3;
+  inset: var(--space-3) auto auto var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.atlas-map__skip:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
   padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
   border: 0;
 }
 
-.atlas-filters__disclosure {
-  border-block-start: 1px solid var(--line);
-  padding-block-start: var(--space-3);
-}
-
-.atlas-filters__disclosure-summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-filters__disclosure-body {
+.atlas-zoom {
+  position: absolute;
+  inset: var(--space-3) auto auto var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-block-start: var(--space-2);
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
 }
 
-/*
-   THE SWITCH'S COUNT.
-
-   The number of marks the layer holds, so a switch that turns on
-   nothing says zero. It is set in the page's own quiet type, not in
-   the label's: the label says WHAT the switch is, the count says HOW
-   MUCH.
-*/
-.atlas-layers__count {
-  margin-inline-start: auto;
-  padding-inline-start: var(--space-2);
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  color: var(--sub);
-}
-
-/*
-   THE MAP SWITCHES, INSIDE THE FILTER CARD.
-
-   They are separated from the evidence labels by a rule, because they
-   are a different KIND of control: the evidence labels change the
-   LIST, and the map switches change the MAP. The reader should not
-   have to work out which is which.
-*/
-.atlas-layers {
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--line);
-}
-
-.atlas-filters__check,
-.atlas-layers__check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  font-size: var(--fs-small);
+.atlas-zoom__button {
+  width: 44px;
+  height: 44px;
   color: var(--ink);
-}
-
-/*
-   THE CHECKBOX'S OWN SIZE.
-
-   The native control is small, but the LABEL is the target: it is 44
-   px tall and it is the label's text, so the whole row is the target.
-*/
-.atlas-filters__check input,
-.atlas-layers__check input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-}
-
-.atlas-filters__submit {
-  min-height: 44px;
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: var(--fs-small);
   font-family: var(--body);
+  font-size: var(--fs-lede);
+  line-height: 1;
+  background: none;
+  border: 0;
   cursor: pointer;
 }
 
-.atlas-filters__submit:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+.atlas-zoom__button:focus-visible {
+  outline-offset: -4px;
 }
 
-/* ── THE KEY ──────────────────────────────────────────────────────────── */
+.atlas-zoom__button + .atlas-zoom__button {
+  border-block-start: 1px solid var(--line);
+}
+
+.atlas-world {
+  position: absolute;
+  inset: var(--space-3) auto auto calc(var(--space-3) + 56px);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.atlas-tip {
+  position: absolute;
+  padding: 6px var(--space-3);
+  color: var(--bg);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  border-radius: 8px;
+  transform: translate(-50%, calc(-100% - 20px));
+}
+
+/* ── The panel ────────────────────────────────────────────────────── */
+
+.atlas-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 380px;
+  padding: var(--space-5);
+  overflow: auto;
+  background: var(--card);
+  border-inline-start: 1px solid var(--line-strong);
+}
+
+.atlas-panel__name {
+  margin: 0;
+  padding-inline-end: 48px;
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+}
+
+.atlas-panel__name:focus {
+  outline: none;
+}
+
+.atlas-panel__close {
+  position: absolute;
+  inset: var(--space-3) var(--space-3) auto auto;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--fs-display-3);
+  line-height: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.atlas-panel__count {
+  margin: 0 0 var(--space-3);
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+.atlas-panel__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas-panel__row,
+.atlas-record {
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+
+.atlas-panel__row.is-found {
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-3);
+  background: var(--accent-soft);
+}
+
+.atlas-panel__dish {
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.atlas-panel__dish:hover,
+.atlas-panel__dish:focus-visible {
+  text-decoration: underline;
+}
+
+.atlas-panel__text,
+.atlas-panel__version,
+.atlas-panel__meta {
+  margin: 2px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.atlas-panel__version {
+  font-weight: 600;
+}
+
+.atlas-panel__meta {
+  color: var(--sub);
+}
+
+.atlas-panel__heading {
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.atlas-panel__more {
+  margin: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+
+/* ── A dish through time ──────────────────────────────────────────── */
+
+.atlas-record__button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--body);
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.atlas-record__number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--accent-ink);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.atlas-record.is-current .atlas-record__number {
+  background: var(--ink);
+}
+
+.atlas-record--unplaced .atlas-record__number {
+  color: var(--sub);
+  background: none;
+  border: 1px solid var(--line-strong);
+}
+
+.atlas-record--unplaced.is-current .atlas-record__number {
+  color: var(--accent-ink);
+}
+
+.atlas-record__when,
+.atlas-record__title {
+  display: block;
+}
+
+.atlas-record__when {
+  color: var(--sub);
+  font-size: var(--fs-small);
+}
+
+.atlas-record__title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+}
+
+.atlas-record__body {
+  padding-inline-start: calc(28px + var(--space-3));
+}
+
+/* ── The key ──────────────────────────────────────────────────────── */
 
 .atlas-key {
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-block-start: var(--space-3);
 }
 
-.atlas-key__list {
-  list-style: none;
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.atlas-key:focus {
+  outline: none;
 }
 
 .atlas-key__item {
   display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.atlas-key__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.atlas-key__label {
-  font-size: var(--fs-small);
-  color: var(--ink);
-}
-
-.atlas-key__meaning {
-  font-size: var(--fs-meta);
-  line-height: var(--lh-snug);
+  gap: var(--space-2);
+  max-width: 44rem;
+  margin: 0;
   color: var(--sub);
+  font-size: var(--fs-small);
+  line-height: 1.45;
 }
 
-/*
-   THE KEY'S MARKS.
-
-   The same marks the map draws, at the same colours: the teal area,
-   the ink square, the pin's ring, and the movement's line.
-*/
-.atlas-key__mark {
-  flex: 0 0 auto;
-  display: inline-block;
-  width: 18px;
-  height: 18px;
+.atlas-key__shade,
+.atlas-key__pin {
+  flex: none;
+  margin-block-start: 3px;
 }
 
-.atlas-key__mark--area {
-  border-radius: 50%;
-  background: var(--association);
-  opacity: 0.35;
-  border: 1px solid var(--association);
+.atlas-key__shade {
+  width: 27px;
+  height: 16px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--association) 36%, var(--card)) 33%,
+    color-mix(in srgb, var(--association) 60%, var(--card)) 33% 66%,
+    color-mix(in srgb, var(--association) 86%, var(--card)) 66%
+  );
+  border-radius: 4px;
 }
 
-.atlas-key__mark--venue {
-  border-radius: 2px;
+.atlas-key__pin {
+  width: 14px;
+  height: 14px;
   background: var(--ink);
-}
-
-.atlas-key__mark--pin {
+  border: 2px solid var(--card);
   border-radius: 50%;
-  background: var(--ink);
-  border: 2px solid var(--association);
 }
 
-.atlas-key__mark--country-pin {
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--association);
-}
-
-.atlas-key__mark--movement {
-  height: 2px;
-  margin-block: var(--space-4);
-  background: var(--ink);
-  opacity: 0.45;
-}
-
-.atlas-key__mark--variation {
-  border-radius: 50%;
+.atlas-key__pin--step {
   background: var(--accent);
-  border: 2px solid var(--bg);
 }
 
-.atlas-card__link {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.atlas-card__link:hover {
-  color: var(--accent-dark);
-}
-
-/* ── THE MAIN COLUMN: THE MAP, THE CARD, THE LIST ─────────────────────── */
-
-.atlas-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-
-/*
-   THE MAP'S FRAME — the `MapFrame` contract.
-
-   radius `--radius-lg`, 1px `--line`, the "Skip the map" link first,
-   the OSM credit bottom-right, `role="region"` + `aria-label` (on the
-   element, in the component), cooperative gestures (in the map), and
-   the text fallback.
-*/
-.atlas-map__frame {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--archival-well);
-}
-
-.atlas-map__frame--empty {
-  padding: var(--space-6);
-  border-style: dashed;
-}
-
-.atlas-map__empty {
-  margin: 0;
-  font-size: var(--fs-small);
-  color: var(--sub);
-}
-
-/*
-   THE "SKIP THE MAP" LINK, FIRST.
-
-   It is the reader's way past a picture they do not need, and it
-   points at the LIST — because the list is where every place is
-   named. It is a real touch target: 44 px tall.
-*/
-.atlas-map__skip {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: var(--space-3);
-  inset-inline-start: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.atlas-map__skip:hover {
-  color: var(--accent);
-}
-
-/* Shown on keyboard focus only, like the dish page's map (#593): still
-   first in the tab order, no longer a box over the map at rest. */
-.atlas-map__skip:not(:focus-visible) {
-  clip-path: inset(50%);
-  overflow: hidden;
-  white-space: nowrap;
-  opacity: 0;
-}
-
-.atlas-map__region {
-  display: block;
-}
-
-.atlas-map__canvas-wrap {
-  position: relative;
-}
-
-/*
-   THE CANVAS.
-
-   The paper the map is printed on. 4:3 on a phone, where a wide map
-   would be a letterbox too short to read.
-*/
-.atlas-map__canvas {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--archival-well);
-}
-
-.atlas-map__canvas.is-ready {
-  background: var(--bg);
-}
-
-.atlas-map__note {
-  position: absolute;
-  inset-block-end: var(--space-4);
-  inset-inline-start: var(--space-4);
-  inset-inline-end: var(--space-4);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--sub);
-  font-size: var(--fs-small);
-}
-
-/*
-   THE OSM CREDIT, BOTTOM-RIGHT.
-
-   It is a LINK, and a link a reader presses is a target: the credit
-   is 44 px tall, so the attribution is reachable with a thumb. The
-   credit is over the map, so it carries the map's paper behind it --
-   otherwise the type would sit on the basemap's own colours.
-*/
-.atlas-map__credit {
-  position: absolute;
-  inset-block-end: var(--space-2);
-  inset-inline-end: var(--space-2);
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-2);
-  font-size: var(--fs-meta);
-  color: var(--sub);
-}
-
-.atlas-map__credit a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--sub);
-}
-
-/* ── THE ERA RIBBON & JOURNEY FOCUS BAR ───────────────────────────────── */
-
-.atlas-era-ribbon {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  min-width: 0;
-}
-
-.atlas-era-ribbon__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.atlas-era-ribbon__label,
-.atlas-era-ribbon__select-label,
-.atlas-place-journeys__heading {
-  margin: 0;
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-era-ribbon__journey {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.atlas-era-ribbon__select-wrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.atlas-era-ribbon__select {
-  min-height: 44px;
-  min-width: 0;
-  max-width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-}
-
-.atlas-era-ribbon__clear,
-.atlas-card__clear {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.atlas-era-ribbon__clear:hover,
-.atlas-era-ribbon__clear:focus-visible,
-.atlas-card__clear:hover,
-.atlas-card__clear:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.atlas-era-ribbon__bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.atlas-era-ribbon__step {
-  flex: 0 0 auto;
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--mono);
-  cursor: pointer;
-}
-
-.atlas-era-ribbon__step:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.atlas-era-ribbon__step:not(:disabled):hover,
-.atlas-era-ribbon__step:not(:disabled):focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.atlas-era-ribbon__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.atlas-era-ribbon__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-  cursor: pointer;
-}
-
-.atlas-era-ribbon__pill:hover,
-.atlas-era-ribbon__pill:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.atlas-era-ribbon__pill.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.atlas-era-ribbon__pill-count {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  color: var(--sub);
-}
-
-.atlas-era-ribbon__pill.is-active .atlas-era-ribbon__pill-count {
-  color: var(--accent-ink);
-}
-
-/* ── THE PLACE CARD ───────────────────────────────────────────────────── */
-
-.atlas-card {
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.atlas-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.atlas-card__inline-btn {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.atlas-place-journeys {
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--line);
-}
-
-.atlas-place-journeys__list {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.atlas-place-journeys__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-  cursor: pointer;
-}
-
-.atlas-place-journeys__chip:hover,
-.atlas-place-journeys__chip:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.atlas-place-journeys__count {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  color: var(--sub);
-}
-
-.atlas-place-journeys__note {
-  margin: var(--space-3) 0 0;
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  color: var(--sub);
-}
-
-/* ── SYNCHRONIZED CHRONOLOGICAL JOURNEY STRIP ─────────────────────────── */
-
-.atlas-journey__list {
-  list-style: none;
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.atlas-journey__item.is-outside-era {
-  opacity: 0.55;
-}
-
-.atlas-journey__beat {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-  text-align: start;
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.atlas-journey__beat:hover,
-.atlas-journey__beat:focus-visible,
-.atlas-journey__beat.is-selected {
-  border-color: var(--accent);
-  background: var(--card);
-}
-
-.atlas-journey__num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-}
-
-.atlas-journey__content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.atlas-journey__place {
-  font-weight: 600;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.atlas-journey__meta {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  color: var(--sub);
-  overflow-wrap: anywhere;
-}
-
-.atlas-journey__source {
-  font-size: var(--fs-meta);
-  color: var(--sub);
-  overflow-wrap: anywhere;
-}
-
-.atlas-journey__edges {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.atlas-journey__edge-btn {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-family: var(--body);
-  text-align: start;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.atlas-journey__edge-btn:hover,
-.atlas-journey__edge-btn:focus-visible {
-  border-color: var(--accent);
-  background: var(--card);
-}
-
-.atlas-card__empty {
-  margin: var(--space-3) 0 0;
-  font-size: var(--fs-small);
-  color: var(--sub);
-}
-
-/*
-   THE CARD'S BODY — the chosen place.
-
-   The card's FRAME is the server's, and this is the island's: the
-   selection is the browser's fact, because the reader clicked a mark
-   on a canvas.
-*/
-.atlas-card__body {
-  margin-block-start: var(--space-3);
-}
-
-.atlas-card__name {
-  margin: 0;
-  font-size: var(--fs-lede);
-  line-height: var(--lh-snug);
-  color: var(--ink);
-}
-
-.atlas-card__local {
-  margin-inline-start: var(--space-2);
-  font-size: var(--fs-body);
-  color: var(--sub);
-}
-
-.atlas-card__facts {
-  margin: var(--space-4) 0 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-
-.atlas-card__fact {
-  display: grid;
-  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: baseline;
-}
-
-.atlas-card__term {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-card__definition {
-  margin: 0;
-  font-size: var(--fs-small);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-/* ── KEYBOARD-ACCESSIBLE REGIONAL VARIATIONS ──────────────────────────── */
-
-.atlas-variations {
-  margin-block-start: var(--space-4);
-  border-top: 1px solid var(--line);
-  padding-block-start: var(--space-2);
-}
-
-.atlas-variations__summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-variations__summary:hover,
-.atlas-variations__summary:focus-visible {
-  color: var(--accent);
-}
-
-.atlas-variations__list {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-}
-
-.atlas-variations__item {
-  margin: 0;
-}
-
-.atlas-variations__button {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--ink);
-  text-align: start;
-  cursor: pointer;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-size: var(--fs-small);
-}
-
-.atlas-variations__button:hover,
-.atlas-variations__button:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.atlas-variations__button.is-selected {
-  border-color: var(--accent);
-  background: var(--card);
-}
-
-.atlas-variations__label {
-  font-weight: 600;
-}
-
-.atlas-variations__meta {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-/* ── THE LIST ─────────────────────────────────────────────────────────── */
-
-.atlas-places__count {
-  margin: 0;
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-.atlas-places__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-
-/*
-   ONE PLACE, ONE ROW.
-
-   The rows are a list, not a grid of cards: they are TEXT, and the
-   list is the record. Each row is a 44 px target at least.
-
-   THE `hidden` RULE IS NOT OPTIONAL.
-
-   The live filter hides a row by setting the `hidden` ATTRIBUTE, and
-   the attribute's own rule is `display: none` -- which the row's
-   `display: grid` would OVERRIDE, because a class selector beats
-   the UA's attribute rule. So without this rule the filter would
-   count correctly and show nothing: the count would say "1 place on
-   this page" while all thirty-seven rows stayed on the page.
-
-   The rule is here, and it is specific, so that "hidden" means
-   hidden.
-*/
-.atlas-place[hidden] {
-  display: none;
-}
-
-/*
-   THE ROW.
-
-   The rows are a list, not a grid of cards: they are TEXT, and the
-   list is the record. Each row is a 44 px target at least.
-*/
-.atlas-place {
-  border-block-end: 1px solid var(--line);
-}
-
-.atlas-place__button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding-block: var(--space-2);
-  padding-inline: var(--space-2);
-  border: 0;
-  border-inline-start: 3px solid transparent;
-  background: transparent;
-  font-family: var(--body);
-  font-size: var(--fs-small);
-  color: var(--ink);
-  text-align: start;
-  cursor: pointer;
-}
-
-.atlas-place__button:hover,
-.atlas-place__button:focus-visible {
-  background: var(--card);
-}
-
-.atlas-place__button.is-selected {
-  border-inline-start-color: var(--accent);
-  background: var(--card);
-}
-
-.atlas-place__name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.atlas-place__local {
-  margin-inline-start: var(--space-2);
-  color: var(--sub);
-}
-
-.atlas-place__kind,
-.atlas-place__count {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-  white-space: nowrap;
-}
-
-.atlas-place__evidence {
-  font-size: var(--fs-meta);
-  font-family: var(--mono);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.atlas-places__empty {
-  margin: var(--space-4) 0 0;
-  font-size: var(--fs-small);
-  color: var(--sub);
-}
-
-/*
-   THE EVIDENCE BADGES.
-
-   The site's four, and the site's own vocabulary.
-*/
-.atlas-place__evidence.evidence-label--documented {
-  color: var(--evidence-documented);
-}
-
-.atlas-place__evidence.evidence-label--likely {
-  color: var(--evidence-likely);
-}
-
-.atlas-place__evidence.evidence-label--disputed {
-  color: var(--evidence-disputed);
-}
-
-.atlas-place__evidence.evidence-label--unverified {
-  color: var(--evidence-unverified);
-}
-
-/*
-   THE NARROW SCREEN.
+/* ── A phone: the panel stands under the map ──────────────────────── */
 
-   Below 900 px the two columns STACK — the rail first, because the
-   DOM has the rail first and the DOM order is the reading order.
-   The map keeps its 4:3, and the list's rows stack their labels so
-   nothing is squeezed to nothing at 320 px.
-*/
 @media (max-width: 899px) {
-  .atlas-page__columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+  .atlas-map {
+    height: clamp(230px, 58vw, 440px);
   }
 
-  .atlas-era-ribbon__pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-    padding-block: var(--space-1);
-    padding-inline: var(--space-1);
-    scroll-padding-inline: var(--space-2);
+  .atlas-zoom {
+    flex-direction: row;
   }
 
-  .atlas-era-ribbon__pill {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    scroll-snap-align: center;
+  .atlas-zoom__button + .atlas-zoom__button {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
   }
 
-  .atlas-place__button {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: var(--space-1);
+  .atlas-world {
+    inset: var(--space-3) var(--space-3) auto auto;
   }
 
-  .atlas-place__kind,
-  .atlas-place__count {
-    grid-column: 1;
-  }
-
-  .atlas-place__evidence {
-    grid-column: 2;
-    grid-row: 1;
+  .atlas-panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: var(--space-4);
+    overflow: visible;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line-strong);
   }
 }
 
-/*
-   THE 320 PX SCREEN.
-
-   The narrowest the site is checked at. Nothing may overflow
-   sideways, so every long value wraps and every row's columns can
-   shrink.
-*/
-@media (max-width: 359px) {
-  .atlas-page {
-    padding-block: var(--space-6) var(--space-7);
+@media (max-width: 639px) {
+  .atlas-views {
+    width: 100%;
   }
 
-  .atlas-place__button {
-    grid-template-columns: minmax(0, 1fr);
+  .atlas-views__button {
+    flex: 1;
+    padding: 0 var(--space-2);
   }
 
-  .atlas-place__evidence {
-    grid-column: 1;
-    grid-row: auto;
+  .atlas-field--type {
+    flex: 1 1 160px;
+    width: auto;
   }
+}
 
-  .atlas-filters,
-  .atlas-key,
-  .atlas-era-ribbon,
-  .atlas-card {
-    padding: var(--space-4);
-  }
-
-  .atlas-era-ribbon__select-wrap {
-    flex-wrap: wrap;
-  }
-
-  .atlas-card__fact {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+/* Without scripts the map is a map of links, so its controls go. */
+@media (scripting: none) {
+  .atlas-bar,
+  .atlas-zoom {
+    display: none;
   }
 }

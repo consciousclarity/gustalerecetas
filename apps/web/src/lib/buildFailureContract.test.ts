@@ -80,7 +80,7 @@ const OTHER_DISH_FETCHING_PAGES: Array<{ name: string; path: string }> = [
  * Their slug comes from the API's own list, so a fetch failure cannot
  * mean "this does not exist" -- it can only mean the API is broken.
  *
- *   atlas.astro           the map's initial dish list
+ *   atlas.astro           the map's countries and their dishes
  *   families/[slug].astro one family's dish list
  *   routes/[slug].astro   one route's detail
  *

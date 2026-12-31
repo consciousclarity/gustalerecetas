@@ -1,553 +1,259 @@
 ---
+/**
+ * THE ATLAS — docs/design/PAGES.md "## Atlas /atlas".
+ *
+ * One map, one instruction: choose a country to see its dishes.
+ *
+ * THE MAP IS IN THE HTML. It is an SVG, and every country with a dish is
+ * a link to its own page. So the page works without JavaScript, a screen
+ * reader and the keyboard reach every country, and nothing has to load
+ * before the reader sees the world. `scripts/atlasExplorer.ts` adds the
+ * zoom, the panel, the search and the second view.
+ */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import AtlasEraRibbon from "../components/AtlasEraRibbon";
-import AtlasLiveFilter from "../components/AtlasLiveFilter";
-import AtlasMapIsland from "../components/AtlasMapIsland";
-import AtlasPlaceCard from "../components/AtlasPlaceCard";
-import AtlasPlacesList from "../components/AtlasPlacesList.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import SabiNote from "../components/dish/SabiNote.astro";
-import ErrorBoundary from "../components/ErrorBoundary";
 import diffusionGraphJson from "../data/diffusion-graph.json";
 import Layout from "../layouts/Layout.astro";
 import {
-  getAtlasConnections,
   getAtlasPlaces,
   getMapDishes,
-  type MapConnection,
+  getPlace,
+  listAllDishes,
   type MapVariationPin,
+  type PlaceResponse,
 } from "../lib/api";
+import { buildAtlasModel } from "../lib/atlasModel";
 import {
-  ATLAS_KEY,
-  type AtlasPlace,
-  divergenceVocabulary,
-  familyVocabulary,
-  flavorVocabulary,
-  heatVocabulary,
-  mappablePlaces,
-  placeCountText,
-} from "../lib/atlasPageModel";
-import {
-  ATLAS_CARD_EMPTY,
-  ATLAS_CARD_HEADING,
+  ATLAS_CLEAR,
   ATLAS_DESCRIPTION,
-  ATLAS_DIVERGENCE_ALL,
-  ATLAS_DIVERGENCE_LABEL,
-  ATLAS_EMPTY,
-  ATLAS_EVIDENCE_LABEL,
   ATLAS_FAMILY_ALL,
   ATLAS_FAMILY_LABEL,
-  ATLAS_FILTERS_HEADING,
-  ATLAS_FLAVOR_ALL,
-  ATLAS_FLAVOR_LABEL,
-  ATLAS_HEAT_ALL,
-  ATLAS_HEAT_LABEL,
-  ATLAS_KEY_HEADING,
-  ATLAS_LAYERS,
-  ATLAS_LAYERS_HEADING,
+  ATLAS_JOURNEY_LABEL,
+  ATLAS_KEY_PIN,
+  ATLAS_KEY_SHADE,
+  ATLAS_KEY_STEP,
   ATLAS_LEDE,
-  ATLAS_LIST_HEADING,
-  ATLAS_MAP_EMPTY,
-  ATLAS_MAP_FALLBACK,
-  ATLAS_MAP_LOADING,
+  ATLAS_MAP_LABEL,
+  ATLAS_MAP_SKIP,
+  ATLAS_MODE_PLACE,
+  ATLAS_MODE_TIME,
+  ATLAS_PLACES_LINK,
   ATLAS_SABI,
   ATLAS_SEARCH_LABEL,
-  ATLAS_SEARCH_PLACEHOLDER,
-  ATLAS_TASTE_DISCLOSURE,
   ATLAS_TITLE,
+  ATLAS_WORLD,
 } from "../lib/atlasStrings";
+import { dishCountText, shadeOf, WORLD_BOX } from "../lib/atlasView";
 import { buildAbort } from "../lib/buildFailure";
+import type { CountryShapeCollection } from "../lib/countryShapes";
 import type { DiffusionGraph } from "../lib/diffusion-graph";
-import { getDishPlace } from "../lib/dishPlace";
-import { EVIDENCE_LABELS } from "../lib/evidenceLabel";
-import { countryOfPoint, type DrawnPlace, pinPoint } from "../lib/placePins";
 
-import "maplibre-gl/dist/maplibre-gl.css";
 import "../styles/atlas.css";
 
-const diffusionGraph = diffusionGraphJson as unknown as DiffusionGraph;
-
-// THE PLACES — one request for the whole page.
+// THE PLACES AND THEIR DISHES.
 //
-// If the fetch fails, the page does not ship: a page that claims to
-// hold places and holds none is a page that lies, baked and served
-// with HTTP 200. See lib/buildFailure.ts.
-let places: AtlasPlace[] = [];
+// If one of them fails, the page does not ship: a map that lost a country
+// would be baked and served with HTTP 200. See lib/buildFailure.ts.
+let places: Awaited<ReturnType<typeof getAtlasPlaces>>["places"] = [];
+const placeDishes = new Map<string, PlaceResponse["groups"]>();
 try {
-  const response = await getAtlasPlaces();
-  places = response.places;
+  places = (await getAtlasPlaces()).places;
 } catch (err: unknown) {
   throw buildAbort("GET /api/atlas/places", err);
 }
-
-/*
-   THE RECORDED MOVEMENTS.
-
-   A movement is a RECORDED relation between two dishes, with both
-   endpoints' coordinates -- so the map can draw the line without a
-   second lookup. It is the third of the three things the map's
-   switches turn on and off, and a switch with nothing to switch is
-   a control that lies.
-
-   The connections are a SECOND request, and the second one is the
-   right shape: they are a different kind of thing (relations between
-   dishes) and they carry their own payload. The page's PLACES are
-   still one request.
-
-   A failure here is not fatal: the page holds its places, and the
-   movements switch simply has no lines to show.
-*/
-let connections: MapConnection[] = [];
 try {
-  const response = await getAtlasConnections();
-  connections = response.connections;
-} catch {
-  connections = [];
-}
-
-let variationPins: MapVariationPin[] = [];
-/** The ISO code of each mapped dish's country, by dish slug. */
-const countryByDish = new Map<string, string>();
-try {
-  const mapResponse = await getMapDishes({ limit: 200 });
-  variationPins = mapResponse.variationPins ?? [];
-  for (const dish of mapResponse.dishes ?? []) {
-    if (dish.region?.isoCode) countryByDish.set(dish.slug, dish.region.isoCode);
-  }
-} catch {
-  variationPins = [];
-}
-
-/*
-   WHERE EACH PLACE'S MARK STANDS (lib/placePins.ts).
-
-   A country at its label point, a region at its own centre -- never at
-   the point of one of its dishes.
-*/
-places = places.map((place) => {
-  const point = pinPoint(place);
-  return { ...place, lat: point?.lat ?? null, lng: point?.lng ?? null };
-});
-
-// THE COUNTRY OF EACH DATED RECORD, so a country's card names the
-// journeys inside its borders and not those near its middle.
-const countryShapes = JSON.parse(
-  readFileSync(join(process.cwd(), "public/data/countries.json"), "utf-8"),
-);
-const placedGraph: DiffusionGraph = {
-  ...diffusionGraph,
-  beats: diffusionGraph.beats.map((beat) => ({
-    ...beat,
-    countryIso:
-      beat.lat !== null && beat.lng !== null
-        ? countryOfPoint(beat.lat, beat.lng, countryShapes.features)
-        : null,
-  })),
-};
-
-/*
-   THE MOVEMENTS THE MAP CAN DRAW.
-
-   A line needs BOTH of its ends, so a connection whose endpoint has
-   no coordinates cannot be drawn -- and a half-line would be a
-   movement that goes nowhere.
-
-   So the movements are the connections with two located ends. The
-   count is the honest one, and the switch turns on exactly these.
-
-   Two dishes that both stand in the middle of one country make no line.
-   The place card still names their connection; the map and the count
-   leave it out.
-*/
-// WHERE A LINE ENDS is decided by the dish's own sourced places, the same
-// as on its page and on the routes (lib/dishPlace.ts) -- not by the dish's
-// stored point, mostly a capital city that no source names.
-const dishPlaces = new Map<string, DrawnPlace | null | undefined>(
   await Promise.all(
-    [...new Set(connections.flatMap((c) => [c.from.slug, c.to.slug]))].map(
-      async (slug) => [slug, await getDishPlace(slug)] as const,
-    ),
-  ),
-);
-const lineEnd = (end: MapConnection["from"]) => {
-  const place = dishPlaces.get(end.slug);
-  // A dish without an atlas record keeps the point the API gave it.
-  const lat = place === undefined ? end.lat : (place?.lat ?? null);
-  const lng = place === undefined ? end.lng : (place?.lng ?? null);
-  if (typeof lat !== "number" || typeof lng !== "number") return null;
-  return {
-    slug: end.slug,
-    name: end.name,
-    lat,
-    lng,
-    countryIso:
-      place?.isoCode?.split("-")[0] ?? countryByDish.get(end.slug) ?? null,
-  };
-};
-const movements = connections.flatMap((connection) => {
-  const from = lineEnd(connection.from);
-  const to = lineEnd(connection.to);
-  if (!from || !to) return [];
-  return [
-    {
-      id: connection.id,
-      relationshipName: connection.relationshipName,
-      from,
-      to,
-    },
-  ];
+    places.map(async (place) => {
+      placeDishes.set(place.id, (await getPlace(place.id)).groups ?? []);
+    }),
+  );
+} catch (err: unknown) {
+  throw buildAbort("GET /api/places/:slug for the atlas", err);
+}
+let dishes: Awaited<ReturnType<typeof listAllDishes>>["dishes"] = [];
+try {
+  dishes = (await listAllDishes({ status: "published" })).dishes;
+} catch (err: unknown) {
+  throw buildAbort("GET /api/dishes for the atlas", err);
+}
+
+// The local versions are an extra. Without them the countries still have
+// their dishes.
+let variations: MapVariationPin[] = [];
+try {
+  variations = (await getMapDishes({ limit: 200 })).variationPins ?? [];
+} catch {
+  variations = [];
+}
+
+const model = buildAtlasModel({
+  places,
+  placeDishes,
+  dishes,
+  variations,
+  graph: diffusionGraphJson as unknown as DiffusionGraph,
+  shapes: JSON.parse(
+    readFileSync(join(process.cwd(), "public/data/countries.json"), "utf-8"),
+  ) as CountryShapeCollection,
 });
 
-const lines = movements.filter(
-  ({ from, to }) => from.lat !== to.lat || from.lng !== to.lng,
-);
+// The outlines are in the SVG already, so the script's data leaves them out.
+const { land, countries, ...rest } = model;
+const browserData = JSON.stringify({
+  ...rest,
+  countries: countries.map(({ outline: _outline, ...country }) => country),
+}).replaceAll("<", "\\u003c");
 
-// THE VOCABULARIES — only values places actually carry.
-const families = familyVocabulary(places);
-const flavors = flavorVocabulary(places);
-const heatLevels = heatVocabulary(places);
-const divergenceOptions = divergenceVocabulary(places);
-const hasTasteOrDivergenceFilters =
-  flavors.length > 0 || heatLevels.length > 0 || divergenceOptions.length > 0;
-
-// THE PLACES THE MAP CAN DRAW — the ones with coordinates.
-const mappable = mappablePlaces(places);
-
-// THE EVIDENCE LABELS the reader can choose — the site's four.
-const evidenceOptions = (
-  Object.keys(EVIDENCE_LABELS) as (keyof typeof EVIDENCE_LABELS)[]
-).map((key) => ({ value: key, label: EVIDENCE_LABELS[key] }));
-
-// THE COUNT.
-const placeCount = places.length;
-
-/*
-   WHAT EACH MAP LAYER HOLDS.
-
-   The switches say how many marks each layer turns on, so a switch
-   that turns on NOTHING says zero rather than promising a mark the
-   reader will never see. The venues are zero today: the catalogue's
-   places are countries and regions, and there is no place of the
-   kind a venue is.
-*/
-const layerCounts: Record<string, number> = {
-  associated: mappable.filter((place) => place.entityType !== "city").length,
-  venues: mappable.filter((place) => place.entityType === "city").length,
-  movements: lines.length,
-  variations: variationPins.length,
-};
+const [left, top, right, bottom] = WORLD_BOX;
 ---
 
 <Layout title={`${ATLAS_TITLE} — Gustale`} description={ATLAS_DESCRIPTION}>
   <Breadcrumbs crumbs={[{ href: "/", label: "Home" }, { href: "/atlas", label: "Atlas" }]} />
 
-  <section class="atlas-page wrap">
-    <header class="atlas-page__header">
-      <h1 class="atlas-page__h1">{ATLAS_TITLE}</h1>
-      <p class="atlas-page__lede">{ATLAS_LEDE}</p>
-      <div class="atlas-page__sabi">
-        <SabiNote text={ATLAS_SABI} pose="map" size="md" />
+  <section class="atlas wrap" id="atlas" data-mode="place">
+    <header class="atlas-head">
+      <div>
+        <h1 class="atlas-head__title">{ATLAS_TITLE}</h1>
+        <p class="atlas-head__lede" id="atlas-lede">{ATLAS_LEDE}</p>
       </div>
+      <SabiNote text={ATLAS_SABI} pose="map" size="sm" />
     </header>
 
-    {/*
-      THE TWO COLUMNS.
-
-      The rail comes FIRST in the DOM, not only in the layout: the
-      reader meets the controls before the picture, and there is no
-      `order:` anywhere in the section — the DOM order is the reading
-      order.
-    */}
-    <div class="atlas-page__columns">
-      {/* ── THE LEFT COLUMN: THE FILTERS AND THE KEY ─────────────────── */}
-      <div class="atlas-rail">
-        {/*
-          THE FILTER BAR.
-
-          A plain `GET` form, so it works with JavaScript off: the
-          island adds the live behaviour to a form that already works
-          without it.
-        */}
-        <form
-          class="atlas-filters"
-          method="get"
-          action="/atlas"
-          data-atlas-form
-        >
-          <h2 class="atlas-filters__heading">{ATLAS_FILTERS_HEADING}</h2>
-
-          <div class="atlas-filters__field">
-            <label class="atlas-filters__label" for="atlas-q">
-              {ATLAS_SEARCH_LABEL}
-            </label>
-            <input
-              class="atlas-filters__input"
-              id="atlas-q"
-              name="q"
-              type="search"
-              placeholder={ATLAS_SEARCH_PLACEHOLDER}
-              autocomplete="off"
-            />
+    <div class="atlas-bar">
+      {
+        model.journeys.length > 0 && (
+          <div class="atlas-views" role="group" aria-label="What the map shows">
+            <button
+              class="atlas-views__button"
+              type="button"
+              data-atlas-mode="place"
+              aria-pressed="true"
+            >
+              {ATLAS_MODE_PLACE}
+            </button>
+            <button
+              class="atlas-views__button"
+              type="button"
+              data-atlas-mode="time"
+              aria-pressed="false"
+            >
+              {ATLAS_MODE_TIME}
+            </button>
           </div>
-
-          <div class="atlas-filters__field">
-            <label class="atlas-filters__label" for="atlas-family">
-              {ATLAS_FAMILY_LABEL}
-            </label>
-            <select class="atlas-filters__select" id="atlas-family" name="family">
-              <option value="">{ATLAS_FAMILY_ALL}</option>
-              {
-                families.map((family) => (
-                  <option value={family.value}>
-                    {family.label} ({family.places})
-                  </option>
-                ))
-              }
-            </select>
-          </div>
-
-          {
-            hasTasteOrDivergenceFilters && (
-              <details
-                class="atlas-filters__disclosure"
-                data-atlas-taste-disclosure
-              >
-                <summary class="atlas-filters__disclosure-summary">
-                  {ATLAS_TASTE_DISCLOSURE}
-                </summary>
-                <div class="atlas-filters__disclosure-body">
-                  {flavors.length > 0 && (
-                    <div class="atlas-filters__field">
-                      <label class="atlas-filters__label" for="atlas-flavor">
-                        {ATLAS_FLAVOR_LABEL}
-                      </label>
-                      <select
-                        class="atlas-filters__select"
-                        id="atlas-flavor"
-                        name="flavor"
-                      >
-                        <option value="">{ATLAS_FLAVOR_ALL}</option>
-                        {flavors.map((item) => (
-                          <option value={item.value}>
-                            {item.label} ({item.places})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {heatLevels.length > 0 && (
-                    <div class="atlas-filters__field">
-                      <label class="atlas-filters__label" for="atlas-heat">
-                        {ATLAS_HEAT_LABEL}
-                      </label>
-                      <select
-                        class="atlas-filters__select"
-                        id="atlas-heat"
-                        name="heat"
-                      >
-                        <option value="">{ATLAS_HEAT_ALL}</option>
-                        {heatLevels.map((item) => (
-                          <option value={item.value}>
-                            {item.label} ({item.places})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {divergenceOptions.length > 0 && (
-                    <div class="atlas-filters__field">
-                      <label
-                        class="atlas-filters__label"
-                        for="atlas-divergence"
-                      >
-                        {ATLAS_DIVERGENCE_LABEL}
-                      </label>
-                      <select
-                        class="atlas-filters__select"
-                        id="atlas-divergence"
-                        name="divergence"
-                      >
-                        <option value="">{ATLAS_DIVERGENCE_ALL}</option>
-                        {divergenceOptions.map((item) => (
-                          <option value={item.value}>
-                            {item.label} ({item.places})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-              </details>
-            )
-          }
-
-          <fieldset class="atlas-filters__fieldset">
-            <legend class="atlas-filters__legend">{ATLAS_EVIDENCE_LABEL}</legend>
-            {
-              evidenceOptions.map((option) => (
-                <label class="atlas-filters__check">
-                  <input
-                    type="checkbox"
-                    name="evidence"
-                    value={option.value}
-                    checked
-                  />
-                  <span>{option.label}</span>
-                </label>
-              ))
-            }
-          </fieldset>
-
-          {/*
-            THE MAP SWITCHES.
-
-            They switch MAP layers on and off, and the map island owns
-            them — what the map draws is the map's business. They sit
-            inside the filter card because they ARE controls, and a
-            reader finds every control in one place.
-
-            They are OUTSIDE the `GET` form's own fields on purpose:
-            they do not change the LIST, they change the MAP, and a
-            form that submitted them would put map state in the URL.
-          */}
-          <fieldset class="atlas-layers">
-            <legend class="atlas-layers__legend">{ATLAS_LAYERS_HEADING}</legend>
-            {
-              ATLAS_LAYERS.map((layer) => (
-                <label class="atlas-layers__check">
-                  <input
-                    type="checkbox"
-                    name="layers"
-                    value={layer.id}
-                    checked
-                    data-atlas-layer={layer.id}
-                  />
-                  <span>{layer.label}</span>
-                  {/*
-                    THE COUNT OF WHAT THE LAYER HOLDS.
-
-                    A switch that turns on nothing is a control that
-                    lies, so the switch says how many marks it turns
-                    on. The venues are ZERO today -- the catalogue
-                    carries no place of that kind -- and the switch
-                    says so rather than pretending otherwise.
-                  */}
-                  <span class="atlas-layers__count">
-                    {layerCounts[layer.id] ?? 0}
-                  </span>
-                </label>
-              ))
-            }
-          </fieldset>
-
-          <button class="atlas-filters__submit" type="submit">Apply</button>
-        </form>
-
-        {/* ── THE KEY ─────────────────────────────────────────────────── */}
-        <section class="atlas-key" aria-labelledby="atlas-key-heading">
-          <h2 id="atlas-key-heading" class="atlas-key__heading">
-            {ATLAS_KEY_HEADING}
-          </h2>
-          <ul class="atlas-key__list">
-            {
-              ATLAS_KEY.map((entry) => (
-                <li class="atlas-key__item">
-                  <span class={`atlas-key__mark ${entry.mark}`} aria-hidden="true" />
-                  <span class="atlas-key__text">
-                    <strong class="atlas-key__label">{entry.label}</strong>
-                    <span class="atlas-key__meaning">{entry.meaning}</span>
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      </div>
-
-      {/* ── THE RIGHT COLUMN: THE MAP, THE CARD, AND THE LIST ───────── */}
-      <div class="atlas-main">
-        <ErrorBoundary name="Atlas map">
-          <AtlasMapIsland
-            places={mappable}
-            movements={lines}
-            variationPins={variationPins}
-            diffusionGraph={placedGraph}
-            layers={["associated", "venues", "movements", "variations"]}
-            loadingText={ATLAS_MAP_LOADING}
-            fallbackText={ATLAS_MAP_FALLBACK}
-            emptyText={ATLAS_MAP_EMPTY}
-            listId="atlas-places-heading"
-            client:visible
-          />
-        </ErrorBoundary>
-
-        <ErrorBoundary name="Atlas era ribbon">
-          <AtlasEraRibbon client:load graph={diffusionGraph} />
-        </ErrorBoundary>
-
-        {/*
-          THE PLACE CARD.
-
-          The card's FRAME and its empty copy are the server's, so a
-          reader without JavaScript still meets the card and is told
-          what it is for. The card's CONTENT is the island's, because
-          the selection is the browser's fact: the reader clicked a
-          mark on a canvas.
-        */}
-        <section class="atlas-card" aria-labelledby="atlas-card-heading">
-          <ErrorBoundary name="Atlas place card">
-            <AtlasPlaceCard
-              client:load
-              places={places}
-              variationPins={variationPins}
-              movements={movements}
-              diffusionGraph={placedGraph}
-              heading={ATLAS_CARD_HEADING}
-              emptyText={ATLAS_CARD_EMPTY}
-            />
-          </ErrorBoundary>
-        </section>
-
-        {/*
-          THE LIST — every place, as text, server-rendered.
-
-          The count sits above it and says what it counts.
-        */}
-        <p class="atlas-places__count" data-atlas-count>
-          {placeCountText(placeCount, false)}
-        </p>
-
-        <AtlasPlacesList
-          places={places}
-          heading={ATLAS_LIST_HEADING}
-          emptyText={ATLAS_EMPTY}
+        )
+      }
+      <div class="atlas-find" data-atlas-for="place">
+        <input
+          class="atlas-field"
+          id="atlas-q"
+          type="search"
+          autocomplete="off"
+          aria-label={ATLAS_SEARCH_LABEL}
+          aria-controls="atlas-results"
+          aria-expanded="false"
+          role="combobox"
+          placeholder={ATLAS_SEARCH_LABEL}
         />
-
-        {/*
-          THE LIVE FILTER.
-
-          It shows and hides the rows the server already rendered, and
-          it fetches nothing.
-        */}
-        <ErrorBoundary name="Atlas filters">
-          <AtlasLiveFilter
-            client:load
-            data={{ places, families, evidence: evidenceOptions }}
-            initial={{
-              q: "",
-              family: "",
-              evidence: "",
-              flavor: "",
-              heat: "",
-              divergence: "",
-              layers: ["associated", "venues", "movements", "variations"],
-            }}
-          />
-        </ErrorBoundary>
+        <ul class="atlas-find__results" id="atlas-results" hidden></ul>
       </div>
+      <select
+        class="atlas-field atlas-field--type"
+        id="atlas-family"
+        aria-label={ATLAS_FAMILY_LABEL}
+        data-atlas-for="place"
+      >
+        <option value="">{ATLAS_FAMILY_ALL}</option>
+        {
+          model.families.map((family) => (
+            <option value={family.value}>
+              {family.label} ({family.count})
+            </option>
+          ))
+        }
+      </select>
+      <button
+        class="atlas-clear"
+        id="atlas-clear"
+        type="button"
+        data-atlas-for="place"
+        hidden
+      >
+        {ATLAS_CLEAR}
+      </button>
+      <select
+        class="atlas-field"
+        id="atlas-journey"
+        aria-label={ATLAS_JOURNEY_LABEL}
+        data-atlas-for="time"
+      >
+        {
+          model.journeys.map((journey) => (
+            <option value={journey.slug}>
+              {journey.name} ({journey.records.length} records)
+            </option>
+          ))
+        }
+      </select>
     </div>
+
+    <div class="atlas-stage">
+      <a class="atlas-map__skip" href="#atlas-key">{ATLAS_MAP_SKIP}</a>
+      <svg
+        class="atlas-map"
+        id="atlas-map"
+        viewBox={`${left} ${top} ${right - left} ${bottom - top}`}
+        role="group"
+        aria-label={ATLAS_MAP_LABEL}
+      >
+        <path class="atlas-map__land" d={land.join("")}></path>
+        {
+          countries.map((country) => (
+            <a
+              class="atlas-map__country"
+              href={country.href}
+              data-atlas-country={country.iso}
+              data-shade={shadeOf(country.dishes.length)}
+              aria-label={`${country.name}, ${dishCountText(country.dishes.length)}`}
+            >
+              {country.outline ? (
+                <path d={country.outline} />
+              ) : (
+                <circle cx={country.point[0]} cy={country.point[1]} r="2" />
+              )}
+            </a>
+          ))
+        }
+        <g id="atlas-marks" aria-hidden="true"></g>
+      </svg>
+      <div class="atlas-zoom">
+        <button class="atlas-zoom__button" id="atlas-zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button class="atlas-zoom__button" id="atlas-zoom-out" type="button" aria-label="Zoom out">−</button>
+      </div>
+      <button class="atlas-world" id="atlas-world" type="button" hidden>
+        ← {ATLAS_WORLD}
+      </button>
+      <div class="atlas-tip" id="atlas-tip" aria-hidden="true" hidden></div>
+      <div class="atlas-panel" id="atlas-panel" hidden></div>
+    </div>
+
+    <div class="atlas-key" id="atlas-key" tabindex="-1">
+      <p class="atlas-key__item" data-atlas-for="place">
+        <span class="atlas-key__shade" aria-hidden="true"></span>{ATLAS_KEY_SHADE}
+      </p>
+      <p class="atlas-key__item" data-atlas-for="place">
+        <span class="atlas-key__pin" aria-hidden="true"></span>{ATLAS_KEY_PIN}
+      </p>
+      <p class="atlas-key__item" data-atlas-for="time">
+        <span class="atlas-key__pin atlas-key__pin--step" aria-hidden="true"></span>{ATLAS_KEY_STEP}
+      </p>
+      <p class="atlas-key__item"><a class="atlas-link" href="/places">{ATLAS_PLACES_LINK}</a></p>
+    </div>
+
+    <script is:inline type="application/json" id="atlas-data" set:html={browserData} />
+    <script>
+      import "../scripts/atlasExplorer";
+    </script>
   </section>
 </Layout>
