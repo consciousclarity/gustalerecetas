@@ -104,12 +104,18 @@ export async function readRecipeSentences(recipeId: string) {
  * rice is wrong, not careful. `hasPage` says whether the page may link,
  * and `shortDescription` / `categoryName` power the in-page preview popover
  * so cooks do not have to leave the recipe mid-cook.
+ *
+ * The NAME of an unpublished ingredient is part of the recipe. Its
+ * DESCRIPTION is not: it is a draft that the ingredient's own page still
+ * withholds, so it is sent only once the ingredient is published.
  */
 export async function readRecipeIngredients(recipeId: string) {
   const rows = (await db.execute(sql`
     SELECT ri.id, ri.quantity, ri.unit, ri.is_optional, ri.is_key,
            ri.preparation_note, ri.position,
-           i.slug, i.canonical_name, i.short_description,
+           i.slug, i.canonical_name,
+           CASE WHEN i.status = 'published' THEN i.short_description END
+             AS short_description,
            ic.name AS category_name,
            (i.status = 'published') AS has_page
       FROM public.recipe_ingredients ri
@@ -152,6 +158,9 @@ export async function readRecipeIngredients(recipeId: string) {
 /**
  * Sourced ingredient substitutions (`suitable` / `approximate` / `not_suitable`),
  * mapped to Gustale's three verdicts (holds / changes it / doesn't work).
+ *
+ * Only `published` rows. A substitution has a status of its own, `draft`
+ * by default, and publishing the recipe does not publish it.
  */
 export async function readRecipeSubstitutes(recipeId: string) {
   const rows = (await db.execute(sql`
@@ -168,7 +177,7 @@ export async function readRecipeSubstitutes(recipeId: string) {
       JOIN public.ingredients ti ON ti.id = ri.ingredient_id
       LEFT JOIN public.ingredients si ON si.id = ris.substitute_ingredient_id
      WHERE ri.recipe_id = ${recipeId}
-       AND ris.status <> 'rejected'
+       AND ris.status = 'published'
      ORDER BY ri.position ASC, ris.id ASC
   `)) as unknown as {
     id: string;

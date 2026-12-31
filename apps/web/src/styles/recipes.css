@@ -21,6 +21,16 @@
   }
 }
 
+/* A browser gives buttons and fields its own font. Here they are part of the
+   recipe's text: an ingredient's name is a button. */
+.rc-hub button,
+.rc-hub input,
+.rc-hub select,
+.rc-page button,
+.rc-page select {
+  font-family: inherit;
+}
+
 /* ── Header ──────────────────────────────────────────────────────────────── */
 
 .rc-crumbs {
@@ -492,23 +502,24 @@
 }
 
 .rc-timeline__bar {
-  display: flex;
-  gap: var(--space-1);
-  height: var(--space-2);
+  display: block;
+  width: 100%;
+  height: var(--space-3);
+  overflow: visible;
 }
 
 .rc-timeline__seg {
-  min-width: var(--space-2);
-  border-radius: var(--radius);
+  stroke-width: 1px;
 }
 
 .rc-timeline__seg--active {
-  background: var(--accent);
+  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 .rc-timeline__seg--waiting {
-  border: 1px solid var(--line-strong);
-  background: transparent;
+  fill: transparent;
+  stroke: var(--line-strong);
 }
 
 .rc-timeline__legend {
@@ -613,8 +624,16 @@
   white-space: nowrap;
 }
 
-@media (max-width: 899px) {
+/* One panel at a time on a phone, but only where the switch can work:
+   without JavaScript both the ingredients and the method stay on the page. */
+@media (max-width: 899px) and (scripting: enabled) {
   .rc-mobile-hidden {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .rc-cook-bar {
     display: none;
   }
 }
@@ -951,31 +970,31 @@
 
 /* ── Ingredient Preview Popover (non-destructive mid-cook lookup) ────────── */
 
-.rc-popover-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: var(--space-4);
-  background: var(--line-strong);
-}
-
-@media (min-width: 680px) {
-  .rc-popover-backdrop {
-    align-items: center;
-  }
-}
-
+/* A native <dialog>: the browser keeps the focus inside, closes it on
+   Escape and puts the page behind it out of reach. */
 .rc-popover {
-  width: 100%;
+  width: calc(100% - 2 * var(--space-4));
   max-width: 28rem;
-  padding: var(--space-5);
+  margin: auto auto var(--space-4);
+  padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
   background: var(--card);
   color: var(--ink);
+}
+
+.rc-popover::backdrop {
+  background: var(--line-strong);
+}
+
+.rc-popover__inner {
+  padding: var(--space-5);
+}
+
+@media (min-width: 680px) {
+  .rc-popover {
+    margin: auto;
+  }
 }
 
 .rc-popover__head {
@@ -1336,7 +1355,7 @@ body[data-cook-mode="true"] .rc-cook-bar {
   .rc-ing-footer,
   .rc-step__actions,
   .rc-step__timer-row,
-  .rc-popover-backdrop,
+  .rc-popover,
   .rc-backlink {
     display: none !important;
   }

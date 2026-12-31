@@ -19,6 +19,9 @@ export interface WaitTimerSpec {
 
 export type UnitSystem = "metric" | "us";
 
+/** The smallest amount shown in oz or fl oz. Less than this stays metric. */
+const SMALLEST_US_AMOUNT = 0.2;
+
 export interface HubRecipeItem {
   id: string;
   slug: string;
@@ -170,6 +173,9 @@ export function scaleQuantity(
  * Convert a scaled metric measure (`g`, `kg`, `ml`, `l`) to US customary
  * (`oz`/`lb` for weight, `fl oz`/`cups` for liquid) without ever inventing a
  * density conversion. Non-metric units and text quantities stay untouched.
+ *
+ * So does an amount too small for the US unit: 1 g of saffron would read
+ * "0 oz". Below 0.2 oz or 0.2 fl oz the metric amount is the honest one.
  */
 export function formatIngredientMeasure(
   quantity: string | null,
@@ -201,6 +207,7 @@ export function formatIngredientMeasure(
   if (u === "g" || u === "kg") {
     const grams = u === "kg" ? rawNum * 1000 : rawNum;
     const oz = grams / 28.3495;
+    if (oz < SMALLEST_US_AMOUNT) return `${scaled} ${unitTrim}`;
     if (oz >= 16) {
       const lb = Number((oz / 16).toFixed(2));
       return `${lb} lb`;
@@ -212,10 +219,11 @@ export function formatIngredientMeasure(
     const ml = u === "l" ? rawNum * 1000 : rawNum;
     if (ml >= 240) {
       const cups = formatScaledNumber(ml / 236.588);
-      return `${cups} cups`;
+      return `${cups} ${cups === "1" ? "cup" : "cups"}`;
     }
-    const flOz = Number((ml / 29.5735).toFixed(1));
-    return `${flOz} fl oz`;
+    const flOz = ml / 29.5735;
+    if (flOz < SMALLEST_US_AMOUNT) return `${scaled} ${unitTrim}`;
+    return `${Number(flOz.toFixed(1))} fl oz`;
   }
   return `${scaled} ${unitTrim}`.trim();
 }

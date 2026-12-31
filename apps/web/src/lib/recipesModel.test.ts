@@ -247,6 +247,40 @@ describe("Working Record v3 helpers — units, cues, shopping list, filters", ()
     );
   });
 
+  it("never shows a small amount as zero: it stays metric", () => {
+    for (const [quantity, unit, shown] of [
+      ["1", "g", "1 g"],
+      ["0.5", "g", "0.5 g"],
+      ["5", "g", "5 g"],
+      ["6", "g", "0.2 oz"],
+      ["1", "ml", "1 ml"],
+      ["5", "ml", "5 ml"],
+      ["15", "ml", "0.5 fl oz"],
+      ["240", "ml", "1 cup"],
+    ] as const) {
+      assert.equal(formatIngredientMeasure(quantity, unit, 4, 4, "us"), shown);
+    }
+    // Scaling down must not bring the zero back.
+    assert.equal(formatIngredientMeasure("8", "g", 4, 1, "us"), "2 g");
+    const list = formatShoppingList(
+      "Paella valenciana",
+      4,
+      [
+        {
+          id: "saffron",
+          quantity: "1",
+          unit: "g",
+          preparationNote: null,
+          ingredient: { name: "Saffron" },
+        },
+      ],
+      {},
+      4,
+      "us",
+    );
+    assert.match(list, /- 1 g Saffron/);
+  });
+
   it("highlights sensory cue phrases when present and falls back to quantities on Now", () => {
     const withCue = highlightStepText(
       "Reduce until a line drawn through the jam stays open.",

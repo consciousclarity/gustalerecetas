@@ -122,7 +122,8 @@ export default function RecipeCookIsland({
   const [previewIng, setPreviewIng] = useState<IngredientPreviewState | null>(
     null,
   );
-  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
+  const previewDialogRef = useRef<HTMLDialogElement | null>(null);
+  const previewOpenerRef = useRef<HTMLButtonElement | null>(null);
   const previewCacheRef = useRef<
     Record<
       string,
@@ -169,50 +170,55 @@ export default function RecipeCookIsland({
     }
   }, [slug, checkedIngs, doneSteps, activeIndex]);
 
-  // Cook mode: toggle body attribute + Screen Wake Lock when available.
+  // Cook mode: a body attribute, and the screen stays awake where the browser
+  // can do that. The browser drops the lock whenever the page is hidden, so
+  // it is asked for again each time the cook comes back to the recipe.
   useEffect(() => {
-    if (cookMode) {
-      document.body.setAttribute("data-cook-mode", "true");
-      const nav = navigator as Navigator & {
-        wakeLock?: {
-          request: (type: "screen") => Promise<WakeLockSentinelLike>;
-        };
+    if (!cookMode) return;
+    document.body.setAttribute("data-cook-mode", "true");
+    const nav = navigator as Navigator & {
+      wakeLock?: {
+        request: (type: "screen") => Promise<WakeLockSentinelLike>;
       };
-      if (nav.wakeLock) {
-        nav.wakeLock
-          .request("screen")
-          .then((sentinel) => {
-            wakeLockRef.current = sentinel;
-          })
-          .catch(() => {
-            wakeLockRef.current = null;
-          });
-      }
-    } else {
-      document.body.removeAttribute("data-cook-mode");
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => {});
-        wakeLockRef.current = null;
-      }
-    }
+    };
+    let ended = false;
+    let lock: WakeLockSentinelLike | null = null;
+
+    const keepAwake = () => {
+      if (!nav.wakeLock || document.visibilityState !== "visible") return;
+      nav.wakeLock
+        .request("screen")
+        .then((sentinel) => {
+          // Cook mode may have ended while the browser was answering.
+          if (ended) sentinel.release().catch(() => {});
+          else lock = sentinel;
+        })
+        .catch(() => {});
+    };
+
+    keepAwake();
+    document.addEventListener("visibilitychange", keepAwake);
     return () => {
+      ended = true;
+      document.removeEventListener("visibilitychange", keepAwake);
       document.body.removeAttribute("data-cook-mode");
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => {});
-        wakeLockRef.current = null;
-      }
+      lock?.release().catch(() => {});
     };
   }, [cookMode]);
 
-  // Close ingredient preview popover on Escape.
+  // The preview is a native <dialog>: showModal() moves the focus into it,
+  // keeps it there and closes on Escape.
+  const previewOpen = previewIng !== null;
   useEffect(() => {
-    if (!previewIng) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPreviewIng(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [previewIng]);
+    const dialog = previewDialogRef.current;
+    if (previewOpen && dialog && !dialog.open) dialog.showModal();
+  }, [previewOpen]);
+
+  function closePreview() {
+    setPreviewIng(null);
+    // Back to the ingredient the cook was reading.
+    previewOpenerRef.current?.focus();
+  }
 
   // Map D4 layout steps by 1-based position so each method step inherits
   // key_moment, cue, dispute, and fallback timer duration cleanly.
@@ -319,7 +325,11 @@ export default function RecipeCookIsland({
     return () => window.clearInterval(id);
   }, [timers]);
 
-  function openIngredientPreview(ing: RecipeIngredient) {
+  function openIngredientPreview(
+    ing: RecipeIngredient,
+    opener: HTMLButtonElement,
+  ) {
+    previewOpenerRef.current = opener;
     const ingSlug = ing.ingredient.slug;
     const cached = previewCacheRef.current[ingSlug];
     const initialDesc =
@@ -380,11 +390,14 @@ export default function RecipeCookIsland({
       baseServings,
       unitSystem,
     );
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    // "Copied" only when it was.
+    navigator.clipboard
+      ?.writeText(text)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      })
+      .catch(() => {});
   }
 
   function toggleDone(index: number) {
@@ -430,18 +443,17 @@ export default function RecipeCookIsland({
   const doneCount = steps.filter((_, idx) => doneSteps[idx]).length;
 
   return (
-    <div className="rc-cook-shell">
+    <div>
       <div className="rc-cook-bar">
         {ingredients.length > 0 && steps.length > 0 && (
           <div
             className="rc-mobile-switch"
-            role="tablist"
-            aria-label="Recipe panels"
+            role="group"
+            aria-label="Show ingredients or method"
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={mobilePanel === "ingredients"}
+              aria-pressed={mobilePanel === "ingredients"}
               className={
                 mobilePanel === "ingredients"
                   ? "rc-switch__btn rc-switch__btn--active"
@@ -453,8 +465,7 @@ export default function RecipeCookIsland({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={mobilePanel === "method"}
+              aria-pressed={mobilePanel === "method"}
               className={
                 mobilePanel === "method"
                   ? "rc-switch__btn rc-switch__btn--active"
@@ -624,7 +635,9 @@ export default function RecipeCookIsland({
                           type="button"
                           className="rc-ing-trigger"
                           aria-haspopup="dialog"
-                          onClick={() => openIngredientPreview(ing)}
+                          onClick={(e) =>
+                            openIngredientPreview(ing, e.currentTarget)
+                          }
                         >
                           {ing.ingredient.name}
                         </button>
@@ -855,18 +868,17 @@ export default function RecipeCookIsland({
       </div>
 
       {previewIng && (
-        <div
-          className="rc-popover-backdrop"
-          role="presentation"
-          onClick={() => setPreviewIng(null)}
+        <dialog
+          ref={previewDialogRef}
+          className="rc-popover"
+          aria-labelledby="rc-popover-title"
+          onClose={closePreview}
+          onClick={(e) => {
+            // The dialog's own box is the backdrop; its content is inside.
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
         >
-          <div
-            className="rc-popover"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="rc-popover-title"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="rc-popover__inner">
             <div className="rc-popover__head">
               <div>
                 {previewIng.categoryName && (
@@ -880,7 +892,7 @@ export default function RecipeCookIsland({
                 type="button"
                 className="rc-stepper__btn"
                 aria-label="Close ingredient preview"
-                onClick={() => setPreviewIng(null)}
+                onClick={() => previewDialogRef.current?.close()}
               >
                 ×
               </button>
@@ -906,7 +918,7 @@ export default function RecipeCookIsland({
               </div>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
