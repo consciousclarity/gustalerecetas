@@ -220,6 +220,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: var(--target-min);
   padding: 0 var(--space-3);
   border: 1px solid var(--line);
@@ -228,6 +230,12 @@
   color: var(--ink);
   font-size: var(--fs-small);
   cursor: pointer;
+}
+
+.rc-check-label input {
+  width: auto;
+  flex-shrink: 0;
+  margin: 0;
 }
 
 .rc-filter-count {
@@ -537,7 +545,7 @@
 
 .rc-cook-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -547,7 +555,7 @@
 @media (max-width: 899px) {
   .rc-cook-bar {
     position: sticky;
-    top: 0;
+    top: var(--nav-h, 4.375rem);
     z-index: 15;
     padding-block: var(--space-2);
     background: var(--bg);
@@ -560,6 +568,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
   flex: 1 1 auto;
+  min-width: 0;
   padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -581,6 +590,9 @@
   color: var(--sub);
   font-size: var(--fs-meta);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -592,8 +604,13 @@
 .rc-cook-bar__actions {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: var(--space-2);
   margin-inline-start: auto;
+}
+
+.rc-cook-bar__actions .rc-step__btn {
+  white-space: nowrap;
 }
 
 @media (max-width: 899px) {
@@ -677,7 +694,9 @@
 @media (min-width: 900px) {
   .rc-ingredients {
     position: sticky;
-    top: var(--space-5);
+    top: calc(var(--nav-h, 4.375rem) + var(--space-4));
+    max-height: calc(100dvh - var(--nav-h, 4.375rem) - var(--space-6));
+    overflow-y: auto;
   }
 }
 
@@ -1295,6 +1314,17 @@ body[data-cook-mode="true"] .rc-hero-photo {
 
 body[data-cook-mode="true"] .rc-step__text {
   font-size: var(--fs-lede);
+}
+
+body[data-cook-mode="true"] .rc-cook-bar {
+  top: 0;
+}
+
+@media (min-width: 900px) {
+  body[data-cook-mode="true"] .rc-ingredients {
+    top: var(--space-4);
+    max-height: calc(100dvh - var(--space-6));
+  }
 }
 
 /* ── Print stylesheet (clean 1-2 page recipe sheet) ──────────────────────── */
