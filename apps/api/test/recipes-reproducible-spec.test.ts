@@ -39,6 +39,7 @@ describe("readReproducibleSpec", () => {
       equipment: [
         {
           key: "kuali-basi",
+          label: null,
           size: "32 cm",
           material: "cast_iron",
           shape: "wide shallow",
@@ -55,6 +56,14 @@ describe("readReproducibleSpec", () => {
         },
       ],
     });
+  });
+
+  it("takes the reader's name for equipment from the English labels", () => {
+    const spec = readReproducibleSpec({
+      equipment: [{ key: "eq-pan", size: "42–55 cm" }],
+      labels: { en: { equipment: { "eq-pan": "paella pan" } } },
+    });
+    expect(spec.equipment[0]?.label).toBe("paella pan");
   });
 
   it("degrades cleanly to nulls and empty arrays when recipe_layout is missing or malformed", () => {

@@ -19,6 +19,7 @@ import { registerA2UIRoutes } from "./routes/a2ui.js";
 import { registerA2UIDraftRoutes } from "./routes/a2ui-draft.js";
 import { registerAdminDishRoutes } from "./routes/admin-dishes.js";
 import { registerAdminIllustrationRoutes } from "./routes/admin-illustrations.js";
+import { registerAdminRecipeRoutes } from "./routes/admin-recipes.js";
 import { registerAtlasRoutes } from "./routes/atlas.js";
 import { registerAtlasConnectionsRoute } from "./routes/atlas-connections.js";
 import { registerAtlasCountRoutes } from "./routes/atlas-counts.js";
@@ -164,6 +165,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   // cannot generate, approve, reject, roll back or annotate an
   // illustration. None of it is on a reader's path.
   await app.register(registerAdminIllustrationRoutes);
+  registerAdminRecipeRoutes(app);
   registerTaxonomyRoutes(app);
   registerLineageRoutes(app);
   await app.register(registerIngredientRoutes);

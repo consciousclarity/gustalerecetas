@@ -55,8 +55,13 @@ import { sql } from "drizzle-orm";
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 import { httpError } from "../errors.js";
-import { readKitchenTested } from "../lib/recipes/kitchenTested.js";
-import { readReproducibleSpec } from "../lib/recipes/reproducibleSpec.js";
+import {
+  readRecipeIngredients,
+  readRecipeKitchenTested,
+  readRecipeReproducibleSpec,
+  readRecipeSentences,
+  readRecipeSources,
+} from "../lib/recipes/detail.js";
 
 // ── The query schemas ────────────────────────────────────────────────────
 
@@ -471,97 +476,28 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
     // sources, so a recipe is published before anyone has cooked it, and
     // the page says so: "not yet cooked by Gustale, needs review".
     //
-    // It lives in `recipes.recipe_layout` (0065), which the published
-    // view predates, so it is read from the table, for a recipe the
-    // view has just shown to be published. A missing layout, a missing
-    // status or anything unexpected reads as NOT cooked: the label may
-    // only ever err towards "needs review".
-    const layoutRows = (await db.execute(sql`
-      SELECT recipe_layout
-        FROM public.recipes
-       WHERE id = ${recipe.id}
-       LIMIT 1
-    `)) as unknown as { recipe_layout: unknown }[];
-    const recipeLayout = layoutRows[0]?.recipe_layout ?? null;
-    const kitchenTested = readKitchenTested(
-      recipeLayout && typeof recipeLayout === "object"
-        ? (recipeLayout as Record<string, unknown>).kitchen_tested
-        : null,
-    );
-    const reproducibleSpec = readReproducibleSpec(recipeLayout);
-
-    // The SENTENCES, in order. The original-language sentence is the
-    // one with `is_original = true`; a translation points at its
-    // source (ADR-007-A1 §4.3).
-    const sentences = (await db.execute(sql`
-      SELECT id, field, locale, position, text, source_sentence_id, is_original
-        FROM public.recipe_sentences
-       WHERE recipe_id = ${recipe.id}
-       ORDER BY position ASC
-    `)) as unknown as {
-      id: string;
-      field: string;
-      locale: string;
-      position: number;
-      text: string;
-      source_sentence_id: string | null;
-      is_original: boolean;
-    }[];
-
-    // The INGREDIENTS, in order, with the shared Atlas ingredient's
-    // name and slug. Only PUBLISHED ingredients are named — an
-    // unpublished ingredient is an Atlas row that is not on the site,
-    // and linking to it would 404.
-    const ingredientRows = (await db.execute(sql`
-      SELECT
-        ri.id,
-        ri.quantity,
-        ri.unit,
-        ri.is_optional,
-        ri.preparation_note,
-        ri.position,
-        i.slug,
-        i.canonical_name
-      FROM public.recipe_ingredients ri
-      JOIN public.ingredients i ON i.id = ri.ingredient_id
-      WHERE ri.recipe_id = ${recipe.id}
-        AND i.status = 'published'
-      ORDER BY ri.position ASC
-    `)) as unknown as {
-      id: string;
-      quantity: string | null;
-      unit: string | null;
-      is_optional: boolean;
-      preparation_note: string | null;
-      position: number;
-      slug: string;
-      canonical_name: string;
-    }[];
+    // A missing layout, a missing status or anything unexpected reads as
+    // NOT cooked: the label may only ever err towards "needs review".
+    //
+    // The sentences, the ingredients and the sources come from
+    // lib/recipes/detail.ts, which the admin preview reads too.
+    const [kitchenTested, reproducibleSpec, sentences, ingredients, sources] =
+      await Promise.all([
+        readRecipeKitchenTested(recipe.id),
+        readRecipeReproducibleSpec(recipe.id),
+        readRecipeSentences(recipe.id),
+        readRecipeIngredients(recipe.id),
+        readRecipeSources(recipe.id),
+      ]);
 
     return {
       recipe: {
         ...shapeRecipe(recipe),
-        // The sentences, grouped by field so the page can render the
-        // steps, the notes and the intro.
-        sentences: sentences.map((s) => ({
-          id: s.id,
-          field: s.field as "step" | "note" | "intro",
-          locale: s.locale,
-          position: s.position,
-          text: s.text,
-          // Whether this row is the original, or a translation of it.
-          isOriginal: s.is_original,
-        })),
-        ingredients: ingredientRows.map((i) => ({
-          id: i.id,
-          ingredient: { slug: i.slug, name: i.canonical_name },
-          quantity: i.quantity,
-          unit: i.unit,
-          isOptional: i.is_optional,
-          preparationNote: i.preparation_note,
-          position: i.position,
-        })),
+        sentences,
+        ingredients,
       },
+      // The sources behind the recipe's lines, so a reader can check them.
+      sources,
       // Cooked by a person, or not yet (style v3, D7). Never null: the
       // default is "not_cooked".
       kitchenTested,

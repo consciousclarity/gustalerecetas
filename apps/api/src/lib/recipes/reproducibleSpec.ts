@@ -7,6 +7,8 @@
 
 export interface RecipeEquipmentSpec {
   key: string;
+  /** The reader's name for it, from `labels.en`. The key is internal. */
+  label: string | null;
   size: string | null;
   material: string | null;
   shape: string | null;
@@ -46,6 +48,12 @@ function asNonEmptyString(value: unknown): string | null {
     : null;
 }
 
+function asObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
 export function readReproducibleSpec(
   recipeLayout: unknown,
 ): RecipeReproducibleSpec {
@@ -68,6 +76,9 @@ export function readReproducibleSpec(
   const piecesApprox = layout.pieces_approx === true;
   const yieldWeightG = asPositiveNumber(layout.yield_weight_g);
 
+  const equipmentLabels = asObject(
+    asObject(asObject(layout.labels).en).equipment,
+  );
   const equipment: RecipeEquipmentSpec[] = [];
   if (Array.isArray(layout.equipment)) {
     for (const item of layout.equipment) {
@@ -77,6 +88,7 @@ export function readReproducibleSpec(
       if (!key) continue;
       equipment.push({
         key,
+        label: asNonEmptyString(equipmentLabels[key]),
         size: asNonEmptyString(e.size),
         material: asNonEmptyString(e.material),
         shape: asNonEmptyString(e.shape),

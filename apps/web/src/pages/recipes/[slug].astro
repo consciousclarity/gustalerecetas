@@ -45,6 +45,7 @@ import {
   getRecipe,
   type RecipeKitchenTested,
   type RecipeReproducibleSpec,
+  type RecipeSource,
 } from "../../lib/recipes";
 
 export async function getStaticPaths() {
@@ -106,6 +107,7 @@ let recipe = null;
 let confidence = null;
 let kitchenTested: RecipeKitchenTested | undefined;
 let reproducibleSpec: RecipeReproducibleSpec | undefined;
+let sources: RecipeSource[] = [];
 let notFound = false;
 
 try {
@@ -114,6 +116,7 @@ try {
   confidence = res.confidence;
   kitchenTested = res.kitchenTested;
   reproducibleSpec = res.reproducibleSpec;
+  sources = res.sources ?? [];
 } catch (err) {
   // A 404 means "no published recipe with this slug" — the same answer
   // as "no recipe with this slug", so the page does not leak the
@@ -169,6 +172,7 @@ const seoDescription = recipe
         confidence={confidence}
         kitchenTested={kitchenTested}
         reproducibleSpec={reproducibleSpec}
+        sources={sources}
       />
     </Layout>
   ) : (

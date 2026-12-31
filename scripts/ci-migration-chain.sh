@@ -671,6 +671,8 @@ MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
 MIGRATION_0084=db/migrations/0084_food_science_ontology_and_mechanism.sql
 MIGRATION_0085=db/migrations/0085_ingredient_pages.sql
+MIGRATION_0086=db/migrations/0086_recipe_owner_publish.sql
+MIGRATION_GUS292=db/migrations/gus-292-paella-valenciana-recipe-draft.sql
 MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
 MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
@@ -2276,6 +2278,24 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0083" >/tmp/m0083.log 2>&1 \
 [ $fail -eq 0 ] || exit 1
 bash scripts/check-ci-markers.sh "the search demand table" "0083_SEARCH_DEMAND_PROOFS" /tmp/m0083.log \
   || { echo "FAILED: the 0083 marker check"; fail=1; }
+
+# 0086 -- the owner's publish step for recipes, and its test.
+echo "--- 0086 the owner's publish step for recipes"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0086" >/tmp/m0086.log 2>&1 \
+  || { echo "FAILED: 0086_recipe_owner_publish"; grep -E 'ERROR|NOTICE' /tmp/m0086.log | tail -12; fail=1; }
+bash scripts/check-ci-markers.sh "the owner's publish step" "RECIPE_OWNER_PUBLISH_0086_PROOFS" /tmp/m0086.log \
+  || { echo "FAILED: the 0086 marker check"; fail=1; }
+run_pg -v ON_ERROR_STOP=1 -f - < scripts/test_recipe_owner_publish.sql >/tmp/owner_publish.log 2>&1 \
+  || { echo "FAILED: test_recipe_owner_publish"; grep -E 'ERROR|NOTICE' /tmp/owner_publish.log | tail -12; fail=1; }
+bash scripts/check-ci-markers.sh "the owner's publish tests" "RECIPE_OWNER_PUBLISH_TESTS" /tmp/owner_publish.log \
+  || { echo "FAILED: the owner's publish tests"; fail=1; }
+
+# gus-292 -- the recipe for paella valenciana, a draft. Guarded on the LIVE row.
+echo "--- gus-292 the recipe for paella valenciana, a draft"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS292" >/tmp/mgus292.log 2>&1 \
+  || { echo "FAILED: gus-292"; grep -E 'ERROR|NOTICE' /tmp/mgus292.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS292_PAELLA_RECIPE_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus292.log \
+  || { echo "FAILED: gus-292 reported nothing -- it did not run"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0084 -- the ingredient ontology and the process mechanism.

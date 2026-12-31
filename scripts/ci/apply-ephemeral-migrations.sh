@@ -638,6 +638,20 @@ apply_sql_marker "Apply the names from page titles (gus-273)" "db/migrations/gus
 apply_sql_marker "Apply the search demand table (0083)" "db/migrations/0083_search_demand.sql" "m0083.log" "the search demand table" "0083_SEARCH_DEMAND_PROOFS" 1
 apply_sql_marker "Apply the food science columns (0084)" "db/migrations/0084_food_science_ontology_and_mechanism.sql" "m0084.log" "the food science columns" "0084_FOOD_SCIENCE_PROOFS" 1
 apply_sql_marker "Apply the ingredient pages table (0085)" "db/migrations/0085_ingredient_pages.sql" "m0085.log" "the ingredient pages table" "0085_INGREDIENT_PAGES_PROOFS" 1
+apply_sql_marker "Apply the owner's publish step for recipes (0086)" "db/migrations/0086_recipe_owner_publish.sql" "m0086.log" "the owner's publish step" "RECIPE_OWNER_PUBLISH_0086_PROOFS" 1
+apply_sql_marker "Test the owner's publish step" "scripts/test_recipe_owner_publish.sql" "owner_publish.log" "the owner's publish tests" "RECIPE_OWNER_PUBLISH_TESTS" 1
+# gus-292 is guarded on the LIVE paella row. Here it must skip cleanly or
+# prove itself. It needs 0086.
+require_file "db/migrations/gus-292-paella-valenciana-recipe-draft.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-292-paella-valenciana-recipe-draft.sql (the recipe for paella valenciana, a draft)"
+else
+  run_psql -f db/migrations/gus-292-paella-valenciana-recipe-draft.sql 2>&1 | tee "$LOG_DIR/mgus292.log"
+  if ! grep -qE 'skipped cleanly|GUS292_PAELLA_RECIPE_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus292.log"; then
+    echo "::error::the gus-292 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
 
 apply_sql_marker "Apply the families from the own text (gus-275)" "db/migrations/gus-275-families-from-own-text.sql" "mgus275.log" "the families from the own text" "GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS" 1
 apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1

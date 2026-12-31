@@ -124,8 +124,17 @@ export interface RecipeHubResponse {
 /** One sentence of a recipe, in one locale. */
 export interface RecipeSentence {
   id: string;
-  /** Which part of the recipe the sentence belongs to. */
-  field: "step" | "note" | "intro";
+  /** Which part of the recipe the sentence belongs to (0052 and 0065). */
+  field:
+    | "intro"
+    | "precondition"
+    | "step"
+    | "key_moment"
+    | "failure"
+    | "variation"
+    | "note"
+    | "keeping"
+    | "evidence";
   locale: string;
   position: number;
   text: string;
@@ -144,6 +153,8 @@ export interface RecipeIngredient {
   ingredient: {
     slug: string;
     name: string;
+    /** Whether the ingredient has a page of its own to link to. */
+    hasPage?: boolean;
   };
   quantity: string | null;
   unit: string | null;
@@ -184,6 +195,8 @@ export interface RecipeKitchenTested {
 
 export interface RecipeEquipmentSpec {
   key: string;
+  /** The reader's name for it. The key is internal. */
+  label: string | null;
   size: string | null;
   material: string | null;
   shape: string | null;
@@ -207,12 +220,25 @@ export interface RecipeReproducibleSpec {
   stepSpecs: RecipeStepSpec[];
 }
 
+/** A source behind the recipe's lines, so a reader can check them. */
+export interface RecipeSource {
+  id: string;
+  title: string;
+  publisher: string | null;
+  year: number | null;
+  url: string | null;
+  language: string;
+  /** How many lines of the recipe rest on it. */
+  lines: number;
+}
+
 /** ONE recipe, with its sentences, its ingredients and its confidence. */
 export interface RecipeDetailResponse {
   recipe: RecipeSummary & {
     sentences: RecipeSentence[];
     ingredients: RecipeIngredient[];
   };
+  sources?: RecipeSource[];
   /** `null` when it has never been computed — NOT "low". */
   confidence: RecipeConfidence | null;
   /** Never null: the API's default is "not_cooked". */
