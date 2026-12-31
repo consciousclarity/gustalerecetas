@@ -1,0 +1,190 @@
+slug: tomato
+name: Tomato
+category: produce
+scientificName: Solanum lycopersicum
+checkedOn: '2026-12-31'
+short: A soft red berry full of flat seeds, sweet and a little sour.
+about:
+- Choose firm tomatoes with shiny skin, without bruises or splits.
+- In Mexico the red one is called jitomate. There, plain tomate can mean the small green tomatillo in its papery husk.
+- Europe took its time. At one time or another the tomato was called a poison, an aphrodisiac and a miracle cure before it became a salad. In 1891 the Italian cookbook writer Artusi compared it with a busybody priest nicknamed Don Pomodoro, because it has a hand in everything.
+names:
+- name: jitomate
+  lang: es
+- name: tomate
+  lang: es
+- name: pomodoro
+  lang: it
+- name: tomate
+  lang: fr
+- name: domates
+  lang: tr
+- name: ντομάτα
+  lang: el
+- name: 番茄
+  lang: zh
+- name: 西紅柿
+  lang: zh
+- name: tomat
+  lang: id
+forms:
+- name: Cherry tomatoes
+  text: Small and even, about the size of a marble.
+- name: Plum tomatoes
+  text: Longer and less juicy. Good for sauces and for drying.
+- name: Green tomatoes
+  text: Picked unripe, for salads.
+- name: Peeled, in tins
+  text: Italians call them pelati.
+- name: Paste
+  text: Cooked down until it is thick.
+kitchens:
+- name: Mexico
+  text: Roasted, peeled and ground with chillies for mole.
+- name: Italy
+  text: As plain sugo, cooked and strained, or as a sauce with herbs. And on the pizza Margherita.
+- name: Spain
+  text: One medium tomato goes into a paella valenciana for four.
+- name: Turkey
+  text: Fresh and as paste, with minced meat and eggplant in musakka.
+- name: China
+  text: Stir-fried with shrimp. In 1935 Lao She wrote about the many names it has there.
+notTheSameAs:
+- name: tomatillo
+  text: Green when ripe, and wrapped in a husk as thin as paper.
+- name: tree tomato
+  text: Another plant of the family. In Italian it is called pomodoro arboreo.
+safety: null
+journey:
+  lede: Small in South America, large in Mexico, and for a long time not trusted in Europe.
+  gap: I don't know yet on which ships it came to China and Southeast Asia.
+  steps:
+  - research: 1
+    kind: home
+    date: Before written records
+    place: South America
+    text: Small wild tomatoes became cherry-sized ones here, halfway to a garden plant.
+    certainty: documented
+    source: tm-01
+    points:
+    - South America
+    roads: []
+    shade: []
+  - research: 2
+    kind: carried
+    date: Before Columbus
+    place: Mexico
+    text: The cherry-sized ones spread north. In Mexico, growers made the large tomato out of them.
+    certainty: documented
+    source: tm-01
+    points:
+    - Mexico
+    roads:
+    - - South America
+      - Mexico
+    shade: []
+  - research: 3
+    kind: carried
+    date: By 1544
+    place: Italy
+    text: The botanist Mattioli describes flat, round and ribbed ones. They had come from America.
+    certainty: documented
+    source: tm-15
+    points:
+    - Italy
+    roads:
+    - - America
+      - Italy
+    shade: []
+  - research: 4
+    kind: recorded
+    date: 18th century
+    place: Southern Europe
+    text: Here it was welcome sooner than elsewhere. People grew a lot of it and ate it.
+    certainty: documented
+    source: tm-15
+    points:
+    - Southern Europe
+    roads: []
+    shade: []
+  - research: 5
+    kind: recorded
+    date: Mid-19th century
+    place: Britain and North America
+    text: Only now did it become a regular part of the meals here.
+    certainty: documented
+    source: tm-15
+    points:
+    - place: United Kingdom
+      label: Britain
+    - place: North America
+      label: North America
+    roads: []
+    shade: []
+sources:
+- key: tm-01
+  title: Genomic Evidence for Complex Domestication History of the Cultivated Tomato in Latin America
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7086179/
+- key: tm-02
+  title: The tomato genome sequence provides insights into fleshy fruit evolution
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3378239/
+- key: tm-03
+  title: 'Diccionario de la lengua española (DLE): tomate'
+  url: https://dle.rae.es/tomate
+- key: tm-04
+  title: 'Vocabolario Treccani: pomodòro'
+  url: https://www.treccani.it/vocabolario/pomodoro/
+- key: tm-05
+  title: Lo scalco alla moderna, Parte II, p. 55
+  url: https://archive.org/details/bub_gb_VHxPSH5JFxAC/page/n68
+- key: tm-06
+  title: 'La scienza in cucina e l''arte di mangiar bene: N. 125 Salsa di pomodoro & N. 6 Sugo di pomodoro'
+  url: https://www.pellegrinoartusi.it/125-salsa-di-pomodoro/
+- key: tm-07
+  title: 'Diccionario de la lengua española (DLE): jitomate'
+  url: https://dle.rae.es/jitomate
+- key: tm-08
+  title: 'Diccionario de americanismos (DAMER): jitomate'
+  url: https://www.asale.org/damer/jitomate
+- key: tm-09
+  title: 'Trésor de la langue française informatisé (CNRTL): tomate'
+  url: https://www.cnrtl.fr/definition/tomate
+- key: tm-10
+  title: 'TDK Güncel Türkçe Sözlük: domates'
+  url: https://sozluk.gov.tr/gts?ara=domates
+- key: tm-11
+  title: 'Λεξικό της κοινής νεοελληνικής: ντομάτα'
+  url: https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CE%BD%CF%84%CE%BF%CE%BC%CE%AC%CF%84%CE%B1
+- key: tm-12
+  title: Nuevo arte de cocina
+  url: https://es.wikisource.org/wiki/Nuevo_arte_de_cocina
+- key: tm-13
+  title: 西紅柿 (Qingdao Minbao, 14 July 1935)
+  url: https://zh.wikisource.org/wiki/%E8%A5%BF%E7%B4%85%E6%9F%BF
+- key: tm-14
+  title: 'KBBI VI Daring: tomat'
+  url: https://kbbi.kemendikdasmen.go.id/entri/tomat
+- key: tm-15
+  title: 'European traditional tomatoes galore: a result of farmers'' selection of a few diversity-rich introductions'
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9162183/
+- key: tm-16
+  title: 'FoodLink: Tomato'
+  url: https://extension.purdue.edu/foodlink/food.php?food=tomato
+- key: mp-1831
+  title: Novísimo arte de cocina (México, 1831)
+  url: https://archive.org/details/14011110R.nlm.nih.gov
+- key: mp-1890
+  title: La cocinera poblana y el libro de las familias, vol. II (México, 1890)
+  url: https://archive.org/details/lacocinerapobla00unkngoog
+- key: pz-25
+  title: The Nutraceutical Properties of Pizza Napoletana Marinara TSG
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8004925/
+- key: pv-vv
+  title: Paella Valenciana recipe
+  url: https://www.visitvalencia.com/en/what-to-do-valencia/gastronomy/what-to-eat/paella-valenciana-recipe
+- key: bb-05
+  title: La bouillabaisse
+  url: https://www.marseille-tourisme.com/decouvrez-marseille/gastronomie/specialitees-culinaires-marseillaises/la-bouillabaisse
+- key: ms-14
+  title: Farklı Yöntemlerle Kızartılan Patlıcanların Yağ Çekme Oranları ve Bu Patlıcanlarla Yapılan Patlıcan Musakkanın Tüketiciler Tarafından Beğenilme Durumu
+  url: https://doi.org/10.21325/jotags.2020.728

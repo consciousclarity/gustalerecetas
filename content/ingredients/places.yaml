@@ -5,18 +5,23 @@
 
 # Regions
 Al-Andalus: { at: [-4.8, 37.6] }
+America: { at: [-96, 18] }
 Andes: { at: [-70.5, -14.5] }
 Arabia: { at: [47, 23] }
 Canary Islands: { at: [-15.6, 28.3] }
+Cappadocia: { at: [34.8, 38.6] }
 Caribbean: { at: [-72, 18.8] }
 Castile: { at: [-4, 41] }
 Central America: { at: [-87, 14] }
 Central Asia: { at: [70, 41] }
 Central China: { at: [112, 33] }
 East Africa: { at: [40, 6] }
+Eastern Europe: { at: [28, 50] }
 Eastern Mediterranean: { at: [35.5, 34] }
 Eastern North America: { at: [-86, 37] }
+Europe: { at: [10, 51] }
 Fertile Crescent: { at: [40, 36.8] }
+Gaul: { at: [0.5, 47.2] }
 Indian subcontinent: { at: [78, 22] }
 Indus Valley: { at: [68.5, 28] }
 Levant: { at: [35.5, 33] }
@@ -25,15 +30,19 @@ Mesoamerica: { at: [-96, 18] }
 Mesopotamia: { at: [44, 33] }
 Mountains of Central Asia: { at: [75, 41.5] }
 North Africa: { at: [5, 34] }
+North America: { at: [-95, 40] }
 Northern China: { at: [114, 37] }
 Northern Peru: { at: [-78.5, -7] }
+Persia: { at: [53, 33] }
 South America: { at: [-77, -6] }
 South Asia: { at: [78, 22] }
 Southern Europe: { at: [21.5, 39.5] }
 Southern Italy: { at: [16, 40] }
 Southern Mexico: { at: [-96.5, 17] }
 Southern Spain: { at: [-5, 37.3] }
+Southwest Sweden: { at: [12.6, 57.2] }
 Upper Rhine: { at: [7.8, 48.5] }
+Western Mediterranean: { at: [4, 40] }
 Western Regions: { at: [82, 41.5] }
 
 # Towns and other points
@@ -42,6 +51,7 @@ Ban Non Wat: { at: [102.3, 15.3] }
 Buenos Aires: { at: [-58.4, -34.6] }
 Burgos: { at: [-3.7, 42.3] }
 Cairo: { at: [31.2, 30] }
+Duzdagi: { at: [45.3, 39.2] }
 Galicia: { at: [-8, 42.8] }
 Hallstatt: { at: [13.6, 47.6] }
 Hispaniola: { at: [-71, 19] }

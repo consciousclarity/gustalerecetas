@@ -1,0 +1,192 @@
+slug: potato
+name: Potato
+category: potatoes-and-similar
+scientificName: Solanum tuberosum
+checkedOn: '2026-12-31'
+short: A starchy tuber from the high Andes.
+about:
+- What counts in the kitchen is the starch. Floury potatoes fall apart when boiled and make light mash and good fries. Waxy ones are moist and keep their shape, so they go into salads and stews.
+- The Incas freeze-dried potatoes into chuño and filled the state storehouses with it. It keeps for up to ten years.
+- The Spanish chronicler Pedro de Cieza de León compared, in the 16th century, a cooked papa to a boiled chestnut.
+names:
+- name: papa
+  lang: es
+- name: patata
+  lang: es
+- name: pomme de terre
+  lang: fr
+- name: Kartoffel
+  lang: de
+- name: картофель
+  lang: ru
+- name: آلو
+  lang: ur
+- name: आलू
+  lang: hi
+- name: πατάτα
+  lang: el
+- name: kentang
+  lang: id
+forms:
+- name: Floury potatoes
+  text: Coarse, corky skin and dry flesh. For baking, frying and mash.
+- name: All-purpose potatoes
+  text: A little moister. For steaming, roasting and gratins.
+- name: Waxy and new potatoes
+  text: Smooth and moist. They hold together in salads and stews.
+- name: Chuño
+  text: Freeze-dried in the Andes, and stored for years.
+kitchens:
+- name: Peru and Bolivia
+  text: Dried as chuño, one of the main foods in the Inca storehouses.
+- name: Spain
+  text: In thin slices, fried slowly in olive oil and set with egg for tortilla.
+- name: Bengal
+  text: Mostly in a curry with fish, meat or eggs.
+- name: France
+  text: Waxy kinds are preferred there for a thick mash.
+- name: Greece
+  text: Fried slices make the bottom layer of moussaka.
+- name: Russia
+  text: In soup, in porridge and in pies.
+notTheSameAs:
+- name: sweet potato
+  text: A different plant family. Early writers used one name for both.
+safety: Green, sprouting or damaged potatoes can make you ill. Keep them cool, dark and dry. Cut out green parts and eyes generously, and do not eat potatoes that taste bitter.
+journey:
+  lede: From a lake high in the Andes to a botanist in Vienna, partly as a present for the Pope.
+  gap: I have no source yet for the way to China. And the one for India is not sure itself.
+  steps:
+  - research: 1
+    kind: home
+    date: About 8,000 years ago
+    place: Lake Titicaca
+    text: Hunters and gatherers began to grow wild potatoes near the lake, 3,800 metres up, where Peru meets Bolivia.
+    certainty: documented
+    source: pt-02
+    points:
+    - Lake Titicaca
+    roads: []
+    shade: []
+  - research: 2
+    kind: carried
+    date: '1565'
+    place: Canary Islands
+    text: The Spanish took potatoes back from Peru. The first sign of them growing in Europe comes from these islands.
+    certainty: documented
+    source: pt-02
+    points:
+    - Canary Islands
+    roads:
+    - - Peru
+      - Canary Islands
+    shade: []
+  - research: 3
+    kind: recorded
+    date: '1573'
+    place: Spain
+    text: By now they were grown on the Spanish mainland too.
+    certainty: documented
+    source: pt-02
+    points:
+    - Spain
+    roads: []
+    shade: []
+  - research: 4
+    kind: carried
+    date: Soon after 1573
+    place: Rome, Mons, Vienna
+    text: 'A travelling gift: from the Spanish court to the Pope in Rome, on to his ambassador in Mons, and from there to a botanist in Vienna.'
+    certainty: documented
+    source: pt-02
+    points:
+    - place: Vienna
+      label: Vienna
+    roads:
+    - - Spain
+      - Rome
+    - - Rome
+      - Mons
+    - - Mons
+      - Vienna
+    shade: []
+  - research: 5
+    kind: recorded
+    date: '1597'
+    place: London
+    text: Potatoes were growing in London. France and the Netherlands followed soon after.
+    certainty: documented
+    source: pt-02
+    points:
+    - London
+    roads: []
+    shade: []
+  - research: 6
+    kind: recorded
+    date: Early 1600s
+    place: India
+    text: Portuguese sailors are thought to have brought the first ones. The source does not say from where.
+    certainty: likely
+    source: pt-13
+    points:
+    - India
+    roads: []
+    shade: []
+sources:
+- key: pt-01
+  title: 'GBIF Backbone Taxonomy: Solanum tuberosum L.'
+  url: https://api.gbif.org/v1/species/match?name=Solanum%20tuberosum
+- key: pt-02
+  title: 'New light on a hidden treasure: International Year of the Potato 2008'
+  url: https://www.fao.org/4/i0500e/i0500e.pdf
+- key: pt-03
+  title: Native Potato Varieties
+  url: https://cipotato.org/potato/native-potato-varieties/
+- key: pt-04
+  title: La Crónica del Perú (first published 1553; Calpe ed., 1922)
+  url: https://archive.org/details/lacrnicadelper00ciez
+- key: pt-05
+  title: Traité sur la culture et les usages des pommes de terre, de la patate et du topinambour, Chapitre III
+  url: https://fr.wikisource.org/wiki/Trait%C3%A9_sur_la_culture_et_les_usages_des_pommes_de_terre/Chapitre_III
+- key: pt-06
+  title: 'Толковый словарь живого великорусского языка (2nd ed., 1881), vol. 2, p. 95: Картофель'
+  url: https://ru.wikisource.org/wiki/%D0%A2%D0%A1%D0%942/%D0%9A%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C
+- key: pt-07
+  title: 'A Dictionary of Urdu, Classical Hindi, and English (1884), p. 78: ālu'
+  url: https://dsal.uchicago.edu/cgi-bin/app/platts_query.py?qs=%D8%A2%D9%84%D9%88&searchhws=yes
+- key: pt-08
+  title: 'Diccionario de la lengua española: papa & patata'
+  url: https://dle.rae.es/papa
+- key: pt-09
+  title: 'Trésor de la langue française informatisé (CNRTL): pomme de terre'
+  url: https://www.cnrtl.fr/definition/pomme%20de%20terre
+- key: pt-10
+  title: 'KBBI VI Daring: kentang'
+  url: https://kbbi.kemendikdasmen.go.id/entri/kentang
+- key: pt-11
+  title: 'Dictionary of Standard Modern Greek (Triantafyllidis): πατάτα'
+  url: https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/search.html?lq=%CF%80%CE%B1%CF%84%CE%AC%CF%84%CE%B1
+- key: pt-12
+  title: 'Etymologisches Wörterbuch des Deutschen (DWDS): Kartoffel'
+  url: https://www.dwds.de/wb/etymwb/Kartoffel
+- key: pt-13
+  title: 'Banglapedia: Potato'
+  url: https://en.banglapedia.org/index.php/Potato
+- key: pt-14
+  title: Table potatoes should contain low levels of glycoalkaloids (solanine), BfR Opinion No 010/2018
+  url: https://www.bfr.bund.de/cm/349/table-potatoes-should-contain-low-levels-of-glycoalkaloids-solanine.pdf
+- key: tp-01
+  title: Tortilla de patata
+  url: https://realacademiadegastronomia.com/recetas/tortilla-de-patata/
+- key: cm-01
+  title: Cocido madrileño de La Clave
+  url: https://www.esmadrid.com/cocidos-madrid-receta-la-clave
+- key: s06-ms
+  title: 'Greek National Tourism Organisation: Mousaka'
+  url: https://www.visitgreece.gr/en/experiences/gastronomy/recipes/mousaka
+- key: so-14
+  title: 'Mustikarasa (1967): Resep Masakan Indonesia Warisan Sukarno'
+  url: https://archive.org/details/Mustikarasa/page/n360
+- key: so-17
+  title: Characteristics of Soto, an ethnic food that reflects Indonesian diversity (Canrea Journal 6(1):1–16)
+  url: https://doi.org/10.20956/canrea.v6i1.680
