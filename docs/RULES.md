@@ -56,6 +56,44 @@ defect found *after* the apply is repaired by a **new** migration, never
 by editing the applied file. 0069 exists for exactly that reason — see
 `docs/MIGRATION-RECEIPT-0067.md`.
 
+### Rule 1b — The superuser is used only when the owner names it, for that one write
+
+**Owner, 2026-12-31.**
+
+**The shared `postgres` superuser is used only when the owner names it
+for one specific write.** A write that needs the superuser and does not
+have it named is a **STOP**: the agent asks, and waits.
+
+**"Same steps as before" NEVER includes the superuser.** A phrase like
+*"apply #632, with the same steps as #630"* carries the BACKUP, the two
+dry runs, the single transaction, the ledger row, the receipt and the
+production check. It does not carry the **credential**. The credential is
+the dangerous part, and it is named separately, every time.
+
+**Why this is written down.** The superuser was carried into a live apply
+on 2026-12-26 that the owner had not authorised that way: the owner had
+named the *steps*, and the receipt then read the credential as
+authorised because a previous job had used it. See
+`docs/MIGRATION-RECEIPT-gus-263.md`. A receipt that records a
+credential as authorised when it was not is a false record, and a rule
+that is only in a receipt is a rule that can be missed.
+
+**What "named" means.** The owner names it, in his own words, for one
+artefact: one migration, one digest, one apply. An authorisation that
+names one artefact covers **that** write and nothing else — it is not a
+precedent, and it does not travel to the next migration, the next
+bundle, or the next job.
+
+**The least-privilege path is the default.** The house writer role
+`gustale` holds what a data apply actually needs, so a migration that
+only writes data does not need the superuser at all. Reach for the
+superuser only when the work genuinely requires it, and ask first.
+
+**A credential departure is recorded plainly.** When the superuser is
+used, the receipt says so, names the owner's authorisation, and does not
+hide the departure. And when it is used WITHOUT the naming, the receipt
+says that too — the record has to be the truth.
+
 ---
 
 ## Rule 1a — The apply procedure writes the ledger row. The migration never does.
@@ -398,6 +436,7 @@ which Rule 2 forbids; only the owner can decide on that exception
 |---|---|
 | Rule 1 | `docs/DATABASE-SAFETY.md` §1, `docs/ADR-005-live-approval-gate.md` |
 | Rule 1a | `docs/AGENT-RUNBOOK.md` step 5, `scripts/check-migrations-do-not-write-the-ledger.py` |
+| Rule 1b | this file only — **new**; `docs/MIGRATION-RECEIPT-gus-263.md` carries the correction it prompted |
 | Rule 2 | `docs/OPERATIONS-RUNBOOK.md` §1, §1a |
 | Rule 3 | this file only — **new** |
 | Rule 5 | `docs/OPERATIONS-RUNBOOK.md` §12 |
