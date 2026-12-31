@@ -357,11 +357,14 @@ export default function RecipeCookIsland({
               categoryName?: string | null;
               shortDescription?: string | null;
             };
+            page?: { short?: string | null } | null;
           } | null,
         ) => {
           const categoryName = data?.ingredient?.categoryName ?? initialCat;
           const shortDescription =
-            data?.ingredient?.shortDescription ?? initialDesc;
+            data?.page?.short ??
+            data?.ingredient?.shortDescription ??
+            initialDesc;
           previewCacheRef.current[ingSlug] = { categoryName, shortDescription };
           setPreviewIng((curr) =>
             curr && curr.slug === ingSlug

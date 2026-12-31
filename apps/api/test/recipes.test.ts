@@ -381,6 +381,36 @@ describe("GET /api/recipes/:slug — one recipe", () => {
     expect(res.body).not.toContain("a draft note");
   });
 
+  it("previews an ingredient with the first line of its page, once it is published", async () => {
+    const page = (short: string) =>
+      JSON.stringify({ short, journey: { steps: [] }, sources: [] });
+    await db.execute(sql`
+      INSERT INTO public.ingredient_pages (ingredient_id, content, checked_on)
+      VALUES (${ING_PUBLISHED}, ${page("the first line of its page")}::jsonb, '2027-01-01'),
+             (${ING_UNPUBLISHED}, ${page("the first line of a draft page")}::jsonb, '2027-01-01')
+    `);
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/recipes/the-test-published-recipe",
+      });
+      expect(
+        res
+          .json()
+          .recipe.ingredients.map(
+            (i: { ingredient: { shortDescription: string | null } }) =>
+              i.ingredient.shortDescription,
+          ),
+      ).toEqual(["the first line of its page", null]);
+      expect(res.body).not.toContain("the first line of a draft page");
+    } finally {
+      await db.execute(sql`
+        DELETE FROM public.ingredient_pages
+         WHERE ingredient_id IN (${sql.join([ING_PUBLISHED, ING_UNPUBLISHED], sql`, `)})
+      `);
+    }
+  });
+
   it("404s for the DRAFT recipe -- it does not exist to a reader", async () => {
     // The same 404 as a slug that was never created, so the endpoint
     // does not leak the existence of an unpublished recipe.
