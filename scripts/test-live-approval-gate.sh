@@ -621,6 +621,65 @@ else
   echo "$OUT" | sed 's/^/      /'
 fi
 
+# ── 13. a PR that is only BEHIND main ─────────────────────────────────
+# main gained a migration after the PR branched off. That is not a change of
+# this PR (#723 and #728, 2026-12-31).
+BEHIND_REPO="$TMP/behind-repo"
+mkdir -p "$BEHIND_REPO/db/migrations"
+cd "$BEHIND_REPO"
+git init -q .
+git config user.email t@t.t
+git config user.name t
+commit_file() { mkdir -p "$(dirname "$1")"; echo "$2" > "$1"; git add -A; git commit -qm "$1: $2"; git rev-parse HEAD; }
+judge() {
+  # $1 = main, $2 = the PR's head, $3 = exit code, $4 = verdict, $5 = the name
+  OUT=$(TIMELINE_JSON="" GITHUB_REPOSITORY="consciousclarity/gustale.com" \
+        bash "$GATE" 1234 "$1" "$2" 2>&1; echo "EXIT=$?")
+  if echo "$OUT" | grep -q "EXIT=$3" && echo "$OUT" | grep -q "LIVE_APPROVAL_GATE=$4"; then
+    ok "$5"
+  else
+    bad "$5"
+    echo "$OUT" | sed 's/^/      /'
+  fi
+}
+START=$(commit_file db/migrations/0001.sql base)
+MAIN=$(commit_file db/migrations/0002.sql "merged by another PR")
+git checkout -q "$START"
+WEB_PR=$(commit_file apps-web.ts "the PR")
+judge "$MAIN" "$WEB_PR" 0 not_required "a PR that is only behind main needs no label for main's own migration"
+git merge -q --no-edit "$MAIN"
+judge "$MAIN" "$(git rev-parse HEAD)" 0 not_required "the same PR after 'Update branch' needs no label"
+REVERTS=$(git rm -q db/migrations/0002.sql && git commit -qm "drop it" && git rev-parse HEAD)
+judge "$MAIN" "$REVERTS" 1 missing_label "a PR that merged main and then removes its migration is blocked"
+git checkout -q "$START"
+judge "$MAIN" "$(commit_file db/migrations/0003.sql "the PR")" 1 missing_label "a PR that is behind AND adds a migration is blocked"
+git checkout -q "$START"
+judge "$MAIN" "$(commit_file db/migrations/0002.sql "another text")" 1 missing_label "a PR that is behind and writes main's migration differently is blocked"
+
+# Two merge bases: main and the PR have merged each other's first commit.
+# The PR then takes main's migration back. Seen from one of the two bases
+# nothing is changed, so only the union of both shows it.
+git checkout -q "$START"
+A=$(commit_file db/migrations/0004.sql "on main")
+git checkout -q "$START"
+B=$(commit_file apps-web.ts "on the PR")
+CROSS_MAIN=$(git checkout -q "$A" && git merge -q --no-edit "$B" && git rev-parse HEAD)
+git checkout -q "$B"
+git merge -q --no-edit "$A"
+git rm -q db/migrations/0004.sql
+git commit -qm "take it back"
+CROSS_PR=$(git rev-parse HEAD)
+if [ "$(git merge-base --all "$CROSS_MAIN" "$CROSS_PR" | wc -l)" -eq 2 ]; then
+  ok "the fixture has two merge bases"
+else
+  bad "the fixture has two merge bases"
+fi
+judge "$CROSS_MAIN" "$CROSS_PR" 1 missing_label "with two merge bases a removed migration cannot hide"
+
+git checkout -q --orphan unrelated
+git commit -qm "no common history"
+judge "$MAIN" "$(git rev-parse HEAD)" 1 diff_failed "a PR without any common history FAILS the gate"
+
 echo ""
 echo "=== the live-approval gate: $PASS passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ] || exit 1
