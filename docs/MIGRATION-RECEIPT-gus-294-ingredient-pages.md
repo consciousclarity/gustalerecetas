@@ -87,14 +87,20 @@ migration, so it was not used (Rule 1).
   `olive-oil`, `table-salt`, `white-bread`, `whole-egg`,
   `fabes-de-la-granja`, `chorizo`. Re-verified independently after the
   fact, with the same result.
-- The PUBLIC pages, after the rebuild: all nine answer **200** with the
-  researched page body — `tomato` (149,562 bytes), `potato` (161,506),
-  `cucumber` (171,601), `olive-oil` (83,827), `table-salt` (97,964),
-  `white-bread` (80,229), `whole-egg` (157,419),
-  `fabes-de-la-granja` (130,102), `chorizo` (89,531). The text that is
-  live in the database is the text the page serves — checked by reading
-  the live `short` for `chorizo` and finding it in the served HTML.
-  The rebuild was NOT forced: the timer fired at 20:30:39 WITA, ran to
+- The PUBLIC pages, after the rebuild: all nine answer **200** and each
+  one is a published ingredient page with its own title and heading —
+  `tomato`, `potato`, `cucumber`, `olive-oil` (titled "Olive oil"),
+  `table-salt` (titled "Salt"), `white-bread`, `whole-egg` (titled
+  "Egg"), `fabes-de-la-granja`, `chorizo`.
+- The text that is live in the database is the text the page serves.
+  Checked field by field against the live `ingredient_pages` row: the
+  `short` line and the `about` paragraphs of all nine are present in the
+  served HTML; the page renders its `names`, `journey` and `kitchens`
+  sections; the journey `gap` note is rendered for every one of them (in
+  the site's own `<div class="ent-journey__gap">`); and the citations
+  are rendered as links — 22 sources on the tomato page, its first three
+  titles present in the HTML with their URLs.
+- The rebuild was NOT forced: the timer fired at 20:30:39 WITA, ran to
   20:33:25, and published `buildSha=fe40a393` — the merge commit of
   PR #736 itself — with the content version moved to
   `ingredient_pages=1b19f31f27c7d0a48dc86188f0996202`. Before that
