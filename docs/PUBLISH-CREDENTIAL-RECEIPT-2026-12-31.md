@@ -19,9 +19,12 @@ SELECT id, 'publisher', 'Alejandro', now() FROM "user" WHERE email = :owner_logi
 ```
 
 `:owner_login` is the owner's own login address. It is not in this
-repository, which is public, and it is not in this receipt. This
-document names the account by its ROLE and by what the write did; the
-address itself is the owner's own and is not repeated here.
+repository, which is public, and it is not repeated in this receipt.
+This document names the account by its ROLE and by what the write did.
+
+The address is not a secret here — it is the owner's own login and the
+owner has it — but a PUBLIC repository is the wrong place for it, so it
+stays out of this file.
 
 One row. One account. Nothing else was written.
 
@@ -29,6 +32,23 @@ One row. One account. Nothing else was written.
 the row id are all absent from it, and this receipt does not repeat
 them. What the write did is recorded here; which account it was done
 for is recorded by its ROLE — the owner's own admin account.
+
+**Where the three details actually live.** On 2026-12-31 the private
+`gustale-state` repository was read to establish this, and the three
+are NOT all in the same place:
+
+- the **login address** IS there — in `.hermes/STATUS.md`, in a passkey
+  audit table that names the accounts and their roles, on three
+  branches;
+- the **credential row id** is NOT there — zero hits across every
+  branch of that repository. It exists in the live database and
+  nowhere else;
+- the **account id** was not established either way; the search for it
+  did not finish.
+
+So "the details are recorded in `gustale-state`" was true of the login
+and untrue of the row id. This section is the correction, and the
+earlier wording of this receipt overstated the row id's location.
 
 ## Which account, and why that one
 
@@ -100,6 +120,8 @@ One transaction, `psql -X -v ON_ERROR_STOP=1`, exit 0: `BEGIN`,
   admin account. The account id, the login and the row id are not in
   this receipt and not in this repository. The table is an allow-list of
   account ids; it stores no secret, and none was issued or transmitted.
+  Where each of the three lives is set out under "Where the three
+  details actually live" above.
 - **Nothing was published.** Read back after the write: `recipes` still
   1 row and still `draft` / `in_review`; `recipe_published` 0 rows;
   `recipe_publish_log` 0 rows; `recipe_confidence` 0 rows. Issuing a
