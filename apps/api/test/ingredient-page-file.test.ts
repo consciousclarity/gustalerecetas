@@ -126,6 +126,18 @@ describe("the page against its research", () => {
     file.sources.push({ key: "b", title: "B", url: "https://example.org/b" });
     expect(compareWithResearch(file, research)).toHaveLength(4);
   });
+
+  it("may not turn an arrow round, or draw it elsewhere", () => {
+    const file = checked();
+    const step = file.journey.steps[1];
+    if (!step) throw new Error("no step");
+    step.roads = [["Canary Islands", "Peru"]];
+    expect(compareWithResearch(file, research)).toHaveLength(2);
+    step.roads = [["Peru", "Rome"]];
+    expect(compareWithResearch(file, research)).toEqual([
+      "step 2: the research does not say it came to Rome",
+    ]);
+  });
 });
 
 describe("a batch", () => {
