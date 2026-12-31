@@ -539,6 +539,10 @@ file = "db/migrations/gus-264-wrong-live-texts.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/gus-291-four-dishes-from-israel-drafts.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/gus-290-about-texts-from-old-print.sql"
 phase = "chain"
 
