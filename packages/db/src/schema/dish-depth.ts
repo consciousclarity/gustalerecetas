@@ -433,6 +433,11 @@ export const dishPracticeNotes = pgTable(
     whatChanges: text("what_changes"),
     // HOW THE COOK ACHIEVES IT.
     howAchieved: text("how_achieved"),
+    // SOURCED FOOD-SCIENCE PROCESS MECHANISM (migration 0084).
+    // Explains how the physical or chemical transformation works (e.g.
+    // osmosis, emulsion breaking, starch gelatinization), only when
+    // backed by the note's cited source.
+    mechanismText: text("mechanism_text"),
     // WHAT THE DINER PERCEIVES.
     whatIsPerceived: text("what_is_perceived"),
     // THE SENSORY PORTRAIT.

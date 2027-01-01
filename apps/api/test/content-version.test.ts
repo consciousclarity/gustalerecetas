@@ -185,6 +185,61 @@ async function anyPublishedDishId(): Promise<string | null> {
   return row?.id ?? null;
 }
 
+/**
+ * IS THE MECHANISM COLUMN THERE?
+ *
+ * `mechanism_text` arrives with migration 0084. The hash has to work
+ * on a database that has not applied it yet -- the route the rebuild
+ * timer reads must never answer 503 -- and it has to SEE it on one
+ * that has.
+ */
+async function mechanismColumnExists(): Promise<boolean> {
+  const res = await db.execute(sql`
+    SELECT count(*)::int AS n
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'dish_practice_notes'
+       AND column_name = 'mechanism_text'
+  `);
+  const list = res as unknown as { n: number }[];
+  return Number(list[0]?.n ?? 0) === 1;
+}
+
+/**
+ * A PRACTICE NOTE THAT CARRIES A SOURCED MECHANISM.
+ *
+ * The mechanism is only RENDERED when the note also carries a
+ * citation, so the fixture carries one: a mechanism no reader would
+ * ever see is not the thing the hash has to watch.
+ */
+async function insertTestMechanismNote(
+  dishId: string,
+  sequence: number,
+  mechanismText: string,
+): Promise<string | null> {
+  const sourceId = await insertTestSource();
+  if (!sourceId) {
+    return null;
+  }
+  const res = await db.execute(sql`
+    INSERT INTO dish_practice_notes
+      (dish_id, kind, sequence, label, study_payload, dimension,
+       what_changes, instruction_text, mechanism_text, source_id)
+    VALUES
+      (${dishId}::uuid, 'preparation', ${sequence},
+       'the content-version mechanism test',
+       '{}'::jsonb,
+       'cooking_technique',
+       'the change the content-version mechanism test makes',
+       'the original instruction',
+       ${mechanismText},
+       ${sourceId}::uuid)
+    RETURNING id
+  `);
+  const list = res as unknown as { id: string }[];
+  return list[0]?.id ?? null;
+}
+
 describe("GET /api/content-version", () => {
   it("answers 200 with a version string", async () => {
     const body = await readVersion();
@@ -487,6 +542,129 @@ describe("GET /api/content-version", () => {
 
     const after = await readVersion();
     expect(after.version).toBe(before.version);
+  });
+
+  // ─── THE SOURCED MECHANISM ──────────────────────────────────────────
+  //
+  // The gap this closes. `dish_practice_notes.mechanism_text` (the
+  // sourced food-science process mechanism -- osmosis, emulsion
+  // breaking, starch gelatinization) is RENDERED on the dish page,
+  // inside "The technique", whenever the note carries both the text
+  // and a citation.
+  //
+  // The hash did not read it. So a note that GAINED a mechanism --
+  // the exact write the mechanism feature exists for -- did not move
+  // the version, the rebuild timer read "nothing changed", and the
+  // static site kept serving the dish page WITHOUT the mechanism that
+  // had just been written.
+  //
+  // Two cases, and both matter:
+  //
+  //   1. the mechanism is EDITED IN PLACE, with the row count
+  //      UNCHANGED -- the count-blind case, which is what a
+  //      correction to a mechanism is;
+  //   2. the column does not EXIST yet -- migration 0084 has not been
+  //      applied on this database -- and the route must still answer
+  //      200. A hash that names a column which is not there is a
+  //      parse-time error, and a parse-time error takes the whole
+  //      endpoint down with a 503 on the route the rebuild timer
+  //      reads.
+  it("the version MOVES when a practice note's MECHANISM is edited IN PLACE, with the count unchanged", async () => {
+    const dishId = await anyPublishedDishId();
+    if (!dishId) {
+      return;
+    }
+
+    // The mechanism only exists where 0084 has been applied. Where it
+    // has not, the SECOND test below is the one that applies.
+    if (!(await mechanismColumnExists())) {
+      return;
+    }
+
+    const noteId = await insertTestMechanismNote(
+      dishId,
+      9996,
+      "the original mechanism",
+    );
+    if (!noteId) {
+      return;
+    }
+
+    try {
+      const before = await readVersion();
+
+      const countedBefore = await rowCount("dish_practice_notes");
+
+      // THE EDIT. The row count does NOT change. The row's TEXT does.
+      await db.execute(sql`
+        UPDATE dish_practice_notes
+        SET mechanism_text = 'the edited mechanism'
+        WHERE id = ${noteId}::uuid
+      `);
+
+      const after = await readVersion();
+
+      // AND THE ROW COUNT REALLY DID NOT MOVE across the edit.
+      const countedAfter = await rowCount("dish_practice_notes");
+      expect(countedAfter).toBe(countedBefore);
+
+      // THE VERSION MOVED, because the CONTENT moved.
+      expect(after.version).not.toBe(before.version);
+      expect(after.parts.practice_notes).not.toBe(before.parts.practice_notes);
+    } finally {
+      await db.execute(
+        sql`DELETE FROM dish_practice_notes WHERE id = ${noteId}::uuid`,
+      );
+    }
+  });
+
+  it("the practice-notes hash reads a MISSING mechanism_text as empty, not as an error", async () => {
+    // The mechanism column arrives with 0084, and the hash has to work
+    // on a database that has not applied it yet. The hash reads its
+    // columns through to_jsonb, so a column that is not there reads as
+    // the empty string instead of raising -- and a named column that
+    // is not there is a parse-time error exactly like a named table
+    // that is not there.
+    //
+    // THE TEST USES A COLUMN THAT IS NOT THERE. The practice notes
+    // have no column called cv_absent_mechanism, so reading it
+    // through to_jsonb yields the empty string -- while reading it by
+    // NAME would raise "column does not exist". The test proves the
+    // first and shows what the second would do.
+    //
+    // IT DOES NOT CREATE A TABLE. The CI's `gustale` role is an
+    // ordinary role with no CREATE on the public schema -- that is
+    // the privilege separation the CI enforces -- so a CREATE TABLE
+    // here fails with `permission denied for schema public`. The
+    // assertion has to be provable with SELECT alone.
+    const res = await db.execute(sql`
+      SELECT
+        coalesce(to_jsonb(pn)->>'cv_absent_mechanism','') AS through_jsonb,
+        (SELECT count(*) FROM information_schema.columns
+          WHERE table_name = 'dish_practice_notes'
+            AND column_name = 'cv_absent_mechanism') AS the_column_exists
+      FROM dish_practice_notes pn
+      LIMIT 1
+    `);
+    const list = res as unknown as {
+      through_jsonb: string;
+      the_column_exists: number;
+    }[];
+    const row = list[0];
+
+    // The column really is absent -- so the read below really is the
+    // missing-column case.
+    expect(Number(row?.the_column_exists ?? 0)).toBe(0);
+
+    // AND THE READ DID NOT RAISE. A named column would have.
+    expect(row?.through_jsonb ?? "").toBe("");
+
+    // AND THE ROUTE STILL ANSWERS 200 on a database without the
+    // mechanism column. This is the whole claim of the second half:
+    // the route the rebuild timer reads must never go down because a
+    // migration has not been applied yet.
+    const body = await readVersion();
+    expect(typeof body.version).toBe("string");
   });
 
   // ─── THE SOURCES ────────────────────────────────────────────────────

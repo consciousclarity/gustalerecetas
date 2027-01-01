@@ -9,9 +9,12 @@ import {
   extractWaitTimer,
   filterHubRecipes,
   formatDuration,
+  formatEquipmentSpec,
   formatIngredientMeasure,
   formatShoppingList,
+  formatTemperaturePair,
   formatTimerClock,
+  formatYieldWeight,
   type HubRecipeItem,
   hasSourcingData,
   highlightKeyQuantities,
@@ -190,6 +193,33 @@ describe("recipesModel — pure cooking helpers (WP-V4 Step 6)", () => {
     );
     assert.ok(!islandSrc.includes("PUBLIC_API_BASE"));
     assert.ok(islandSrc.includes("/api/ingredients/"));
+  });
+
+  it("formats reproducible spec temperatures, yield weights, and vessel geometry", () => {
+    assert.equal(formatTemperaturePair(220), "220 °C (430 °F)");
+    assert.equal(formatTemperaturePair(71), "71 °C (160 °F)");
+    assert.equal(formatYieldWeight(650), "650 g");
+    assert.equal(formatYieldWeight(1250), "1.25 kg");
+    assert.equal(
+      formatEquipmentSpec({
+        key: "kuali-basi",
+        label: null,
+        size: "32 cm",
+        material: "cast_iron",
+        shape: "wide shallow",
+      }),
+      "kuali basi (32 cm, wide shallow, cast iron)",
+    );
+    assert.equal(
+      formatEquipmentSpec({
+        key: "eq-pan",
+        label: "paella pan",
+        size: "42–55 cm",
+        material: null,
+        shape: null,
+      }),
+      "paella pan (42–55 cm)",
+    );
   });
 });
 

@@ -294,6 +294,8 @@ export interface DepthPracticeNote {
   whatChanges: string | null;
   /** HOW THE COOK ACHIEVES IT. */
   howAchieved: string | null;
+  /** SOURCED FOOD-SCIENCE PROCESS MECHANISM (migration 0084). */
+  mechanismText?: string | null;
   /** WHAT THE DINER PERCEIVES. */
   whatIsPerceived: string | null;
   /** The sensory portrait. */

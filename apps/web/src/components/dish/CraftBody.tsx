@@ -25,8 +25,9 @@ export default function CraftBody({
   /** Plain variant rows, for a dish whose forms are not researched. */
   variants: DishVariant[];
 }) {
-  const { summary, more, lead, rows, statements } = chapters.craft;
-  const hasTechnique = summary.length > 0 || statements.length > 0;
+  const { summary, mechanisms, more, lead, rows, statements } = chapters.craft;
+  const hasTechnique =
+    summary.length > 0 || mechanisms.length > 0 || statements.length > 0;
   return (
     <>
       {hasTechnique ? (
@@ -44,6 +45,23 @@ export default function CraftBody({
             </p>
           ) : null}
           <StatementList statements={statements} sources={chapters.sources} />
+          {mechanisms.length > 0 ? (
+            <div>
+              <h4 className="dp-part__title">{T.processMechanism}</h4>
+              <dl className="dp-more__list">
+                {mechanisms.map((m) => (
+                  <div key={m.id}>
+                    <dt>{m.label}</dt>
+                    <dd>
+                      {m.text}
+                      <CiteMark numbers={[m.number]} />{" "}
+                      <ExceptionTag badge={m.badge} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
           {more.length > 0 ? (
             <details className="dp-more">
               <summary className="dp-more__summary">

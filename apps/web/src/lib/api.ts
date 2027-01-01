@@ -859,6 +859,14 @@ export function listIngredients(
   return request<IngredientListResponse>(`/api/ingredients${suffix}`);
 }
 
+export interface IngredientComponentSummary {
+  slug: string;
+  name: string;
+  isOptional: boolean;
+  position: number;
+  note: string | null;
+}
+
 /** Every published ingredient. The API gives out at most 200 at a time. */
 export async function listAllIngredients(): Promise<IngredientListItem[]> {
   const all: IngredientListItem[] = [];
@@ -891,6 +899,13 @@ export interface IngredientDetailResponse {
     canonicalName: string;
     scientificName: string | null;
     category: string | null;
+    ingredientKind?:
+      | "biological_taxon"
+      | "prepared_component"
+      | "mineral_or_additive"
+      | null;
+    allergens?: string[];
+    functionalRoles?: string[];
     shortDescription: string | null;
     longDescription: string | null;
     /** The category's own name. `category` is its slug. */
@@ -914,6 +929,7 @@ export interface IngredientDetailResponse {
     isOptional: boolean;
     position: number;
   }>;
+  components?: IngredientComponentSummary[];
 }
 
 /**

@@ -455,3 +455,40 @@ export function filterHubRecipes<T extends HubRecipeItem>(
     return true;
   });
 }
+
+/**
+ * Format a Celsius temperature in Gustale's dual-unit house style:
+ * `220 °C (425 °F)` (rounded to the nearest 5 °F for oven/pan targets >= 100 °C,
+ * or nearest 1 °F for lower internal/fermentation temperatures).
+ */
+export function formatTemperaturePair(celsius: number): string {
+  const rawF = (celsius * 9) / 5 + 32;
+  const roundedF = celsius >= 100 ? Math.round(rawF / 5) * 5 : Math.round(rawF);
+  return `${Math.round(celsius)} °C (${roundedF} °F)`;
+}
+
+/** Format a tested yield weight in metric units (`650 g` or `1.2 kg`). */
+export function formatYieldWeight(weightG: number): string {
+  if (weightG >= 1000) {
+    const kg = Math.round((weightG / 1000) * 100) / 100;
+    return `${kg} kg`;
+  }
+  return `${Math.round(weightG)} g`;
+}
+
+/** Format a vessel/equipment spec entry into a readable label. */
+export function formatEquipmentSpec(item: {
+  key: string;
+  label: string | null;
+  size: string | null;
+  material: string | null;
+  shape: string | null;
+}): string {
+  const name = item.label ?? item.key.replace(/-/g, " ");
+  const details = [
+    item.size,
+    item.shape,
+    item.material ? item.material.replace(/_/g, " ") : null,
+  ].filter(Boolean);
+  return details.length > 0 ? `${name} (${details.join(", ")})` : name;
+}

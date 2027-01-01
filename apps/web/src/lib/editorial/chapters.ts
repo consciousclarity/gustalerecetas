@@ -203,6 +203,8 @@ export interface DishChapters<B extends ChapterBeat> {
   craft: {
     /** Two or three sentences on what every form shares. */
     summary: NoteText[];
+    /** Sourced food-science process mechanisms inside "The technique". */
+    mechanisms: NoteText[];
     /** The rest, for the reader who asks. */
     more: NoteText[];
     lead: string | null;
@@ -819,6 +821,23 @@ export function buildDishChapters<B extends ChapterBeat>(
       ...noteCite(note, "technique", note.label),
     }),
   );
+  // Sourced process mechanisms ("how it works" physically/chemically) —
+  // only included when the note carries both `mechanismText` and a citation.
+  const mechanismTexts: { note: DepthPracticeNote; text: string }[] = [];
+  for (const note of byTechniqueFirst) {
+    if (!note.citation) continue;
+    const text = displayCopy(note.mechanismText, locale);
+    if (!text) continue;
+    mechanismTexts.push({ note, text });
+  }
+  const mechanisms: NoteText[] = eachOnce(mechanismTexts, dishWords).map(
+    ({ note, text }) => ({
+      id: `${note.id}-mechanism`,
+      label: note.label,
+      text,
+      ...noteCite(note, "technique", note.label),
+    }),
+  );
   const SUMMARY = 2;
 
   // ── Present-day contexts that say something new ─────────────────────────
@@ -976,6 +995,7 @@ export function buildDishChapters<B extends ChapterBeat>(
     craft: listed([
       ...craftStatements.map((s) => s.number),
       ...technique.map((t) => t.number),
+      ...mechanisms.map((m) => m.number),
       ...[...componentCites.values()].map((c) => c.number),
       ...rows.flatMap((r) => r.numbers),
     ]),
@@ -1008,6 +1028,7 @@ export function buildDishChapters<B extends ChapterBeat>(
     },
     craft: {
       summary: technique.slice(0, SUMMARY),
+      mechanisms,
       more: technique.slice(SUMMARY),
       lead: displayCopy(input.summary, locale),
       rows,

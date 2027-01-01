@@ -669,6 +669,7 @@ MIGRATION_GUS284=db/migrations/gus-284-texts-without-wikipedia.sql
 MIGRATION_GUS263=db/migrations/gus-263-wrong-first-lines.sql
 MIGRATION_GUS273=db/migrations/gus-273-names-from-page-titles.sql
 MIGRATION_0083=db/migrations/0083_search_demand.sql
+MIGRATION_0084=db/migrations/0084_food_science_ontology_and_mechanism.sql
 MIGRATION_0085=db/migrations/0085_ingredient_pages.sql
 MIGRATION_0086=db/migrations/0086_recipe_owner_publish.sql
 MIGRATION_GUS292=db/migrations/gus-292-paella-valenciana-recipe-draft.sql
@@ -2297,6 +2298,15 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS292" >/tmp/mgus292.log 2>&1 \
   || { echo "FAILED: gus-292"; grep -E 'ERROR|NOTICE' /tmp/mgus292.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS292_PAELLA_RECIPE_DRAFT_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus292.log \
   || { echo "FAILED: gus-292 reported nothing -- it did not run"; fail=1; }
+[ $fail -eq 0 ] || exit 1
+
+# 0084 -- the ingredient ontology and the process mechanism.
+echo "--- 0084 the food science columns"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_0084" >/tmp/m0084.log 2>&1 \
+  || { echo "FAILED: 0084_food_science_ontology_and_mechanism"; grep -E 'ERROR|NOTICE' /tmp/m0084.log | tail -12; fail=1; }
+[ $fail -eq 0 ] || exit 1
+bash scripts/check-ci-markers.sh "the food science columns" "0084_FOOD_SCIENCE_PROOFS" /tmp/m0084.log \
+  || { echo "FAILED: the 0084 marker check"; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # 0085 -- the researched ingredient pages.

@@ -16,13 +16,18 @@ import type {
   RecipeIngredient,
   RecipeKitchenTested,
   RecipeLayout,
+  RecipeReproducibleSpec,
   RecipeSentence,
   RecipeSource,
+  RecipeStepSpec,
   RecipeSubstitute,
 } from "../lib/recipes";
 import {
   buildCoverSrcSet,
   formatDuration,
+  formatEquipmentSpec,
+  formatTemperaturePair,
+  formatYieldWeight,
   isoDuration,
   pickRecipeLines,
   totalRecipeMinutes,
@@ -64,6 +69,7 @@ export interface RecipePageProps {
   layout?: RecipeLayout | null;
   confidence: RecipeConfidence | null;
   kitchenTested?: RecipeKitchenTested;
+  reproducibleSpec?: RecipeReproducibleSpec;
   sources?: RecipeSource[];
 }
 
@@ -86,6 +92,7 @@ const {
   layout = null,
   confidence,
   kitchenTested,
+  reproducibleSpec,
   sources = [],
 } = Astro.props as RecipePageProps;
 
@@ -128,20 +135,33 @@ const textSections = [
     items: lines("keeping"),
   },
 ].filter((section) => section.items.length > 0);
-
 const activeMinutes = layout?.activeMin ?? prepMinutes;
 const totalMinutes = totalRecipeMinutes(
   prepMinutes,
   cookMinutes,
-  layout?.totalMin ?? totalMinutesProp,
+  layout?.totalMin ?? reproducibleSpec?.totalMinutes ?? totalMinutesProp,
 );
+const yieldPieces =
+  layout?.yieldPieces ?? reproducibleSpec?.yieldPieces ?? null;
+const piecesApprox =
+  layout?.piecesApprox ?? reproducibleSpec?.piecesApprox ?? false;
 const yieldLabel =
-  layout?.yieldPieces != null
-    ? `${layout.piecesApprox ? "~" : ""}${layout.yieldPieces} pieces`
+  yieldPieces != null
+    ? `${piecesApprox ? "~" : ""}${yieldPieces} pieces`
     : servings != null
       ? String(servings)
       : null;
-const yieldHeading = layout?.yieldPieces != null ? "Makes" : "Serves";
+const yieldHeading = yieldPieces != null ? "Makes" : "Serves";
+
+const equipmentSpecs = reproducibleSpec?.equipment ?? [];
+const endpointSpecs: RecipeStepSpec[] = (
+  reproducibleSpec?.stepSpecs ?? []
+).filter(
+  (s: RecipeStepSpec) =>
+    s.targetTempC !== null ||
+    s.internalTempC !== null ||
+    s.physicalEndpoint !== null,
+);
 
 const timeline = layout?.timeline ?? [];
 const timelineTotal = timeline.reduce((acc, seg) => acc + seg.minutes, 0);
@@ -284,13 +304,22 @@ const recipeJsonLd: Record<string, unknown> = {
       )}
     </header>
 
-    {(yieldLabel != null || totalMinutes != null || difficulty != null) && (
+    {(yieldLabel != null ||
+      reproducibleSpec?.yieldWeightG != null ||
+      totalMinutes != null ||
+      difficulty != null) && (
       <div class="rc-facts-block">
         <dl class="rc-facts">
           {yieldLabel != null && (
             <div class="rc-fact">
               <dt>{yieldHeading}</dt>
               <dd>{yieldLabel}</dd>
+            </div>
+          )}
+          {reproducibleSpec?.yieldWeightG != null && (
+            <div class="rc-fact">
+              <dt>Tested weight</dt>
+              <dd>{formatYieldWeight(reproducibleSpec.yieldWeightG)}</dd>
             </div>
           )}
           {activeMinutes != null && (
@@ -402,6 +431,42 @@ const recipeJsonLd: Record<string, unknown> = {
             <p>{item.text}</p>
           ))}
         </div>
+      </section>
+    )}
+
+    {(equipmentSpecs.length > 0 || endpointSpecs.length > 0) && (
+      <section class="rc-section" aria-labelledby="recipe-spec">
+        <h2 id="recipe-spec" class="rc-section-title">
+          Equipment &amp; thermal endpoints
+        </h2>
+        {equipmentSpecs.length > 0 && (
+          <div class="rc-prose">
+            <p>
+              <strong>Vessels &amp; equipment:</strong>{" "}
+              {equipmentSpecs.map(formatEquipmentSpec).join(" · ")}
+            </p>
+          </div>
+        )}
+        {endpointSpecs.length > 0 && (
+          <ul class="rc-conditions__list">
+            {endpointSpecs.map((spec) => (
+              <li>
+                <strong>{spec.key.replace(/-/g, " ")}:</strong>{" "}
+                {[
+                  spec.targetTempC !== null
+                    ? `target ${formatTemperaturePair(spec.targetTempC)}`
+                    : null,
+                  spec.internalTempC !== null
+                    ? `internal ${formatTemperaturePair(spec.internalTempC)}`
+                    : null,
+                  spec.physicalEndpoint,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     )}
 

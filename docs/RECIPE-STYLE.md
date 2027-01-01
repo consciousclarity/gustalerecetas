@@ -278,6 +278,7 @@ read it back out of the record.
   "total_min": 95,              // from times.total_min — the total INCLUDING rests
   "yield_pieces": 12,           // only when yield.pieces is set; null when yield.servings is
   "pieces_approx": true,        // only with yield_pieces
+  "yield_weight_g": 1250,       // optional: tested finished yield weight in grams
   "timeline": [                 // from timeline[] — the ORDER and the minutes
     { "key": "prep", "minutes": 20, "mode": "active" }
   ],
@@ -285,14 +286,17 @@ read it back out of the record.
     { "key": "base", "optional": false }
   ],
   "steps": [                    // the per-step shape that has no column
-    { "key": "chop", "time_min": 10, "time_max": 15 }
+    { "key": "chop", "time_min": 10, "time_max": 15,
+      "target_temp_c": 220, "internal_temp_c": 71,
+      "physical_endpoint": "oil separates from paste" }
   ],
   "images": [                   // the IMAGE BRIEFS
     { "key": "hero", "role": "hero", "kind": "photo",
       "reuse_atlas_image": true, "prompt": null }
   ],
   "equipment": [                // from equipment[] — language-neutral
-    { "key": "casserole", "size": "24 cm" }
+    { "key": "casserole", "size": "24 cm",
+      "material": "cast_iron", "shape": "wide shallow" }
   ],
   "dispute": {                  // step key -> the dispute variation key it is subject to
     "chop": "browning-first"

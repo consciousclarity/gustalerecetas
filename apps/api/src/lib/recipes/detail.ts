@@ -17,6 +17,7 @@ import {
   type RecipeMethodDecision,
   type RecipeTimelineSegment,
 } from "./layout.js";
+import { readReproducibleSpec } from "./reproducibleSpec.js";
 
 export {
   difficultyFromInt,
@@ -245,6 +246,14 @@ export async function readRecipeKitchenTested(recipeId: string) {
       FROM public.recipes WHERE id = ${recipeId} LIMIT 1
   `)) as unknown as { kitchen_tested: unknown }[];
   return readKitchenTested(rows[0]?.kitchen_tested);
+}
+
+/** Yield, vessels, total time and temperatures, as far as recorded. */
+export async function readRecipeReproducibleSpec(recipeId: string) {
+  const rows = (await db.execute(sql`
+    SELECT recipe_layout FROM public.recipes WHERE id = ${recipeId} LIMIT 1
+  `)) as unknown as { recipe_layout: unknown }[];
+  return readReproducibleSpec(rows[0]?.recipe_layout ?? null);
 }
 
 /** Read the D4 `recipe_layout` jsonb + `difficulty` for one recipe. */

@@ -44,6 +44,7 @@ import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import {
   getRecipe,
   type RecipeKitchenTested,
+  type RecipeReproducibleSpec,
   type RecipeSource,
 } from "../../lib/recipes";
 
@@ -105,6 +106,7 @@ const recipeSlug = slug as string;
 let recipe = null;
 let confidence = null;
 let kitchenTested: RecipeKitchenTested | undefined;
+let reproducibleSpec: RecipeReproducibleSpec | undefined;
 let sources: RecipeSource[] = [];
 let notFound = false;
 
@@ -113,6 +115,7 @@ try {
   recipe = res.recipe;
   confidence = res.confidence;
   kitchenTested = res.kitchenTested;
+  reproducibleSpec = res.reproducibleSpec;
   sources = res.sources ?? [];
 } catch (err) {
   // A 404 means "no published recipe with this slug" — the same answer
@@ -173,6 +176,7 @@ const seoDescription = recipe
         layout={recipe.layout}
         confidence={confidence}
         kitchenTested={kitchenTested}
+        reproducibleSpec={reproducibleSpec}
         sources={sources}
       />
     </Layout>

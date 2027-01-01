@@ -583,6 +583,10 @@ file = "db/migrations/0083_search_demand.sql"
 phase = "chain"
 
 [[migration]]
+file = "db/migrations/0084_food_science_ontology_and_mechanism.sql"
+phase = "chain"
+
+[[migration]]
 file = "db/migrations/0085_ingredient_pages.sql"
 phase = "chain"
 

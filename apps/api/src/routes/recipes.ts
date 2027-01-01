@@ -61,6 +61,7 @@ import {
   readRecipeIngredients,
   readRecipeKitchenTested,
   readRecipeLayout,
+  readRecipeReproducibleSpec,
   readRecipeSentences,
   readRecipeSources,
   readRecipeSubstitutes,
@@ -547,10 +548,11 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
 
     const confidenceRow = confidenceRows[0] ?? null;
 
-    // The sentences, ingredients, substitutes, D4 layout, and sources
-    // come from lib/recipes/detail.ts, shared with the admin preview.
+    // The sentences, ingredients, substitutes, D4 layout, reproducible spec,
+    // and sources come from lib/recipes/detail.ts, shared with admin preview.
     const [
       kitchenTested,
+      reproducibleSpec,
       sentences,
       ingredients,
       sources,
@@ -558,6 +560,7 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
       layoutInfo,
     ] = await Promise.all([
       readRecipeKitchenTested(recipe.id),
+      readRecipeReproducibleSpec(recipe.id),
       readRecipeSentences(recipe.id),
       readRecipeIngredients(recipe.id),
       readRecipeSources(recipe.id),
@@ -578,6 +581,10 @@ export const registerRecipeRoutes: FastifyPluginAsync = async (app) => {
       // Cooked by a person, or not yet (style v3, D7). Never null: the
       // default is "not_cooked".
       kitchenTested,
+      // Reproducible parameters from `recipe_layout` (vessel geometry,
+      // tested yield weight/pieces, total time with rests, thermal/physical
+      // endpoints). Always present; empty/null fields when absent.
+      reproducibleSpec,
       // The confidence, in full. `null` when it has never been computed
       // — and the page shows that, rather than a made-up "low".
       confidence: confidenceRow
