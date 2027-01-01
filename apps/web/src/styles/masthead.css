@@ -392,10 +392,24 @@
    Tighten link padding and search width so standard laptop and
    split-screen viewports keep the desktop masthead instead of
    collapsing prematurely into the phone sheet.
+
+   `.gst-header .gst-navlinks`, not `.gst-navlinks`: `global.css` has
+   a rule of the same weight for the row (`display: flex`, a 28 px
+   gap) and it loads AFTER this file, so the plain selector loses.
+
+   "Sign in" and "Add a dish" keep to one line: the links' gap and
+   the search field give up the room instead.
 */
 @media (max-width: 1200px) and (min-width: 1025px) {
   .gst-nav-in {
     gap: var(--space-2);
+  }
+  .gst-header .gst-navlinks {
+    gap: var(--space-2);
+  }
+  .gst-navr {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .gst-navlink {
     padding: var(--space-1) var(--space-2);
@@ -413,7 +427,7 @@
    into the full-screen sheet.
 */
 @media (max-width: 1024px) {
-  .gst-navlinks {
+  .gst-header .gst-navlinks {
     display: none;
   }
   .gst-navr > .gst-nav-add-dish,
