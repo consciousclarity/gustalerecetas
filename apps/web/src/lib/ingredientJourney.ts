@@ -109,6 +109,11 @@ function placeLabel(
 ): { label: JourneyLabel; box: Box } {
   const wide = text.length * LETTER;
   const gap = frame.mark + 6;
+  // Above or below, a long name moves sideways to stay in the frame.
+  const inside = Math.max(
+    wide / 2 + 14,
+    Math.min(x, frame.width - wide / 2 - 14),
+  );
   const options: { label: JourneyLabel; box: Box }[] = [
     {
       label: { x: x + gap, y, anchor: "start", text },
@@ -119,11 +124,11 @@ function placeLabel(
       box: [x - gap - wide, y - LINE / 2, x - gap, y + LINE / 2],
     },
     ...[-(gap + 5), gap + 6].map((dy) => ({
-      label: { x, y: y + dy, anchor: "middle" as const, text },
+      label: { x: inside, y: y + dy, anchor: "middle" as const, text },
       box: [
-        x - wide / 2,
+        inside - wide / 2,
         y + dy - LINE / 2,
-        x + wide / 2,
+        inside + wide / 2,
         y + dy + LINE / 2,
       ] as Box,
     })),
@@ -233,8 +238,12 @@ export function layoutJourney(
   });
 
   const pins = steps.flatMap((step, i) =>
-    step.points.map((point) => {
+    step.points.flatMap((point) => {
       const spot = at(point.at);
+      // A close-up shows only what lies in it. The name of a place outside
+      // would be moved into the frame and stand at the wrong spot.
+      const [x, y] = spot;
+      if (x < 0 || y < 0 || x > frame.width || y > frame.height) return [];
       const { label, box } = placeLabel(
         point.label ?? step.place,
         spot,

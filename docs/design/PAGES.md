@@ -195,6 +195,28 @@ box above the similar names: "“‹word›” is not in the atlas yet." with th
 when the server saved it. Finished searches are counted per word, language and day, with nothing about the reader; one
 sentence under the field says so. The admin sees the list at `/admin/wanted`.
 
+## Ingredients `/ingredients`
+Approved by Alejandro, 2026-12-31, from a clickable prototype. A reader looks for an ingredient where it stands in a
+kitchen, not in a list from A to Z.
+
+1. **Head.** H1, one sentence with the count, and the search field. It finds the other names of a researched ingredient
+   too ("pomodoro", "大蒜"). Below it "By shelf" and "A to Z".
+2. **The tiles.** One for each shelf that holds something: a drawing from that shelf, its name, how many. Four in a row,
+   two on a phone. A tile leads to its shelf.
+3. **The shelves.** Ingredients with a drawing are cards: the drawing, the name, one sentence and "Travel map" once it is
+   researched. The others are names beside the cards. Both by name. Each new drawing turns a name into a card.
+
+**No category name and no dish count is shown.** The shelf comes from the category (`lib/ingredientShelves.ts`), so a new
+ingredient finds its place by itself. An ingredient that a cook looks for elsewhere has a line of its own there. What has
+no kitchen shelf stands under "More ingredients", never nowhere.
+
+| The rule | The implementation | Held by |
+| --- | --- | --- |
+| Every category has a shelf | `shelfOf()`, checked against all 380 FoodOn categories of migration 0020 | `ingredientShelves.test.ts` |
+| Every ingredient is on one shelf, and no shelf is empty | `fillShelves()` | `ingredientShelves.test.ts` |
+| The search knows other names, accents and scripts | `searchWords()`, `matchesSearch()` | `ingredientShelves.test.ts` |
+| Every link without JavaScript | The search and "A to Z" appear only when the script runs | the page itself |
+
 ## Ingredient `/ingredients/<slug>`
 Approved by Alejandro, 2026-12-31, from a clickable prototype. Everything but the dishes comes from one researched and
 checked document per ingredient (`ingredient_pages`, contract: `apps/api/src/lib/ingredient-page-schema.ts`).
@@ -213,8 +235,10 @@ checked document per ingredient (`ingredient_pages`, contract: `apps/api/src/lib
 nobody says how it came. A country is shaded, a region or town is a point. The line is not the road, and the key says so.
 **No step is ever taken from a dish that uses the ingredient**, and two mentions are never joined into a movement.
 
-**The drawing.** Every ingredient gets one: archival ink like the anatomy plates, no text in the image. A researched page
-goes live together with its drawing. Until then there is no empty box.
+**The drawing.** Every ingredient gets one: archival ink like the anatomy plates, no text in the image, 4:3. It says that
+it is an AI-generated illustration. A researched page goes live together with its drawing; a drawing may come first. Until
+then there is no empty box. The drawings are files in `apps/web/src/assets/ingredients/`, so nobody uploads them: a merge
+puts them live.
 
 **Not researched yet:** H1, category, "Its journey has not been researched yet." with "Add a source", and the dishes.
 
@@ -330,7 +354,7 @@ diffusion map's hidden box.
 
 ## Recipes `/recipes` and a recipe page — herb-green theme only here
 **Hub:** H1 "Cook it", lede, Sabi ("I can't cook, I'm a bird. So every recipe says so until a person has made it and
-confirmed it."), filters (dish family, time, "easy to source where I live"), cards with "Not yet cooked by Gustale ·
+confirmed it."), filters (dish family, time, "easy to source where I live", shown once a recipe has a sourcing rating), cards with "Not yet cooked by Gustale ·
 needs review", and a "Have you cooked one?" card.
 **Recipe:** title, one-line description, the review label and "Built from ‹n› sources", serves / prep / cooking. A
 sticky ingredient list with a servings stepper and each ingredient's **sourcing rating for the reader's country**

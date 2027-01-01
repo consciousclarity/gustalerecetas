@@ -1,0 +1,332 @@
+/*
+ * THE INGREDIENTS, ON THEIR SHELVES (docs/design/PAGES.md "Ingredients").
+ *
+ * The rules are those of entities.css: tokens only, the DOM order is the
+ * reading order, every column is minmax(0, 1fr), hover and focus at the end.
+ */
+
+.shelves {
+  padding-block-end: var(--space-9);
+}
+
+.shelves [hidden] {
+  display: none;
+}
+
+.shelves__head {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  padding-block: var(--space-6);
+}
+
+.shelves__label {
+  display: block;
+  font-weight: 500;
+  margin-block-end: var(--space-2);
+}
+
+.shelves__input {
+  width: 100%;
+}
+
+.shelves__order {
+  display: flex;
+  gap: var(--space-5);
+  margin-block-start: var(--space-2);
+}
+
+.shelves__order button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--sub);
+  font-family: var(--body);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.shelves__order button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.shelves__none {
+  padding-block: var(--space-6);
+}
+
+/* ── The tiles: one for each shelf ── */
+
+.shelves__nav {
+  scroll-margin-block-start: calc(var(--nav-h) + var(--space-4));
+}
+
+.shelves__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shelf-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: 0 var(--space-2);
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.shelf-tile img {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.shelf-tile__name {
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  font-family: var(--display);
+  font-size: var(--fs-lede);
+  line-height: var(--lh-snug);
+}
+
+.shelf-tile__count {
+  padding: var(--space-4) var(--space-3) 0 0;
+  color: var(--sub);
+  font-size: var(--fs-small);
+  line-height: 1;
+}
+
+/* ── A shelf ── */
+
+.shelf {
+  padding-block-start: var(--space-7);
+}
+
+.shelf__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.shelf__head h2 {
+  margin: 0;
+  font-size: var(--fs-display-2);
+  min-width: 0;
+  scroll-margin-block-start: calc(var(--nav-h) + var(--space-4));
+}
+
+.shelf__up {
+  flex: none;
+  padding-block: var(--space-3);
+  color: var(--accent-dark);
+  font-size: var(--fs-small);
+  text-underline-offset: 3px;
+}
+
+.shelf__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
+.shelf-card {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shelf-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.shelf-card span {
+  display: block;
+}
+
+.shelf-card__name {
+  margin-block-start: var(--space-3);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  line-height: var(--lh-display);
+}
+
+.shelf-card__short,
+.shelf-card__map {
+  margin-block-start: var(--space-2);
+  color: var(--sub);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+}
+
+.shelf-card .shelf-card__map {
+  color: var(--accent-dark);
+}
+
+/*
+   THE NAMES WITHOUT A DRAWING YET. They stand beside the cards and take
+   the columns that the cards leave free.
+ */
+.shelf__names {
+  grid-column: 1 / -1;
+  columns: 2;
+  column-gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.shelf__names li {
+  break-inside: avoid;
+  border-block-end: 1px solid var(--line);
+}
+
+.shelf__names a {
+  display: block;
+  padding-block: var(--space-3);
+  color: inherit;
+  line-height: var(--lh-snug);
+  text-decoration: none;
+}
+
+/* ── A to Z ── */
+
+.shelves__letters {
+  columns: 2;
+  column-gap: var(--space-4);
+}
+
+.shelf-letter {
+  margin-block-end: var(--space-5);
+}
+
+.shelf-letter__name {
+  margin: 0;
+  break-after: avoid;
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+}
+
+.shelf-letter .shelf__names {
+  columns: 1;
+  border-block-start-color: var(--line-strong);
+}
+
+/* On a phone, a card alone in its row has its words beside the drawing. */
+@media (max-width: 899px) {
+  .shelf-card:nth-last-child(2):nth-child(odd):not([hidden]),
+  .shelf-card:last-child:nth-child(odd):not([hidden]) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-4);
+  }
+
+  .shelf-card:nth-last-child(2):nth-child(odd) img,
+  .shelf-card:last-child:nth-child(odd) img {
+    grid-row: 1 / -1;
+  }
+
+  .shelf-card:nth-last-child(2):nth-child(odd) span,
+  .shelf-card:last-child:nth-child(odd) span {
+    grid-column: 2;
+  }
+
+  .shelf-card:nth-last-child(2):nth-child(odd) .shelf-card__name,
+  .shelf-card:last-child:nth-child(odd) .shelf-card__name {
+    margin-block-start: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .shelves__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem);
+    align-items: end;
+  }
+
+  .shelves__tiles,
+  .shelf__body {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .shelves__tiles {
+    gap: var(--space-4);
+  }
+
+  .shelf {
+    padding-block-start: var(--space-8);
+  }
+
+  .shelf__names {
+    columns: 4;
+    column-gap: var(--space-5);
+  }
+
+  .shelf-card:nth-child(4n + 1) + .shelf__names {
+    grid-column: span 3;
+    columns: 3;
+  }
+
+  .shelf-card:nth-child(4n + 2) + .shelf__names {
+    grid-column: span 2;
+    columns: 2;
+  }
+
+  .shelf-card:nth-child(4n + 3) + .shelf__names {
+    grid-column: span 1;
+    columns: 1;
+  }
+
+  .shelves__letters {
+    columns: 4;
+    column-gap: var(--space-5);
+  }
+}
+
+/* ── Hover and focus ── */
+
+.shelf-tile:hover {
+  border-color: var(--accent);
+}
+
+.shelf-tile:hover .shelf-tile__name,
+.shelf-card:hover .shelf-card__name,
+.shelf__names a:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shelf-tile:focus-visible,
+.shelf-card:focus-visible,
+.shelf__names a:focus-visible,
+.shelf__up:focus-visible,
+.shelves__order button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

@@ -34,48 +34,20 @@
  *     from its part is worse than a marker that overlaps slightly;
  *   - the push is symmetric, so neither marker claims priority.
  *
- * And the honest part: if two markers are SO close that they cannot
- * be separated within the allowed distance, they are left where they
- * are. The record says where they are, and the reader gets the
- * legend — which names every part, in order, with its number — and
- * that is the accessible path to the same information.
+ * A marker is ALWAYS a button. When two parts are too close even for
+ * the minimum, the numbered legend does the same job with room
+ * between its rows (SC 2.5.8, "Equivalent" exception). A marker that
+ * looks clickable and does nothing is what readers report as broken.
  */
 
 /**
  * THE TARGET SIZE, IN CSS PIXELS.
  *
- * WCAG 2.2 SC 2.5.8 (Target Size, Minimum) asks for a 24x24 target,
- * OR 24px of clear space around it. The site aims higher — 44x44 —
- * wherever the drawing has room for it.
- *
- * On a phone it does not. The drawing is 280px wide there, and eight
- * markers cannot all be 44px apart: two neighbouring parts are 20px
- * apart, and two 44px targets centred on them overlap. An overlapped
- * target has less than 24px of clear space, so it FAILS SC 2.5.8.
- *
- * And the geometry cannot be fixed by shrinking the target either:
- * eight markers in a 280x176 drawing cannot each have 24px of clear
- * space, whatever size they are. That is arithmetic, not a bug.
- *
- * So there are TWO answers, and the component picks between them:
- *
- *   1. THE MARKERS ARE INTERACTIVE. The target is 44px where the
- *      drawing has room, and the minimum where it does not. The
- *      markers are pushed apart to make room, within an allowance
- *      that bounds how far a marker may drift from where the record
- *      put it.
- *
- *   2. THE MARKERS ARE AN ILLUSTRATION. When the drawing is too
- *      small for the markers to be compliant targets, they are drawn
- *      but NOT as buttons — the drawing shows where the parts are,
- *      and the LEGEND beside it carries the interaction, because the
- *      legend is a list of rows with room between them.
- *
- * The second answer is the honest one. A marker that cannot be a
- * compliant target must not pretend to be one: a 20px dot that looks
- * like a button and is not one is worse than no dot at all. The
- * reader gets the same information — every part, named and numbered,
- * in the legend — and the drawing gets to be a drawing.
+ * WCAG 2.2 SC 2.5.8 (Target Size, Minimum) asks for a 24x24 target.
+ * The site aims higher, 44x44, wherever the drawing has room for it,
+ * and drops to 24x24 where it does not (a phone). A target of at
+ * least 24x24 that nothing overlaps passes by its size, so two
+ * markers only need their centres one target apart.
  */
 
 /** The target the site aims for when the drawing has room. */
@@ -97,51 +69,12 @@ export const MARKER_TARGET_MIN_PX = 24;
 export const MARKER_MAX_PUSH_PX = 12;
 
 /**
- * THE CLEAR SPACE, IN CSS PIXELS.
+ * THE TARGET SIZE FOR THIS DRAWING: the house target when the markers
+ * can be kept from overlapping at it, the WCAG minimum otherwise.
  *
- * WCAG 2.2 SC 2.5.8 (Target Size, Minimum) passes a target if it is
- * 24x24, OR if it has 24px of clear space around it.
+ * Asked of the geometry rather than of the width: two drawings of the
+ * same width can have very differently spaced parts.
  *
- * A target that OVERLAPS another target does not have 24px of clear
- * space, so it has to be 24x24 itself -- and if two of them overlap,
- * neither is. So a pair of interactive markers needs their CENTRES at
- * least this far apart:
- *
- *     the target's own size + the clear space
- *
- * That is why the separation does not use the target size directly.
- * A pair of 24px targets 24px apart have their centres 24px apart and
- * the clear space between them is ZERO. They touch.
- */
-export const MARKER_CLEAR_SPACE_PX = 24;
-
-/**
- * THE DECISION.
- *
- * Whether the drawing's markers can be interactive at this size, and
- * at what target.
- *
- * The decision is EMPIRICAL, not a threshold on the width: the
- * markers are interactive if they can be separated at the house
- * target within the allowance, and at the WCAG minimum if they can be
- * separated at THAT.
- *
- * A threshold on the width alone would be a guess about a particular
- * drawing's particular geometry. Asking the geometry is the honest
- * way: two drawings with the same width can have very differently
- * spaced parts.
- *
- * If neither works, the markers are an ILLUSTRATION and the legend
- * carries the interaction.
- */
-export interface MarkerPlan {
-  /** The target size in CSS pixels, when the markers are interactive. */
-  target: number;
-  /** Whether the markers may be interactive buttons at all. */
-  interactive: boolean;
-}
-
-/**
  * @param points    the markers, in CSS pixels
  * @param targetPx  the target the site aims for
  * @param maxPushPx the most a marker may be moved
@@ -150,51 +83,31 @@ export function planMarkers(
   points: MarkerPoint[],
   targetPx: number = MARKER_TARGET_PX,
   maxPushPx: number = MARKER_MAX_PUSH_PX,
-): MarkerPlan {
-  // Nothing to separate: one marker, or none. It can be a button.
-  if (points.length < 2) return { target: targetPx, interactive: true };
-
-  // Can they be separated at the house target, within the allowance?
-  //
-  // The separation distance is the target's own size PLUS the clear
-  // space, because two overlapping targets each lose their 24x24
-  // exemption and fall back to needing 24px of clear space.
-  if (canSeparate(points, targetPx, maxPushPx)) {
-    return { target: targetPx, interactive: true };
-  }
-
-  // Can they be separated at the WCAG minimum, within the allowance?
-  if (canSeparate(points, MARKER_TARGET_MIN_PX, maxPushPx)) {
-    return { target: MARKER_TARGET_MIN_PX, interactive: true };
-  }
-
-  // Neither. The markers are an illustration, and the legend beside
-  // them carries the interaction.
-  return { target: MARKER_TARGET_MIN_PX, interactive: false };
+): { target: number } {
+  return {
+    target: canSeparate(points, targetPx, maxPushPx)
+      ? targetPx
+      : MARKER_TARGET_MIN_PX,
+  };
 }
 
 /**
- * Whether the markers can all be pushed apart far enough, within the
- * allowance.
- *
- * "Far enough" is the target's size PLUS the required clear space:
- * two targets of that size need that much between their centres for
- * each of them to keep 24px of clear space around it.
+ * Whether the markers can all be pushed apart, within the allowance,
+ * until no two targets of this size overlap.
  */
 function canSeparate(
   points: MarkerPoint[],
   target: number,
   maxPushPx: number,
 ): boolean {
-  const need = target + MARKER_CLEAR_SPACE_PX;
-  const separated = separateMarkers(points, need, maxPushPx);
+  const separated = separateMarkers(points, target, maxPushPx);
   for (let i = 0; i < separated.length; i += 1) {
     for (let j = i + 1; j < separated.length; j += 1) {
       const distance = Math.hypot(
         separated[j].x - separated[i].x,
         separated[j].y - separated[i].y,
       );
-      if (distance < need - 1e-9) return false;
+      if (distance < target - 1e-9) return false;
     }
   }
   return true;

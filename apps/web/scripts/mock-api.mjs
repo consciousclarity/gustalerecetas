@@ -1916,6 +1916,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // GET /api/recipes/<slug> — one published recipe, as the API answered it.
+  const recipeMatch = url.pathname.match(/^\/api\/recipes\/([^/]+)$/);
+  if (recipeMatch && req.method === "GET") {
+    const detail = RECIPES.details?.[decodeURIComponent(recipeMatch[1])];
+    res.statusCode = detail ? 200 : 404;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(detail ?? { error: "not_found", code: 404 }));
+    return;
+  }
+
   // GET /api/dishes/featured — the Startpage's twelve, chosen by a RULE.
   //
   // The rule, applied here the same way the API applies it: a dish

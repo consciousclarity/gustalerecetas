@@ -3,31 +3,41 @@
  * THE RECIPE PAGE — `/recipes/<slug>` (WP-V4 Step 6, docs/design/PAGES.md).
  *
  * Herb-green theme only here (`theme="recipes"` on the enclosing Layout).
- * Server-renders every ingredient, step, note, and confidence record in the
- * HTML while hydrating `RecipeCookIsland` for the servings stepper, per-country
- * sourcing ratings, Done/Now step tracking, and built-in wait timers.
+ * Server-renders every ingredient, step, note, dish cover, timeline,
+ * method decisions, and confidence record in the HTML while hydrating
+ * `RecipeCookIsland` for the servings stepper, Metric/US toggle, ingredient
+ * check-off & preview popover, Cook Mode, Done/Now step tracking, and timers.
  */
 import "../styles/recipes.css";
 import type {
   RecipeConfidence,
+  RecipeCover,
+  RecipeDifficulty,
   RecipeIngredient,
   RecipeKitchenTested,
+  RecipeLayout,
   RecipeReproducibleSpec,
   RecipeSentence,
   RecipeSource,
   RecipeStepSpec,
+  RecipeSubstitute,
 } from "../lib/recipes";
 import {
+  buildCoverSrcSet,
+  formatDuration,
   formatEquipmentSpec,
   formatTemperaturePair,
   formatYieldWeight,
+  isoDuration,
   pickRecipeLines,
   totalRecipeMinutes,
 } from "../lib/recipesModel";
 import {
   builtFromSourcesLine,
+  DIFFICULTY_LABELS,
   RECIPE_BEFORE_TITLE,
   RECIPE_CONDITION_TEXT,
+  RECIPE_DECISIONS_TITLE,
   RECIPE_FAILURES_TITLE,
   RECIPE_KEEPING_TITLE,
   RECIPE_KEY_MOMENTS_TITLE,
@@ -45,33 +55,46 @@ export interface RecipePageProps {
   servings: number | null;
   prepMinutes: number | null;
   cookMinutes: number | null;
+  totalMinutes?: number | null;
+  difficulty?: RecipeDifficulty | null;
   publishedAt: string | null;
   dish: {
     slug: string;
     name: string;
   };
+  cover?: RecipeCover | null;
   sentences: RecipeSentence[];
   ingredients: RecipeIngredient[];
+  substitutes?: RecipeSubstitute[];
+  layout?: RecipeLayout | null;
   confidence: RecipeConfidence | null;
   kitchenTested?: RecipeKitchenTested;
   reproducibleSpec?: RecipeReproducibleSpec;
   sources?: RecipeSource[];
 }
 
+export type Props = RecipePageProps;
+
 const {
+  slug,
   title,
   contentType,
   servings,
   prepMinutes,
   cookMinutes,
+  totalMinutes: totalMinutesProp = null,
+  difficulty = null,
   dish,
+  cover = null,
   sentences,
   ingredients,
+  substitutes = [],
+  layout = null,
   confidence,
   kitchenTested,
   reproducibleSpec,
   sources = [],
-} = Astro.props;
+} = Astro.props as RecipePageProps;
 
 const isCooked =
   kitchenTested?.status === "cooked" && Boolean(kitchenTested.cookedOn);
@@ -112,9 +135,24 @@ const textSections = [
     items: lines("keeping"),
   },
 ].filter((section) => section.items.length > 0);
-const totalMinutes =
-  reproducibleSpec?.totalMinutes ??
-  totalRecipeMinutes(prepMinutes, cookMinutes);
+const activeMinutes = layout?.activeMin ?? prepMinutes;
+const totalMinutes = totalRecipeMinutes(
+  prepMinutes,
+  cookMinutes,
+  layout?.totalMin ?? reproducibleSpec?.totalMinutes ?? totalMinutesProp,
+);
+const yieldPieces =
+  layout?.yieldPieces ?? reproducibleSpec?.yieldPieces ?? null;
+const piecesApprox =
+  layout?.piecesApprox ?? reproducibleSpec?.piecesApprox ?? false;
+const yieldLabel =
+  yieldPieces != null
+    ? `${piecesApprox ? "~" : ""}${yieldPieces} pieces`
+    : servings != null
+      ? String(servings)
+      : null;
+const yieldHeading = yieldPieces != null ? "Makes" : "Serves";
+
 const equipmentSpecs = reproducibleSpec?.equipment ?? [];
 const endpointSpecs: RecipeStepSpec[] = (
   reproducibleSpec?.stepSpecs ?? []
@@ -124,6 +162,34 @@ const endpointSpecs: RecipeStepSpec[] = (
     s.internalTempC !== null ||
     s.physicalEndpoint !== null,
 );
+
+const timeline = layout?.timeline ?? [];
+const timelineTotal = timeline.reduce((acc, seg) => acc + seg.minutes, 0);
+
+// The bar is an SVG, so that a segment's width is data (an attribute) and
+// not an inline style. Everything is in percent of the bar.
+const TIMELINE_GAP = 0.8;
+let timelineAt = 0;
+const timelineBar = timeline.map((seg) => {
+  const share = (seg.minutes / timelineTotal) * 100;
+  const x = timelineAt;
+  timelineAt += share;
+  return {
+    mode: seg.mode,
+    x: `${x.toFixed(2)}%`,
+    width: `${Math.max(share - TIMELINE_GAP, 0.5).toFixed(2)}%`,
+    label: `${seg.label ?? (seg.mode === "waiting" ? "Waiting" : "Hands-on")}: ${formatDuration(seg.minutes)}`,
+  };
+});
+const timelineText = `Hands-on and waiting time, in order. ${timeline
+  .map(
+    (seg) =>
+      `${formatDuration(seg.minutes)} ${seg.mode === "waiting" ? "waiting" : "hands-on"}`,
+  )
+  .join(", ")}.`;
+const methodDecisions = layout?.methodDecisions ?? [];
+
+const coverSrcSet = buildCoverSrcSet(cover?.variantsUrls);
 
 const failingConditions = (() => {
   if (!confidence) return [] as { id: string; detail: string }[];
@@ -143,7 +209,55 @@ const failingConditions = (() => {
 })();
 
 const confidenceLabel = confidence ? confidence.level : null;
+
+// Clean Schema.org Recipe JSON-LD (never aggregateRating or nutrition per RECIPE-STYLE.md).
+const recipeJsonLd: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  name: title,
+  description: intro[0]?.text ?? `A documented recipe for ${dish.name}.`,
+  url: `https://gustale.com/recipes/${slug}`,
+  // A crawler reads this outside the site, so the address is absolute.
+  ...(cover?.publicUrl
+    ? { image: [new URL(cover.publicUrl, "https://gustale.com").href] }
+    : {}),
+  ...(yieldLabel ? { recipeYield: yieldLabel } : {}),
+  // prepTime is the time BEFORE the cooking. The hands-on time also counts
+  // work at the stove, so it does not belong here.
+  ...(isoDuration(prepMinutes) ? { prepTime: isoDuration(prepMinutes) } : {}),
+  ...(isoDuration(cookMinutes) ? { cookTime: isoDuration(cookMinutes) } : {}),
+  ...(isoDuration(totalMinutes)
+    ? { totalTime: isoDuration(totalMinutes) }
+    : {}),
+  ...(ingredients.length > 0
+    ? {
+        recipeIngredient: ingredients.map((i) =>
+          [
+            i.quantity ?? "",
+            i.unit ?? "",
+            i.ingredient.name,
+            i.preparationNote ? `(${i.preparationNote})` : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ),
+      }
+    : {}),
+  ...(steps.length > 0
+    ? {
+        recipeInstructions: steps.map((s) => ({
+          "@type": "HowToStep",
+          text: s.text,
+        })),
+      }
+    : {}),
+};
 ---
+
+<script
+  type="application/ld+json"
+  set:html={JSON.stringify(recipeJsonLd).replace(/</g, "\\u003c")}
+/>
 
 <article class="rc-page" aria-labelledby="recipe-title">
   <div class="rc-wrap">
@@ -153,87 +267,133 @@ const confidenceLabel = confidence ? confidence.level : null;
       <a href={atlasDishHref}>{dish.name}</a>
     </nav>
 
-    <header class="rc-head">
-      <p class="rc-kicker">
-        {contentType !== "recipe" ? contentType : "Recipe"} · {dish.name}
-      </p>
-      <h1 id="recipe-title" class="rc-title">{title}</h1>
-      <p class="rc-lede">
-        {intro[0]?.text ?? `A documented recipe for ${dish.name}.`}
-      </p>
+    <header class={cover?.publicUrl ? "rc-head rc-head--with-photo" : "rc-head"}>
+      <div class="rc-head__text">
+        <p class="rc-kicker">
+          {contentType !== "recipe" ? contentType : "Recipe"} · {dish.name}
+        </p>
+        <h1 id="recipe-title" class="rc-title">{title}</h1>
+        <p class="rc-lede">
+          {intro[0]?.text ?? `A documented recipe for ${dish.name}.`}
+        </p>
 
-      <div class="rc-meta-row">
-        <span
-          class={`rc-badge ${isCooked ? "rc-badge--cooked" : "rc-badge--uncooked"}`}
-          data-kitchen-tested={isCooked ? "cooked" : "not_cooked"}
-        >
-          {reviewBadge}
-        </span>
-        <span class="rc-sources-count">{sourcesLine}</span>
+        <div class="rc-meta-row">
+          <span
+            class={`rc-badge ${isCooked ? "rc-badge--cooked" : "rc-badge--uncooked"}`}
+            data-kitchen-tested={isCooked ? "cooked" : "not_cooked"}
+          >
+            {reviewBadge}
+          </span>
+          <span class="rc-sources-count">{sourcesLine}</span>
+        </div>
       </div>
+
+      {cover?.publicUrl && (
+        <figure class="rc-hero-photo">
+          <img
+            src={cover.publicUrl}
+            srcset={coverSrcSet}
+            sizes="(min-width: 900px) 320px, 100vw"
+            alt={cover.altText ?? dish.name}
+            width={cover.width ?? undefined}
+            height={cover.height ?? undefined}
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      )}
     </header>
 
-    {(servings != null ||
-      reproducibleSpec?.yieldPieces != null ||
+    {(yieldLabel != null ||
       reproducibleSpec?.yieldWeightG != null ||
-      totalMinutes != null) && (
-      <dl class="rc-facts">
-        {servings != null && (
-          <div class="rc-fact">
-            <dt>Serves</dt>
-            <dd>{servings}</dd>
+      totalMinutes != null ||
+      difficulty != null) && (
+      <div class="rc-facts-block">
+        <dl class="rc-facts">
+          {yieldLabel != null && (
+            <div class="rc-fact">
+              <dt>{yieldHeading}</dt>
+              <dd>{yieldLabel}</dd>
+            </div>
+          )}
+          {reproducibleSpec?.yieldWeightG != null && (
+            <div class="rc-fact">
+              <dt>Tested weight</dt>
+              <dd>{formatYieldWeight(reproducibleSpec.yieldWeightG)}</dd>
+            </div>
+          )}
+          {activeMinutes != null && (
+            <div class="rc-fact">
+              <dt>{layout?.activeMin != null ? "Active" : "Prep"}</dt>
+              <dd>{formatDuration(activeMinutes)}</dd>
+            </div>
+          )}
+          {cookMinutes != null && (
+            <div class="rc-fact">
+              <dt>Cook</dt>
+              <dd>{formatDuration(cookMinutes)}</dd>
+            </div>
+          )}
+          {totalMinutes != null && (
+            <div class="rc-fact">
+              <dt>Total</dt>
+              <dd>{formatDuration(totalMinutes)}</dd>
+            </div>
+          )}
+          {difficulty != null && (
+            <div class="rc-fact">
+              <dt>Difficulty</dt>
+              <dd>{DIFFICULTY_LABELS[difficulty]}</dd>
+            </div>
+          )}
+        </dl>
+
+        {timeline.length > 0 && timelineTotal > 0 && (
+          <div class="rc-timeline">
+            <svg class="rc-timeline__bar" role="img" aria-label={timelineText}>
+              {timelineBar.map((seg) => (
+                <rect
+                  class={`rc-timeline__seg rc-timeline__seg--${seg.mode}`}
+                  x={seg.x}
+                  y="0"
+                  width={seg.width}
+                  height="100%"
+                >
+                  <title>{seg.label}</title>
+                </rect>
+              ))}
+            </svg>
+            <div class="rc-timeline__legend" aria-hidden="true">
+              <span class="rc-timeline__key">
+                <span class="rc-timeline__dot rc-timeline__dot--active" aria-hidden="true" />
+                Hands-on
+              </span>
+              <span class="rc-timeline__key">
+                <span class="rc-timeline__dot rc-timeline__dot--waiting" aria-hidden="true" />
+                Waiting
+              </span>
+            </div>
           </div>
         )}
-        {reproducibleSpec?.yieldPieces != null && (
-          <div class="rc-fact">
-            <dt>Yield</dt>
-            <dd>
-              {reproducibleSpec.piecesApprox ? "About " : ""}
-              {reproducibleSpec.yieldPieces} pieces
-            </dd>
-          </div>
-        )}
-        {reproducibleSpec?.yieldWeightG != null && (
-          <div class="rc-fact">
-            <dt>Tested weight</dt>
-            <dd>{formatYieldWeight(reproducibleSpec.yieldWeightG)}</dd>
-          </div>
-        )}
-        {prepMinutes != null && (
-          <div class="rc-fact">
-            <dt>Prep</dt>
-            <dd>{prepMinutes} min</dd>
-          </div>
-        )}
-        {cookMinutes != null && (
-          <div class="rc-fact">
-            <dt>Cook</dt>
-            <dd>{cookMinutes} min</dd>
-          </div>
-        )}
-        {totalMinutes != null && (
-          <div class="rc-fact">
-            <dt>Total</dt>
-            <dd>{totalMinutes} min</dd>
-          </div>
-        )}
-      </dl>
+      </div>
     )}
 
     {(before.length > 0 || keyMoments.length > 0) && (
-      <section class="rc-section" aria-labelledby="recipe-before">
+      <section class="rc-section rc-section--compact" aria-labelledby="recipe-before">
         <h2 id="recipe-before" class="rc-section-title">
           {RECIPE_BEFORE_TITLE}
         </h2>
-        <ul class="rc-prose rc-list">
-          {before.map((item) => (
-            <li>{item.text}</li>
-          ))}
-        </ul>
+        {before.length > 0 && (
+          <ul class="rc-prose rc-list">
+            {before.map((item) => (
+              <li>{item.text}</li>
+            ))}
+          </ul>
+        )}
         {keyMoments.length > 0 && (
           <>
             <h3 class="rc-conditions__title">{RECIPE_KEY_MOMENTS_TITLE}</h3>
-            <ul class="rc-prose rc-list">
+            <ul class="rc-prose rc-list rc-list--key">
               {keyMoments.map((item) => (
                 <li>{item.text}</li>
               ))}
@@ -245,9 +405,13 @@ const confidenceLabel = confidence ? confidence.level : null;
 
     {(ingredients.length > 0 || steps.length > 0) ? (
       <RecipeCookIsland
+        slug={slug}
+        title={title}
         baseServings={servings}
         ingredients={ingredients}
         steps={steps}
+        substitutes={substitutes}
+        layout={layout}
         client:load
       />
     ) : (
@@ -346,6 +510,29 @@ const confidenceLabel = confidence ? confidence.level : null;
             </li>
           ))}
         </ul>
+      )}
+
+      {methodDecisions.length > 0 && (
+        <details class="rc-decisions">
+          <summary class="rc-decisions__summary">
+            {RECIPE_DECISIONS_TITLE} ({methodDecisions.length})
+          </summary>
+          <ul class="rc-decisions__list">
+            {methodDecisions.map((d) => (
+              <li class="rc-decisions__item">
+                <p class="rc-decisions__choice">
+                  <strong>{d.choice}</strong>
+                  {d.basis && (
+                    <span class="rc-decisions__basis">
+                      {d.basis.replace(/_/g, " ")}
+                    </span>
+                  )}
+                </p>
+                <p class="rc-decisions__reason">{d.reason}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {confidence ? (
