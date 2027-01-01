@@ -295,14 +295,6 @@ const quickResults = await getFeaturedDishes(QUICK_RESULTS)
             <span class="nav-mobile-link__desc">Countries and regions without the map.</span>
           </a>
           <a
-            href="/families"
-            class:list={['nav-mobile-link', { 'nav-mobile-link--on': isSectionActive('/families', pathname) }]}
-            aria-current={isSectionActive('/families', pathname) ? 'page' : undefined}
-          >
-            <span class="nav-mobile-link__label">Food families</span>
-            <span class="nav-mobile-link__desc">Browse by the shape a dish takes.</span>
-          </a>
-          <a
             href="/explore"
             class:list={['nav-mobile-link', { 'nav-mobile-link--on': isSectionActive('/explore', pathname) }]}
             aria-current={isSectionActive('/explore', pathname) ? 'page' : undefined}
