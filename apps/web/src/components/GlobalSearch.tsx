@@ -142,10 +142,10 @@ export function GlobalSearch({
   const statusId = `gs-status-${placement}-${reactId}`;
   const placeholder = isGeo
     ? placement === "drawer" || variant === "full"
-      ? "Search dishes, countries, threads…"
+      ? "Search dishes, countries, routes…"
       : "Search Atlas"
     : placement === "drawer" || variant === "full"
-      ? "Search dishes, ingredients, threads…"
+      ? "Search dishes, ingredients, routes…"
       : "Search";
 
   useEffect(() => {
@@ -406,12 +406,9 @@ export function GlobalSearch({
           {showHelp && (
             <div className="gs-help" role="region" aria-label="Search tips">
               <p className="gs-help-lead">
-                Search dishes, countries, food families, threads and
-                ingredients.
+                Search dishes, countries, food families, routes and ingredients.
               </p>
-              <p className="gs-help-label">
-                {isGeo ? "Atlas browse" : "Recipes browse"}
-              </p>
+              <p className="gs-help-label">Browse Gustale</p>
               <ul className="gs-browse-list">
                 {helpLinks.map((link) => (
                   <li key={link.href}>

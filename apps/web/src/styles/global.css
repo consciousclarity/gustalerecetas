@@ -5265,6 +5265,28 @@ a.dish-first__ing:hover {
   transform: translateX(3px);
 }
 
+.lin-early {
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.lin-early__head {
+  margin-block-end: var(--space-4);
+}
+.lin-early__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--display);
+  font-size: var(--fs-display-3);
+  font-weight: 400;
+  color: var(--ink);
+}
+.lin-early__note {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--sub);
+  max-width: 56ch;
+}
+
 /* ===========================================================
    LINEAGE DETAIL PAGE
    =========================================================== */

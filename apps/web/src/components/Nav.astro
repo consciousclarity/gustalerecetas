@@ -284,6 +284,36 @@ const quickResults = await getFeaturedDishes(QUICK_RESULTS)
 
         <div class="nav-mobile-divider" role="presentation"></div>
 
+        <p class="nav-mobile-section" id="nav-mobile-ways-label">More ways in</p>
+        <div role="group" aria-labelledby="nav-mobile-ways-label">
+          <a
+            href="/places"
+            class:list={['nav-mobile-link', { 'nav-mobile-link--on': isSectionActive('/places', pathname) }]}
+            aria-current={isSectionActive('/places', pathname) ? 'page' : undefined}
+          >
+            <span class="nav-mobile-link__label">Places</span>
+            <span class="nav-mobile-link__desc">Countries and regions without the map.</span>
+          </a>
+          <a
+            href="/families"
+            class:list={['nav-mobile-link', { 'nav-mobile-link--on': isSectionActive('/families', pathname) }]}
+            aria-current={isSectionActive('/families', pathname) ? 'page' : undefined}
+          >
+            <span class="nav-mobile-link__label">Food families</span>
+            <span class="nav-mobile-link__desc">Browse by the shape a dish takes.</span>
+          </a>
+          <a
+            href="/explore"
+            class:list={['nav-mobile-link', { 'nav-mobile-link--on': isSectionActive('/explore', pathname) }]}
+            aria-current={isSectionActive('/explore', pathname) ? 'page' : undefined}
+          >
+            <span class="nav-mobile-link__label">Compare dishes</span>
+            <span class="nav-mobile-link__desc">Put two to four dishes side by side.</span>
+          </a>
+        </div>
+
+        <div class="nav-mobile-divider" role="presentation"></div>
+
         <div class="nav-mobile-auth">
           <AuthMenu client:load variant="mobile" />
         </div>

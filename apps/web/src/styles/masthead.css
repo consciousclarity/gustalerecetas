@@ -387,14 +387,32 @@
 /* ── The breakpoint ───────────────────────────────────────────────────── */
 
 /*
-   THE BREAKPOINT MOVES FROM 960 PX TO 1200 PX.
+   COMPACT DESKTOP (1025 px – 1200 px).
 
-   The five primary links need room of their own, plus the brand, the
-   search field and the right-hand auth block. Below 1200 px there is
-   not enough room for all of that, so the primary nav and the header
-   search collapse into the phone sheet.
+   Tighten link padding and search width so standard laptop and
+   split-screen viewports keep the desktop masthead instead of
+   collapsing prematurely into the phone sheet.
 */
-@media (max-width: 1200px) {
+@media (max-width: 1200px) and (min-width: 1025px) {
+  .gst-nav-in {
+    gap: var(--space-2);
+  }
+  .gst-navlink {
+    padding: var(--space-1) var(--space-2);
+  }
+  .gst-header-search {
+    max-width: 13rem;
+  }
+}
+
+/*
+   COLLAPSE TO THE PHONE SHEET (<= 1024 px).
+
+   Below 1024 px there is not enough room for the five primary links,
+   search field, Add a dish, and auth menu on one row, so they move
+   into the full-screen sheet.
+*/
+@media (max-width: 1024px) {
   .gst-navlinks {
     display: none;
   }
