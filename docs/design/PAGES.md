@@ -13,7 +13,7 @@ Every page works at 390 px and 1440 px; "‹…›" below means data from the AP
 3. **Start with a dish:** 4 `DishCard`s, "All ‹n› dishes →".
 4. **Three ways in:** By place (atlas) · By form (families) · By ingredient — cards with a spot illustration each.
 5. **Evidence strip:** "Every claim carries one label." + the four labels + Sabi: "And when nobody knows yet, I'll say so."
-Phone: one column; the menu is a full-screen sheet with search, quick results and the nav.
+Phone: one column; the menu is a full-screen sheet with search and the nav (no quick results: removed 2027-01-01, they only took up space).
 
 ## Dishes `/dishes`
 H1, lede with the count, a Sabi line ("Not sure where to start? Try a family, or a place you know."). A sticky filter

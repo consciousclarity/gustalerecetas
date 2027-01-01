@@ -189,12 +189,3 @@ export const HOME_EVIDENCE_LABELS = [
     meaning: "No source is attached yet.",
   },
 ] as const;
-
-/**
- * SABI'S PHONE-SHEET LINE.
- *
- * The sheet is the whole navigation on a phone. It needs no line of
- * its own — but the quick results need a heading, and a heading is not
- * a Sabi line. This is that heading.
- */
-export const HOME_QUICK_RESULTS_HEADING = "Quick results";
