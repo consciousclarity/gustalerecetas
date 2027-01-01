@@ -372,21 +372,17 @@ describe("the shared masthead", () => {
     assert.match(NAV, /class="gst-wordmark"/);
   });
 
-  it("the sheet has search, quick results and the nav", () => {
+  it("the sheet has search and the nav, and no quick results", () => {
     assert.match(NAV, /nav-mobile-search-slot/, "the sheet has a search slot");
-    assert.match(NAV, /nav-mobile-quick/, "the sheet has quick results");
+    assert.doesNotMatch(NAV, /nav-mobile-quick/, "the quick results are gone");
     assert.match(NAV, /nav-mobile-nav-slot/, "the sheet has the nav");
     // The sheet's search is NOT hidden in menu mode: the spec says
-    // the sheet has all three, together.
+    // the sheet has both, together.
     assert.doesNotMatch(
       read("styles/masthead.css"),
       /data-mode='menu'\]\s*\[data-panel-section='search'\]\s*\{\s*display:\s*none/,
       "the sheet keeps its search in menu mode",
     );
-  });
-
-  it("the quick results are build-time dishes, not a runtime fetch", () => {
-    assert.match(NAV, /await getFeaturedDishes\(QUICK_RESULTS\)/);
   });
 });
 

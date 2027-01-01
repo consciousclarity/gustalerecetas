@@ -26,9 +26,10 @@
  *     carries a small Sabi mark (36 px desktop, 30 px phone) beside
  *     the wordmark."
  *
- *   * The phone's menu is a FULL-SCREEN SHEET, with search, QUICK
- *     RESULTS and the nav. PAGES.md: "the menu is a full-screen sheet
- *     with search, quick results and the nav".
+ *   * The phone's menu is a FULL-SCREEN SHEET, with search and the
+ *     nav. PAGES.md: "the menu is a full-screen sheet with search and
+ *     the nav". (It also had four "quick results" until 2027-01-01;
+ *     they were removed because they only took up space.)
  *
  *   * The nav is FIVE items, read from `lib/sections.ts` (Atlas,
  *     Dishes, Threads, Ingredients, Recipes).
@@ -187,8 +188,8 @@
 
    The panel used to be a drawer that started below the header bar
    (`top: 68px`, `max-height: min(calc(100dvh - 68px), 720px)`).
-   PAGES.md: "the menu is a full-screen sheet with search, quick
-   results and the nav".
+   PAGES.md: "the menu is a full-screen sheet with search and the
+   nav".
 
    So it covers the viewport, its own scroll is its own, and its
    toolbar STICKS to the top so the close button is always
@@ -242,60 +243,6 @@
 }
 .nav-mobile-section {
   margin: var(--space-3) var(--space-3) var(--space-2);
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-
-/* ── The quick results ────────────────────────────────────────────────── */
-
-/*
-   QUICK RESULTS.
-
-   PAGES.md: the sheet has "search, quick results and the nav". The
-   quick results are the site's own suggestions -- a short list a
-   reader can jump to without typing anything.
-
-   They are a LIST in a LABELLED GROUP, so a screen reader can say
-   how many there are and where the group starts.
-*/
-.nav-mobile-quick {
-  margin-block-start: var(--space-4);
-}
-.nav-mobile-quick__label {
-  margin: 0 0 var(--space-2);
-  padding-inline: var(--space-3);
-  font-family: var(--mono);
-  font-size: var(--fs-meta);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--sub);
-}
-.nav-mobile-quick__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--space-1);
-}
-.nav-mobile-quick__link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: var(--fs-body);
-}
-.nav-mobile-quick__link:hover {
-  background: var(--card);
-}
-.nav-mobile-quick__kind {
-  margin-inline-start: auto;
   font-family: var(--mono);
   font-size: var(--fs-meta);
   letter-spacing: var(--tracking-caps);
@@ -365,18 +312,18 @@
 /* ── The mode visibility ──────────────────────────────────────────────── */
 
 /*
-   THE SHEET HAS SEARCH, QUICK RESULTS AND THE NAV.
+   THE SHEET HAS SEARCH AND THE NAV.
 
-   PAGES.md: "the menu is a full-screen sheet with search, quick
-   results and the nav". All three, together.
+   PAGES.md: "the menu is a full-screen sheet with search and the
+   nav". Both, together.
 
    The sheet used to be a two-mode drawer -- SEARCH or MENU, never
    both -- and the menu button opened the MENU, which HID the search.
    So the sheet a reader opened by tapping the menu button had no
    search in it, which is not what the spec asks for.
 
-   Now there is ONE mode: the sheet, with the search at the top, the
-   quick results under it, and the nav below that. The separate
+   Now there is ONE mode: the sheet, with the search at the top and
+   the nav below it. The separate
    search button still opens the sheet with the search FOCUSED, so
    both ways in work -- but the sheet itself always has the search.
 */
@@ -510,8 +457,7 @@
 .nav-mobile-link:focus-visible,
 .nav-mobile-toggle:focus-visible,
 .nav-mobile-search:focus-visible,
-.nav-mobile-close:focus-visible,
-.nav-mobile-quick__link:focus-visible {
+.nav-mobile-close:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

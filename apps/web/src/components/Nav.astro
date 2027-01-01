@@ -5,7 +5,6 @@
  */
 import "../styles/global.css";
 import "../styles/masthead.css";
-import { getFeaturedDishes } from "../lib/api";
 import { currentDomain } from "../lib/domain";
 import { isSectionActive, siteSections } from "../lib/sections";
 import { AuthMenu } from "./AuthMenu";
@@ -55,27 +54,6 @@ const addDishHref = "/dishes/new";
 // There is one site now, and the authoring form is a local path on
 // gustale.com, so the control is simply always there.
 const showAddDish = true;
-
-/*
-   THE QUICK RESULTS.
-
-   PAGES.md: the phone sheet has "search, quick results and the nav".
-
-   They are FOUR DISHES -- the site's own featured dishes, fetched at
-   BUILD TIME, because the masthead is on every page and a sheet that
-   had to wait on the network to show its links would be a sheet that
-   opened empty.
-
-   Four, because four is what fits a phone screen without scrolling
-   past the nav, and because the home page's "Start with a dish" shows
-   four too: the sheet's quick results and the page's cards are the
-   same four dishes, and a reader who taps through either one lands on
-   the same dish.
-*/
-const QUICK_RESULTS = 4;
-const quickResults = await getFeaturedDishes(QUICK_RESULTS)
-  .then((r) => (r.dishes ?? []).slice(0, QUICK_RESULTS))
-  .catch(() => []);
 ---
 
 <header class="gst-header" data-domain={domain}>
@@ -235,30 +213,6 @@ const quickResults = await getFeaturedDishes(QUICK_RESULTS)
       </div>
 
       <div class="nav-mobile-nav-slot" data-panel-section="menu">
-        {/*
-            THE QUICK RESULTS.
-
-            A labelled GROUP of links, so a screen reader can say how
-            many there are and where the group starts.
-        */}
-        {quickResults.length > 0 && (
-          <nav class="nav-mobile-quick" aria-label="Quick results">
-            <p class="nav-mobile-quick__label" id="nav-mobile-quick-label">
-              Quick results
-            </p>
-            <ul class="nav-mobile-quick__list" aria-labelledby="nav-mobile-quick-label">
-              {quickResults.map((dish) => (
-                <li>
-                  <a class="nav-mobile-quick__link" href={`/dishes/${dish.slug}`}>
-                    <span>{dish.canonicalName}</span>
-                    <span class="nav-mobile-quick__kind">Dish</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-
         <div class="nav-mobile-divider" role="presentation"></div>
 
         <p class="nav-mobile-section" id="nav-mobile-primary-label">Browse</p>
