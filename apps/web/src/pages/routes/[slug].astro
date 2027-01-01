@@ -43,7 +43,8 @@ import ThreadLocator from "../../components/ThreadLocator.astro";
 import ThreadMapIsland from "../../components/ThreadMapIsland";
 import ThreadStoryObserver from "../../components/ThreadStoryObserver";
 import Layout from "../../layouts/Layout.astro";
-import { getLineage } from "../../lib/api";
+import { getLineage, listAllIngredients } from "../../lib/api";
+import { buildFamilyDirectory, listAllDishes } from "../../lib/browse";
 import { buildAbort, isApiNotFound } from "../../lib/buildFailure";
 import { getDishPlace } from "../../lib/dishPlace";
 import {
@@ -190,6 +191,36 @@ function labelFor(map: Record<string, string>, key: string): string {
       .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
       .join(" ")
   );
+}
+
+// Cross-link base ingredients and related families ONLY when a matching
+// published page exists, so a route never sends a reader to a 404.
+const ingredientSlugByName = new Map<string, string>();
+const familySlugByName = new Map<string, string>();
+if (lin && (lin.baseIngredients.length > 0 || lin.relatedFamilies.length > 0)) {
+  try {
+    const [allIngredients, allDishes] = await Promise.all([
+      lin.baseIngredients.length > 0
+        ? listAllIngredients().catch(() => [])
+        : Promise.resolve([]),
+      lin.relatedFamilies.length > 0
+        ? listAllDishes({ status: "published" }).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+    for (const ing of allIngredients) {
+      ingredientSlugByName.set(
+        ing.canonicalName.trim().toLowerCase(),
+        ing.slug,
+      );
+      ingredientSlugByName.set(ing.slug.trim().toLowerCase(), ing.slug);
+    }
+    for (const fam of buildFamilyDirectory(allDishes)) {
+      familySlugByName.set(fam.name.trim().toLowerCase(), fam.slug);
+      familySlugByName.set(fam.slug.trim().toLowerCase(), fam.slug);
+    }
+  } catch {
+    // Non-fatal: traits fall back to plain labels if lookup fails.
+  }
 }
 
 // The thread's confidence.
@@ -741,9 +772,19 @@ function claimsForStep(stepNumber: number) {
               <div class="thread-trait">
                 <span class="thread-trait__label">Base ingredients</span>
                 <div class="thread-trait__items">
-                  {lin.baseIngredients.map((i) => (
-                    <span class="thread-trait__pill">{i}</span>
-                  ))}
+                  {lin.baseIngredients.map((i) => {
+                    const slug = ingredientSlugByName.get(i.trim().toLowerCase());
+                    return slug ? (
+                      <a
+                        class="thread-trait__pill thread-trait__pill--link"
+                        href={`/ingredients/${slug}`}
+                      >
+                        {i}
+                      </a>
+                    ) : (
+                      <span class="thread-trait__pill">{i}</span>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -751,9 +792,19 @@ function claimsForStep(stepNumber: number) {
               <div class="thread-trait">
                 <span class="thread-trait__label">Related families</span>
                 <div class="thread-trait__items">
-                  {lin.relatedFamilies.map((f) => (
-                    <span class="thread-trait__pill">{f}</span>
-                  ))}
+                  {lin.relatedFamilies.map((f) => {
+                    const slug = familySlugByName.get(f.trim().toLowerCase());
+                    return slug ? (
+                      <a
+                        class="thread-trait__pill thread-trait__pill--link"
+                        href={`/families/${slug}`}
+                      >
+                        {f}
+                      </a>
+                    ) : (
+                      <span class="thread-trait__pill">{f}</span>
+                    );
+                  })}
                 </div>
               </div>
             )}

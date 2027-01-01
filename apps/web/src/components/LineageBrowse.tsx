@@ -312,7 +312,7 @@ export function LineageBrowse({
       {visible.length === 0 && (
         <div className="browse-banner" role="status">
           <p>
-            No lineages match
+            No routes match
             {state.q ? ` “${state.q}”` : " these filters"}.
           </p>
           <button
@@ -332,57 +332,98 @@ export function LineageBrowse({
         </div>
       )}
 
-      <section className="lin-grid" aria-live="polite">
-        {visible.map((lin) => (
-          <article key={lin.slug} className="lin-card">
-            <header className="lin-card__head">
-              <span className="lin-card__slug mono-sub">{lin.slug}</span>
-              {/* THE EVIDENCE LABEL — the shared badge. This used to
-                  print "Likely related", "Probable", "Possible
-                  influence", "Uncertain" and "Parallel evolution" —
-                  a fifth vocabulary, and the only one whose words
-                  described the RELATIONSHIP rather than the evidence.
+      {(() => {
+        const renderCard = (lin: LineageSummary) => {
+          const forceLabel = lin.historicalForces[0]
+            ? labelFor(FORCE_LABELS, lin.historicalForces[0])
+            : "Culinary route";
+          return (
+            <article key={lin.slug} className="lin-card">
+              <header className="lin-card__head">
+                <span className="lin-card__slug mono-sub">{forceLabel}</span>
+                {/* THE EVIDENCE LABEL — the shared badge. This used to
+                    print "Likely related", "Probable", "Possible
+                    influence", "Uncertain" and "Parallel evolution" —
+                    a fifth vocabulary, and the only one whose words
+                    described the RELATIONSHIP rather than the evidence.
 
-                  The filter dropdown above still lists the specific
-                  levels, because a filter option has to name the
-                  thing it filters by. The badge is about how well the
-                  thread is supported. */}
-              <EvidenceLabel
-                confidenceLevel={lin.confidenceLevel}
-                subject="route"
-              />
-            </header>
-            <h2 className="lin-card__title">
-              <a href={`/routes/${lin.slug}`}>{lin.name}</a>
-            </h2>
-            {lin.conceptSummary && (
-              <p className="lin-card__concept">{lin.conceptSummary}</p>
-            )}
-            <div className="lin-card__meta">
-              <span>
-                <b>{lin.dishCount}</b> dishes
+                    The filter dropdown above still lists the specific
+                    levels, because a filter option has to name the
+                    thing it filters by. The badge is about how well the
+                    thread is supported. */}
+                <EvidenceLabel
+                  confidenceLevel={lin.confidenceLevel}
+                  subject="route"
+                />
+              </header>
+              <h2 className="lin-card__title">
+                <a href={`/routes/${lin.slug}`}>{lin.name}</a>
+              </h2>
+              {lin.conceptSummary && (
+                <p className="lin-card__concept">{lin.conceptSummary}</p>
+              )}
+              <div className="lin-card__meta">
+                <span>
+                  <b>{lin.dishCount}</b>{" "}
+                  {lin.dishCount === 1 ? "dish" : "dishes"}
+                </span>
+              </div>
+              {/* PR 2 — ONE LINK PER CARD.
+                  This card had TWO links to the SAME url: the title
+                  (<a href={/routes/slug}>{lin.name}</a>) and the
+                  call-to-action ("Open the route →", same href). A
+                  keyboard user tabbed twice to reach one page, and a
+                  screen reader heard the destination twice.
+
+                  The title link is the card's link. The call-to-action
+                  is now a non-interactive affordance: the same arrow,
+                  but not a link, so the card has exactly one. The
+                  whole card is not a link — it holds a confidence badge,
+                  a concept summary and a dish count, and making the
+                  whole thing an <a> would swallow the badge's meaning
+                  into the link text. */}
+              <span className="lin-card__cta" aria-hidden="true">
+                Open the route <span className="arr">→</span>
               </span>
-            </div>
-            {/* PR 2 — ONE LINK PER CARD.
-                This card had TWO links to the SAME url: the title
-                (<a href={/routes/slug}>{lin.name}</a>) and the
-                call-to-action ("Open the route →", same href). A
-                keyboard user tabbed twice to reach one page, and a
-                screen reader heard the destination twice.
+            </article>
+          );
+        };
 
-                The title link is the card's link. The call-to-action
-                is now a non-interactive affordance: the same arrow,
-                but not a link, so the card has exactly one. The
-                whole card is not a link — it holds a confidence badge,
-                a concept summary and a dish count, and making the
-                whole thing an <a> would swallow the badge's meaning
-                into the link text. */}
-            <span className="lin-card__cta" aria-hidden="true">
-              Open the route <span className="arr">→</span>
-            </span>
-          </article>
-        ))}
-      </section>
+        const isFiltering = chips.length > 0;
+        const featured = isFiltering
+          ? visible
+          : visible.filter((lin) => lin.dishCount >= 3);
+        const early = isFiltering
+          ? []
+          : visible.filter((lin) => lin.dishCount < 3);
+
+        return (
+          <>
+            {featured.length > 0 && (
+              <section className="lin-grid" aria-live="polite">
+                {featured.map(renderCard)}
+              </section>
+            )}
+            {early.length > 0 && (
+              <section
+                className="lin-early"
+                aria-labelledby="lin-early-heading"
+              >
+                <div className="lin-early__head">
+                  <h2 id="lin-early-heading" className="lin-early__title">
+                    Routes in progress
+                  </h2>
+                  <p className="lin-early__note">
+                    Early routes with one or two documented dishes so far — more
+                    connections are added as sources are checked.
+                  </p>
+                </div>
+                <div className="lin-grid">{early.map(renderCard)}</div>
+              </section>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

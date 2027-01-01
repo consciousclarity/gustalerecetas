@@ -708,6 +708,25 @@
   border-radius: 999px;
 }
 
+.thread-trait__pill--link {
+  text-decoration: none;
+  transition:
+    border-color 0.14s,
+    color 0.14s,
+    background 0.14s;
+}
+
+.thread-trait__pill--link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.thread-trait__pill--link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .thread-note {
   padding-block: var(--space-4);
   border-top: 1px solid var(--line);

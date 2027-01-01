@@ -34,6 +34,7 @@
  * `lib/filterPages.ts` documents: the big lists get static pages, and
  * the small ones stay reachable through the query.
  */
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import DishesListBody from "../../components/DishesListBody.astro";
 import Layout from "../../layouts/Layout.astro";
 ---
@@ -42,6 +43,7 @@ import Layout from "../../layouts/Layout.astro";
   title="Dishes — Gustale"
   description="Browse every dish in the Gustale atlas, by name, family, course or place."
 >
+  <Breadcrumbs crumbs={[{ href: '/', label: 'Home' }, { label: 'Dishes' }]} />
   <DishesListBody
     page={1}
     search={Astro.url.search}
