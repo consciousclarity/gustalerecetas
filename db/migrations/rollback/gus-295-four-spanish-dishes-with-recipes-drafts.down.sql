@@ -37,6 +37,9 @@ BEGIN
   INSERT INTO public.description_sentences
   SELECT s.* FROM public.edit_history h, jsonb_populate_recordset(NULL::public.description_sentences, h.diff -> 'sentences') s
    WHERE h.id IN ('d9f126c7-b97e-50cd-9c97-db4a500d53b9', 'e8170e14-ab13-5b14-acf8-7af5255d8616');
+  INSERT INTO public.description_sentence_translations
+  SELECT t.* FROM public.edit_history h, jsonb_populate_recordset(NULL::public.description_sentence_translations, h.diff -> 'translations') t
+   WHERE h.id IN ('d9f126c7-b97e-50cd-9c97-db4a500d53b9', 'e8170e14-ab13-5b14-acf8-7af5255d8616');
   INSERT INTO public.dish_ingredients
   SELECT i.* FROM public.edit_history h, jsonb_populate_recordset(NULL::public.dish_ingredients, h.diff -> 'ingredients') i
    WHERE h.id IN ('d9f126c7-b97e-50cd-9c97-db4a500d53b9', 'e8170e14-ab13-5b14-acf8-7af5255d8616');

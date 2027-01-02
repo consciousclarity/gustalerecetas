@@ -86,11 +86,15 @@ BEGIN
   SELECT x.hid, 'dish', x.id, 'update', jsonb_build_object(
       'dish', (SELECT jsonb_build_object('short', d.short_description, 'long', d.long_description, 'last_edited_by', d.last_edited_by, 'updated_at', d.updated_at) FROM public.dishes d WHERE d.id = x.id),
       'sentences', (SELECT coalesce(jsonb_agg(to_jsonb(s)), '[]') FROM public.description_sentences s WHERE s.dish_id = x.id AND s.field::text IN ('short', 'long') AND s.locale = 'en'),
+      'translations', (SELECT coalesce(jsonb_agg(to_jsonb(t)), '[]') FROM public.description_sentence_translations t JOIN public.description_sentences s ON s.id = t.source_sentence_id
+                        WHERE s.dish_id = x.id AND s.field::text IN ('short', 'long') AND s.locale = 'en'),
       'ingredients', (SELECT coalesce(jsonb_agg(to_jsonb(i)), '[]') FROM public.dish_ingredients i WHERE i.dish_id = x.id),
       'citations', (SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]') FROM public.citations c WHERE c.target_type = 'dish' AND c.target_id = x.id)), 'gus-295: the draft as it was before'
     FROM (VALUES ('d9f126c7-b97e-50cd-9c97-db4a500d53b9'::uuid, '4fb44eaf-ebe0-4706-bfe2-923c79eb2203'::uuid), ('e8170e14-ab13-5b14-acf8-7af5255d8616'::uuid, 'eb66ef81-b4d6-4f23-94e7-f8e497013bd1'::uuid)) AS x(hid, id);
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_changed := v_changed + v_n;
+  -- The translations of an old sentence go with it (ON DELETE CASCADE): on live the
+  -- one sentence of gazpacho has nine. They are saved above and declared as -9.
   DELETE FROM public.description_sentences WHERE dish_id IN ('4fb44eaf-ebe0-4706-bfe2-923c79eb2203', 'eb66ef81-b4d6-4f23-94e7-f8e497013bd1') AND field::text IN ('short', 'long') AND locale = 'en';
   DELETE FROM public.dish_ingredients WHERE dish_id IN ('4fb44eaf-ebe0-4706-bfe2-923c79eb2203', 'eb66ef81-b4d6-4f23-94e7-f8e497013bd1');
   -- A citation of an old text goes with the text it supported.
