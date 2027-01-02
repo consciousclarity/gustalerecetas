@@ -1002,30 +1002,35 @@ e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dishes +0
 # recipe each, all as drafts: "1048 row(s)". Nothing becomes visible. Gazpacho and
 # fabada are old drafts: one sentence and one citation of their old text go out
 # (-1 each, so +92 and +29), and edit_history keeps what they held.
+# The old sentence of gazpacho has nine translations on live. They go with it
+# (ON DELETE CASCADE, -9), edit_history keeps them, and the rollback puts them back.
+# The first version (df5d374f) did not declare them, and the dry run of Hostibot
+# stopped there on 2027-01-02, before anything was written to live.
 # Measured on a throwaway database that holds what Hostibot read on live on
 # 2027-01-02: the two drafts, their names, and 17 of the 31 ingredients.
 # NOT measured on a copy of live: that is the dry run of the apply procedure.
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dishes +2
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_names +12
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  description_sentences +92
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_families +2
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_cuisines +2
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_courses +3
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_techniques +3
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  ingredients +14
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_ingredients +43
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  sources +43
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  citations +29
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_place_associations +4
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  association_sources +4
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  edit_history +2
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipes +4
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_translations +8
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_ingredients +44
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_sentences +194
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  statements +97
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_claims +194
-df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  claim_citations +250
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dishes +2
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_names +12
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  description_sentences +92
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  description_sentence_translations -9
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_dish_families +2
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_dish_cuisines +2
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_dish_courses +3
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_dish_techniques +3
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  ingredients +14
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_ingredients +43
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  sources +43
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  citations +29
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  dish_place_associations +4
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  association_sources +4
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  edit_history +2
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  recipes +4
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  recipe_translations +8
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  recipe_ingredients +44
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  recipe_sentences +194
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  statements +97
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  recipe_claims +194
+18cc322b86c390eb00cdd9480c4a2a1218f3e27254dce013340ea7de34bb2e4f  claim_citations +250
 
 # ── gus-294-ingredient-pages.sql ────────────────────────────────
 #
