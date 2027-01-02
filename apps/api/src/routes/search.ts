@@ -30,6 +30,10 @@
  *                  // `type` narrowed the search.
  *   }
  *
+ * - GET /api/search/wanted?days=&limit=
+ *   The dishes readers look for most, for the research runs. Public, so
+ *   it names our dishes and never a word a reader typed.
+ *
  * - POST /api/search/demand   { q, kind: 'search' | 'request', locale? }
  *   Counts a finished search, or a reader's "Ask for this dish". See
  *   lib/search-demand.ts for what is stored and what never is.
@@ -113,12 +117,13 @@ import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { probeSpectrumCapabilities } from "../lib/dish-spectrum.js";
-import { WindowLimiter } from "../lib/nearby/cache.js";
+import { TtlCache, WindowLimiter } from "../lib/nearby/cache.js";
 import {
   firstToday,
   forgetToday,
   isMissingTable,
   listDemand,
+  listWantedDishes,
   normalizeLocale,
   normalizeTerm,
   purgeSearchDemand,
@@ -126,6 +131,7 @@ import {
   resetSearchDemandState,
   type SearchOutcome,
   searchOutcome,
+  type WantedList,
 } from "../lib/search-demand.js";
 
 // ─── Query schema ────────────────────────────────────────────────────────
@@ -767,14 +773,25 @@ const demandListSchema = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
 });
 
+// Four periods and not any number, so the cache below can hold them all.
+const wantedListSchema = z.object({
+  days: z.enum(["7", "30", "90", "365"]).default("90"),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
 // Forty words per address per ten minutes. A reader looking for dinner
 // stays far below it.
 const newLimiter = () => new WindowLimiter(40, 10 * 60 * 1000);
 let demandLimiter = newLimiter();
 
+// The public list reads every dish name, so it is worked out at most
+// every ten minutes for each period.
+const wantedCache = new TtlCache<WantedList>(4, 10 * 60 * 1000);
+
 /** For tests: forget limits and who counted what. */
 export function resetSearchDemand(): void {
   demandLimiter = newLimiter();
+  wantedCache.clear();
   resetSearchDemandState();
 }
 
@@ -886,6 +903,43 @@ export function registerSearchRoutes(app: FastifyInstance): void {
       }
     },
   );
+
+  // The most wanted dishes, for everyone: see listWantedDishes.
+  app.get("/api/search/wanted", async (request, reply) => {
+    const parsed = wantedListSchema.safeParse(request.query);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: "validation_error",
+        message: "days is 7, 30, 90 or 365, and limit is 1 to 200.",
+        code: 400,
+        traceId: request.id,
+      });
+    }
+    try {
+      const { days, limit } = parsed.data;
+      let list = wantedCache.get(days);
+      if (!list) {
+        list = await listWantedDishes(Number(days));
+        wantedCache.set(days, list);
+      }
+      reply.header("Cache-Control", "public, max-age=600");
+      return {
+        ready: true,
+        days: Number(days),
+        dishes: list.dishes.slice(0, limit),
+        wordsWithoutDish: list.wordsWithoutDish,
+      };
+    } catch (err) {
+      if (!isMissingTable(err)) throw err;
+      reply.header("Cache-Control", "no-store");
+      return {
+        ready: false,
+        days: Number(parsed.data.days),
+        dishes: [],
+        wordsWithoutDish: 0,
+      };
+    }
+  });
 
   // The most wanted words, for the admin.
   app.get("/api/admin/search-demand", async (request, reply) => {

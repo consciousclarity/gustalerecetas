@@ -337,6 +337,170 @@ export async function listDemand(options: {
   }));
 }
 
+/** One search is a look. Two searches, or one request, are a wish. */
+export const MIN_WANTED_POINTS = 2;
+
+export interface WantedDish {
+  slug: string;
+  name: string;
+  /** `draft` means: the dish has no public page yet. */
+  status: "published" | "draft";
+  hasRecipe: boolean;
+  searches: number;
+  requests: number;
+  days: number;
+  lastDay: string;
+  points: number;
+}
+
+export interface WantedList {
+  dishes: WantedDish[];
+  /** Wanted words that no dish carries. Only their number, never the words. */
+  wordsWithoutDish: number;
+}
+
+/**
+ * Two spellings of one name get the same key. The name goes through the
+ * same clean-up as the reader's word, or "Dolma (plat)" would never meet
+ * the stored "dolma (plat". Latin letters also lose their accents, so
+ * "pho" finds "Phở". Other scripts keep their marks: there they are
+ * letters, and without them different words look alike.
+ */
+function nameKey(value: string): string | null {
+  const term = normalizeTerm(value);
+  if (term === null) return null;
+  const folded = foldForMatch(term);
+  return /^[\p{Script=Latin}\p{N} ]+$/u.test(folded) ? folded : term;
+}
+
+interface CatalogueName {
+  slug: string;
+  canonical: string;
+  name: string;
+  status: "published" | "draft";
+  hasRecipe: boolean;
+}
+
+/**
+ * The names a reader's word may match.
+ *
+ * Any signed-in reader can create a draft with a name of their own, and
+ * nobody has read it yet. So a draft is only in here when it was made,
+ * and last changed, by an import, a migration or an editor.
+ */
+async function catalogueNames(): Promise<CatalogueName[]> {
+  const rows = (await db.execute(sql`
+    WITH trusted AS (
+      SELECT id FROM public."user" WHERE role IN ('moderator', 'admin')
+    ), known AS (
+      SELECT d.id, d.slug, d.canonical_name, d.status::text AS status
+        FROM dishes d
+       WHERE d.status = 'published'
+          OR (d.status = 'draft'
+              AND (d.created_by IS NULL OR d.created_by = 'wikidata-derived'
+                   OR d.created_by LIKE 'gus-%'
+                   OR d.created_by IN (SELECT id FROM trusted))
+              AND (d.last_edited_by IS NULL
+                   OR d.last_edited_by = 'wikidata-derived'
+                   OR d.last_edited_by LIKE 'gus-%'
+                   OR d.last_edited_by IN (SELECT id FROM trusted)))
+    )
+    SELECT k.slug, k.canonical_name AS canonical, n.name, k.status,
+           EXISTS (SELECT 1 FROM public.recipe_published r
+                    WHERE r.dish_id = k.id) AS "hasRecipe"
+      FROM known k
+      CROSS JOIN LATERAL (
+        SELECT k.canonical_name AS name
+        UNION
+        SELECT x.name FROM dish_names x WHERE x.dish_id = k.id
+      ) n
+     ORDER BY (k.status = 'published') DESC,
+              (n.name = k.canonical_name) DESC, k.slug
+  `)) as unknown as CatalogueName[];
+  return rows;
+}
+
+/**
+ * The dishes readers look for, for the research runs.
+ *
+ * This list is PUBLIC, so it never repeats what a reader typed. A word
+ * only counts when it is a name of a dish we know, and then the list
+ * says our name for it. All other words stay in the admin's list.
+ */
+export async function listWantedDishes(days: number): Promise<WantedList> {
+  const words = (await db.execute(sql`
+    SELECT term, day::text AS day, sum(searches)::int AS searches,
+           sum(requests)::int AS requests
+      FROM public.search_demand
+     WHERE day > CURRENT_DATE - ${days}::int
+     GROUP BY term, day
+  `)) as unknown as {
+    term: string;
+    day: string;
+    searches: number;
+    requests: number;
+  }[];
+  if (words.length === 0) return { dishes: [], wordsWithoutDish: 0 };
+
+  // The first name wins: a page before a draft, a main name before others.
+  const byKey = new Map<string, CatalogueName>();
+  for (const row of await catalogueNames()) {
+    const key = nameKey(row.name);
+    if (key !== null && !byKey.has(key)) byKey.set(key, row);
+  }
+
+  interface Total {
+    dish: CatalogueName | null;
+    searches: number;
+    requests: number;
+    days: Set<string>;
+  }
+  const totals = new Map<string, Total>();
+  for (const word of words) {
+    const dish = byKey.get(nameKey(word.term) ?? word.term) ?? null;
+    const id = dish ? `dish ${dish.slug}` : `word ${word.term}`;
+    const total = totals.get(id) ?? {
+      dish,
+      searches: 0,
+      requests: 0,
+      days: new Set<string>(),
+    };
+    total.searches += Number(word.searches);
+    total.requests += Number(word.requests);
+    total.days.add(word.day);
+    totals.set(id, total);
+  }
+
+  const dishes: WantedDish[] = [];
+  let wordsWithoutDish = 0;
+  for (const total of totals.values()) {
+    const points = total.searches + REQUEST_WEIGHT * total.requests;
+    if (points < MIN_WANTED_POINTS) continue;
+    if (total.dish === null) {
+      wordsWithoutDish += 1;
+      continue;
+    }
+    dishes.push({
+      slug: total.dish.slug,
+      name: total.dish.canonical,
+      status: total.dish.status,
+      hasRecipe: total.dish.hasRecipe,
+      searches: total.searches,
+      requests: total.requests,
+      days: total.days.size,
+      lastDay: [...total.days].sort().at(-1) ?? "",
+      points,
+    });
+  }
+  dishes.sort(
+    (a, b) =>
+      b.points - a.points ||
+      b.lastDay.localeCompare(a.lastDay) ||
+      a.slug.localeCompare(b.slug),
+  );
+  return { dishes, wordsWithoutDish };
+}
+
 /** Postgres's "this table does not exist". */
 export function isMissingTable(err: unknown): boolean {
   let e = err as { code?: string; cause?: unknown } | undefined;
