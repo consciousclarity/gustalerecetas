@@ -674,6 +674,7 @@ MIGRATION_0086=db/migrations/0086_recipe_owner_publish.sql
 MIGRATION_GUS292=db/migrations/gus-292-paella-valenciana-recipe-draft.sql
 MIGRATION_GUS293=db/migrations/gus-293-ingredient-pages.sql
 MIGRATION_GUS294=db/migrations/gus-294-ingredient-pages.sql
+MIGRATION_GUS295=db/migrations/gus-295-four-spanish-dishes-with-recipes-drafts.sql
 MIGRATION_GUS275=db/migrations/gus-275-families-from-own-text.sql
 MIGRATION_GUS274=db/migrations/gus-274-techniques-from-own-text.sql
 MIGRATION_GUS272=db/migrations/gus-272-table-and-taste-sources.sql
@@ -2322,6 +2323,12 @@ run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS294" >/tmp/mgus294.log 2>&1 \
   || { echo "FAILED: gus-294"; grep -E 'ERROR|NOTICE' /tmp/mgus294.log | tail -12; fail=1; }
 grep -qE 'skipped cleanly|GUS294_INGREDIENT_PAGES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus294.log \
   || { echo "FAILED: the gus-294 migration reported nothing -- it did not run."; fail=1; }
+# gus-295 four Spanish dishes with their recipes, drafts. Needs 0086 and gus-292.
+echo "--- gus-295 four Spanish dishes with their recipes, drafts"
+run_pg -v ON_ERROR_STOP=1 -f - < "$MIGRATION_GUS295" >/tmp/mgus295.log 2>&1 \
+  || { echo "FAILED: gus-295"; grep -E 'ERROR|NOTICE' /tmp/mgus295.log | tail -12; fail=1; }
+grep -qE 'skipped cleanly|GUS295_FOUR_SPANISH_DISHES_PROOFS: [1-9][0-9]* passed, 0 failed' /tmp/mgus295.log \
+  || { echo "FAILED: the gus-295 migration reported nothing -- it did not run."; fail=1; }
 [ $fail -eq 0 ] || exit 1
 
 # gus-275 -- the families from the own text. Every row is found by dish and by its present value, so on

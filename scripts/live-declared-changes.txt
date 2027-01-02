@@ -996,6 +996,37 @@ e8352b88c0041cf8110af5f6f5b2b983eccfe112327f28b38da1089e20cb67af  dishes +0
 6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredient_pages +2
 6f77e238272c4fe6ae7616c8451ab15c647e6c4d01f84882c1a32ba3d8d0c10d  ingredients +0
 
+# ── gus-295-four-spanish-dishes-with-recipes-drafts.sql ────────────────────────────────
+#
+# Gazpacho, fabada asturiana, cocido madrileño and tortilla de patatas with one
+# recipe each, all as drafts: "1048 row(s)". Nothing becomes visible. Gazpacho and
+# fabada are old drafts: one sentence and one citation of their old text go out
+# (-1 each, so +92 and +29), and edit_history keeps what they held.
+# Measured on a throwaway database that holds what Hostibot read on live on
+# 2027-01-02: the two drafts, their names, and 17 of the 31 ingredients.
+# NOT measured on a copy of live: that is the dry run of the apply procedure.
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dishes +2
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_names +12
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  description_sentences +92
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_families +2
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_cuisines +2
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_courses +3
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_dish_techniques +3
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  ingredients +14
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_ingredients +43
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  sources +43
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  citations +29
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  dish_place_associations +4
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  association_sources +4
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  edit_history +2
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipes +4
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_translations +8
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_ingredients +44
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_sentences +194
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  statements +97
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  recipe_claims +194
+df5d374f799580b8e2bd2a7524b95b1a521ccbf11e18ea356d8fe7be53b9d3d8  claim_citations +250
+
 # ── gus-294-ingredient-pages.sql ────────────────────────────────
 #
 # The researched pages of 9 ingredients, 3 of them new to the

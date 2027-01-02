@@ -676,6 +676,18 @@ else
   fi
 fi
 
+# gus-295 four Spanish dishes with their recipes, drafts. Needs 0086 and gus-292. It skips cleanly or proves itself.
+require_file "db/migrations/gus-295-four-spanish-dishes-with-recipes-drafts.sql"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "sql+guard: db/migrations/gus-295-four-spanish-dishes-with-recipes-drafts.sql (four Spanish dishes with their recipes, drafts)"
+else
+  run_psql -f db/migrations/gus-295-four-spanish-dishes-with-recipes-drafts.sql 2>&1 | tee "$LOG_DIR/mgus295.log"
+  if ! grep -qE 'skipped cleanly|GUS295_FOUR_SPANISH_DISHES_PROOFS: [1-9][0-9]* passed, 0 failed' "$LOG_DIR/mgus295.log"; then
+    echo "::error::the gus-295 migration reported nothing -- it did not run." >&2
+    exit 1
+  fi
+fi
+
 apply_sql_marker "Apply the families from the own text (gus-275)" "db/migrations/gus-275-families-from-own-text.sql" "mgus275.log" "the families from the own text" "GUS275_FAMILIES_FROM_OWN_TEXT_PROOFS" 1
 apply_sql_marker "Apply the techniques from the own text (gus-274)" "db/migrations/gus-274-techniques-from-own-text.sql" "mgus274.log" "the techniques from the own text" "GUS274_TECHNIQUES_FROM_OWN_TEXT_PROOFS" 1
 # gus-272 corrects the rows that 0079 wrote. Here it must prove itself or
