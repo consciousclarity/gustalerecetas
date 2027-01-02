@@ -367,6 +367,7 @@ describe("the routes", () => {
           (${`${P} other`}, 'de', CURRENT_DATE - 1, 0, 1, 'none'),
           (${`${P} gone`}, 'en', CURRENT_DATE, 9, 0, 'none'),
           (${`${P} jane doe`}, 'en', CURRENT_DATE, 9, 0, 'none')`);
+      resetSearchDemand(); // the first answer is kept for ten minutes
       const res = await get();
       expect(res.statusCode).toBe(200);
       // Two names of one dish are one wish: 1 search and 1 request.
@@ -388,6 +389,30 @@ describe("the routes", () => {
       expect(res.json().wordsWithoutDish).toBe(before + 2);
     });
 
+    it("finds a name however its edges and accents are written", async () => {
+      await db.execute(sql`
+        INSERT INTO dish_names (dish_id, name, language)
+        SELECT id, n, 'French' FROM dishes,
+               unnest(ARRAY[${`${P} Dolma (plat)`}, ${`${P} Phở`}]) n
+         WHERE slug = ${`${P}-page`}`);
+      await post({ q: `${P} Dolma (plat)`, kind: "request" });
+      await post({ q: `${P} pho`, kind: "request" });
+      expect(ours((await get()).json())).toMatchObject([
+        { slug: `${P}-page`, requests: 2, points: 6 },
+      ]);
+    });
+
+    it("keeps the draft of a reader out until an editor has it", async () => {
+      await db.execute(sql`
+        UPDATE dishes SET created_by = 'someone' WHERE slug = ${`${P}-draft`}`);
+      await db.execute(sql`
+        INSERT INTO public.search_demand (term, day, requests, outcome)
+        VALUES (${`${P} draft`}, CURRENT_DATE, 9, 'none')`);
+      const res = await get();
+      expect(ours(res.json())).toEqual([]);
+      expect(res.body).not.toContain(`${P} Draft`);
+    });
+
     it("leaves out a single search and an old one", async () => {
       await db.execute(sql`
         INSERT INTO public.search_demand
@@ -399,7 +424,7 @@ describe("the routes", () => {
     });
 
     it("refuses a period it does not know", async () => {
-      expect((await get("&days=0")).statusCode).toBe(400);
+      expect((await get("&days=91")).statusCode).toBe(400);
     });
   });
 
