@@ -336,6 +336,73 @@ describe("the routes", () => {
     expect(await rows(`${P} wanted`)).toHaveLength(1);
   });
 
+  describe("the public list of wanted dishes", () => {
+    const get = async (qs = "") =>
+      await app.inject({ url: `/api/search/wanted?limit=200${qs}` });
+    const ours = (body: { dishes: { slug: string }[] }) =>
+      body.dishes.filter((d) => d.slug.startsWith(P));
+
+    beforeEach(async () => {
+      await db.execute(sql`
+        INSERT INTO dishes (slug, canonical_name, status) VALUES
+          (${`${P}-page`}, ${`${P} Page`}, 'published'),
+          (${`${P}-draft`}, ${`${P} Draft`}, 'draft'),
+          (${`${P}-gone`}, ${`${P} Gone`}, 'archived')`);
+      await db.execute(sql`
+        INSERT INTO dish_names (dish_id, name, language)
+        SELECT id, ${`${P} Other`}, 'English' FROM dishes
+         WHERE slug = ${`${P}-draft`}`);
+    });
+    afterEach(async () => {
+      await db.execute(sql`DELETE FROM dishes WHERE slug LIKE ${`${P}-%`}`);
+    });
+
+    it("names our dishes and never what a reader typed", async () => {
+      const before = (await get()).json().wordsWithoutDish;
+      await db.execute(sql`
+        INSERT INTO public.search_demand
+          (term, locale, day, searches, requests, outcome) VALUES
+          (${`${P} page`}, 'en', CURRENT_DATE, 3, 0, 'good'),
+          (${`${P} draft`}, 'en', CURRENT_DATE, 1, 0, 'none'),
+          (${`${P} other`}, 'de', CURRENT_DATE - 1, 0, 1, 'none'),
+          (${`${P} gone`}, 'en', CURRENT_DATE, 9, 0, 'none'),
+          (${`${P} jane doe`}, 'en', CURRENT_DATE, 9, 0, 'none')`);
+      const res = await get();
+      expect(res.statusCode).toBe(200);
+      // Two names of one dish are one wish: 1 search and 1 request.
+      expect(ours(res.json())).toMatchObject([
+        {
+          slug: `${P}-draft`,
+          name: `${P} Draft`,
+          status: "draft",
+          hasRecipe: false,
+          searches: 1,
+          requests: 1,
+          days: 2,
+          points: 4,
+        },
+        { slug: `${P}-page`, status: "published", points: 3 },
+      ]);
+      expect(res.body).not.toContain("jane");
+      expect(res.body).not.toContain("gone");
+      expect(res.json().wordsWithoutDish).toBe(before + 2);
+    });
+
+    it("leaves out a single search and an old one", async () => {
+      await db.execute(sql`
+        INSERT INTO public.search_demand
+          (term, locale, day, searches, outcome) VALUES
+          (${`${P} page`}, 'en', CURRENT_DATE, 1, 'good'),
+          (${`${P} draft`}, 'en', CURRENT_DATE - 100, 50, 'none')`);
+      expect(ours((await get()).json())).toEqual([]);
+      expect(ours((await get("&days=365")).json())).toHaveLength(1);
+    });
+
+    it("refuses a period it does not know", async () => {
+      expect((await get("&days=0")).statusCode).toBe(400);
+    });
+  });
+
   describe("the admin list", () => {
     const signIn = (role: string) =>
       vi.spyOn(auth.api, "getSession").mockResolvedValue({

@@ -337,6 +337,114 @@ export async function listDemand(options: {
   }));
 }
 
+/** One search is a look. Two searches, or one request, are a wish. */
+export const MIN_WANTED_POINTS = 2;
+
+export interface WantedDish {
+  slug: string;
+  name: string;
+  /** `draft` means: the dish has no public page yet. */
+  status: "published" | "draft";
+  hasRecipe: boolean;
+  searches: number;
+  requests: number;
+  days: number;
+  lastDay: string;
+  points: number;
+}
+
+export interface WantedList {
+  dishes: WantedDish[];
+  /** Wanted words that no dish carries. Only their number, never the words. */
+  wordsWithoutDish: number;
+}
+
+/**
+ * The dishes readers look for, for the research runs.
+ *
+ * This list is PUBLIC, so it never repeats what a reader typed. A word
+ * only counts when it is exactly a name of a dish we know, and then the
+ * list says our name for it. All other words stay in the admin's list.
+ */
+export async function listWantedDishes(options: {
+  days: number;
+  limit: number;
+}): Promise<WantedList> {
+  const rows = (await db.execute(sql`
+    WITH words AS (
+      SELECT term, day, sum(searches) AS searches, sum(requests) AS requests
+        FROM public.search_demand
+       WHERE day > CURRENT_DATE - ${options.days}::int
+       GROUP BY term, day
+    ), names AS (
+      SELECT id AS dish_id, lower(canonical_name) AS name FROM dishes
+      UNION
+      SELECT dish_id, lower(name) FROM dish_names
+    ), matched AS (
+      SELECT DISTINCT ON (t.term) t.term, d.id
+        FROM (SELECT DISTINCT term FROM words) t
+        JOIN names n ON n.name = t.term
+        JOIN dishes d ON d.id = n.dish_id
+       WHERE d.status IN ('published', 'draft')
+       ORDER BY t.term, (d.status = 'published') DESC,
+                (lower(d.canonical_name) = t.term) DESC, d.slug
+    ), totals AS (
+      SELECT m.id,
+             CASE WHEN m.id IS NULL THEN w.term END AS loose_term,
+             sum(w.searches)::int AS searches,
+             sum(w.requests)::int AS requests,
+             count(DISTINCT w.day)::int AS days,
+             max(w.day)::text AS last_day
+        FROM words w LEFT JOIN matched m ON m.term = w.term
+       GROUP BY 1, 2
+      HAVING sum(w.searches) + ${REQUEST_WEIGHT}::int * sum(w.requests)
+             >= ${MIN_WANTED_POINTS}::int
+    )
+    SELECT d.slug, d.canonical_name AS name, d.status::text AS status,
+           EXISTS (SELECT 1 FROM public.recipe_published r
+                    WHERE r.dish_id = d.id) AS has_recipe,
+           t.searches, t.requests, t.days, t.last_day,
+           t.searches + ${REQUEST_WEIGHT}::int * t.requests AS points,
+           (SELECT count(*) FROM totals x WHERE x.id IS NULL)::int AS loose
+      FROM (SELECT 1) one
+      LEFT JOIN totals t ON t.id IS NOT NULL
+      LEFT JOIN dishes d ON d.id = t.id
+     ORDER BY points DESC NULLS LAST, t.last_day DESC, d.slug
+     LIMIT ${options.limit}
+  `)) as unknown as {
+    slug: string | null;
+    name: string;
+    status: "published" | "draft";
+    has_recipe: boolean;
+    searches: number;
+    requests: number;
+    days: number;
+    last_day: string;
+    points: number;
+    loose: number;
+  }[];
+  return {
+    wordsWithoutDish: Number(rows[0]?.loose ?? 0),
+    dishes: rows.flatMap((r) =>
+      r.slug === null
+        ? []
+        : [
+            {
+              slug: r.slug,
+              name: r.name,
+              status: r.status,
+              hasRecipe: r.has_recipe,
+              searches: Number(r.searches),
+              requests: Number(r.requests),
+              days: Number(r.days),
+              lastDay: r.last_day,
+              points: Number(r.points),
+            },
+          ],
+    ),
+  };
+}
+
 /** Postgres's "this table does not exist". */
 export function isMissingTable(err: unknown): boolean {
   let e = err as { code?: string; cause?: unknown } | undefined;

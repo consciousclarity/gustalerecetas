@@ -30,6 +30,10 @@
  *                  // `type` narrowed the search.
  *   }
  *
+ * - GET /api/search/wanted?days=&limit=
+ *   The dishes readers look for most, for the research runs. Public, so
+ *   it names our dishes and never a word a reader typed.
+ *
  * - POST /api/search/demand   { q, kind: 'search' | 'request', locale? }
  *   Counts a finished search, or a reader's "Ask for this dish". See
  *   lib/search-demand.ts for what is stored and what never is.
@@ -119,6 +123,7 @@ import {
   forgetToday,
   isMissingTable,
   listDemand,
+  listWantedDishes,
   normalizeLocale,
   normalizeTerm,
   purgeSearchDemand,
@@ -767,6 +772,11 @@ const demandListSchema = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
 });
 
+const wantedListSchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(90),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
 // Forty words per address per ten minutes. A reader looking for dinner
 // stays far below it.
 const newLimiter = () => new WindowLimiter(40, 10 * 60 * 1000);
@@ -886,6 +896,33 @@ export function registerSearchRoutes(app: FastifyInstance): void {
       }
     },
   );
+
+  // The most wanted dishes, for everyone: see listWantedDishes.
+  app.get("/api/search/wanted", async (request, reply) => {
+    const parsed = wantedListSchema.safeParse(request.query);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: "validation_error",
+        message: "days is 1 to 365 and limit is 1 to 200.",
+        code: 400,
+        traceId: request.id,
+      });
+    }
+    try {
+      const list = await listWantedDishes(parsed.data);
+      reply.header("Cache-Control", "public, max-age=600");
+      return { ready: true, days: parsed.data.days, ...list };
+    } catch (err) {
+      if (!isMissingTable(err)) throw err;
+      reply.header("Cache-Control", "no-store");
+      return {
+        ready: false,
+        days: parsed.data.days,
+        dishes: [],
+        wordsWithoutDish: 0,
+      };
+    }
+  });
 
   // The most wanted words, for the admin.
   app.get("/api/admin/search-demand", async (request, reply) => {
